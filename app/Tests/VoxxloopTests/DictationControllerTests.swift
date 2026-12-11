@@ -598,4 +598,47 @@ struct DictationControllerTests {
         #expect(inserter.inserted.isEmpty)
         #expect(inserter.leftOnClipboard.isEmpty)
     }
+
+    @Test func aReplyNeverOverwritesTheEmailItAnswers() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            inserter: inserter, modeResolver: FakeModeResolver(mode: emailMode()),
+            polisher: FakePolisher(result: .success("Hi, I will come."), kind: .newText),
+            contextCapture: FakeContextCapture(Self.email, stillSelected: true), settings: Self.contextOn)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted.isEmpty)
+        #expect(inserter.leftOnClipboard == ["Hi, I will come."])
+        #expect(controller.state == .idle)
+        #expect(controller.notice != nil)
+    }
+
+    @Test func aRewriteReplacesTheSelection() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            inserter: inserter, modeResolver: FakeModeResolver(mode: emailMode()),
+            polisher: FakePolisher(result: .success("A politer version."), kind: .replacement),
+            contextCapture: FakeContextCapture(Self.email, stillSelected: true), settings: Self.contextOn)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["A politer version."])
+        #expect(inserter.leftOnClipboard.isEmpty)
+    }
+
+    @Test func aReplyIsInsertedOnceTheUserClickedIntoTheReplyField() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            inserter: inserter, modeResolver: FakeModeResolver(mode: emailMode()),
+            polisher: FakePolisher(result: .success("Hi, I will come."), kind: .newText),
+            contextCapture: FakeContextCapture(Self.email, stillSelected: false), settings: Self.contextOn)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["Hi, I will come."])
+    }
 }

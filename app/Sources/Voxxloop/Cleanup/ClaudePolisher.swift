@@ -26,7 +26,7 @@ final class ClaudePolisher: Polisher {
         return keyStore.read() == nil ? .noAPIKey : .ready
     }
 
-    func polish(_ polishRequest: PolishRequest) async throws -> String {
+    func polish(_ polishRequest: PolishRequest) async throws -> PolishResult {
         guard let key = keyStore.read() else { throw PolisherError.noAPIKey }
         let model = await MainActor.run { settings.effectiveModel }
         let request = try Self.request(
@@ -74,9 +74,11 @@ final class ClaudePolisher: Polisher {
             Log.cleanup.error("Cleanup stopped: \(parser.stopReason ?? "unknown", privacy: .public)")
             throw PolisherError.unusableResponse
         }
-        let cleaned = CleanupPrompt.clean(parser.text)
-        guard !cleaned.isEmpty else { throw PolisherError.unusableResponse }
-        return cleaned
+        let result =
+            polishRequest.isWriting
+            ? CleanupPrompt.writtenResult(parser.text) : PolishResult(text: CleanupPrompt.clean(parser.text))
+        guard !result.text.isEmpty else { throw PolisherError.unusableResponse }
+        return result
     }
 
     /// Sends a short sample to check the key and the model, for the Settings window.

@@ -114,4 +114,11 @@ struct CleanupPromptTests {
         #expect(CleanupPrompt.system(mode: mode, vocabulary: []) == CleanupPrompt.system(mode: .email, vocabulary: []))
         #expect(CleanupPrompt.user(transcript: "hi") == "<transcript>\nhi\n</transcript>")
     }
+
+    @Test func writtenTextWithoutAMarkerCountsAsNew() {
+        #expect(CleanupPrompt.writtenResult("Hi Anna.") == PolishResult(text: "Hi Anna.", kind: .newText))
+        #expect(
+            CleanupPrompt.writtenResult("\(CleanupPrompt.replacementMarker)\nShorter.")
+                == PolishResult(text: "Shorter.", kind: .replacement))
+    }
 }

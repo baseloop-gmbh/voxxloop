@@ -10,6 +10,17 @@ final class SystemContextCapture: ContextCapture {
         self.pasteboard = pasteboard
     }
 
+    func isStillSelected(_ selection: String) -> Bool {
+        switch SelectionReader.selectedText() {
+        case .text(let text):
+            let current = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            // The captured selection may have been cut to the context limit.
+            return !current.isEmpty && current.hasPrefix(selection)
+        case .unknown:
+            return true
+        }
+    }
+
     func capture(_ options: ContextOptions) async -> CapturedContext {
         // A password field has focus: its content must not leave the app.
         guard !options.isOff, !SecureInput.isEnabled else { return .empty }

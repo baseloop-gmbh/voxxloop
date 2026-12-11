@@ -182,8 +182,21 @@ final class DictationController {
         guard current == session else { return }
 
         // `nil`: writing from context failed and has already been reported.
-        guard let text = await polishIfWanted(transcript, context: captured) else { return }
+        guard let result = await polishIfWanted(transcript, context: captured) else { return }
         guard current == session else { return }
+        let text = result.text
+
+        // A reply pasted now would overwrite the email it answers, which is still
+        // selected. The user puts it where it belongs.
+        if result.kind == .newText, let selection = captured.selection, contextCapture.isStillSelected(selection) {
+            inserter.leaveOnClipboard(text)
+            notice = String(
+                localized: "The text is on the clipboard so your selection stays. Click where it goes and press ⌘V.")
+            state = .idle
+            Log.dictation.info("State: idle (written text left on the clipboard, selection still active)")
+            onInserted?(text)
+            return
+        }
 
         state = .inserting
         Log.dictation.info("State: inserting \(text.count, privacy: .public) characters")
@@ -250,17 +263,18 @@ final class DictationController {
         }
     }
 
-    private func polishIfWanted(_ transcript: String, context: CapturedContext) async -> String? {
-        guard let mode, mode.polish else { return transcript }
+    private func polishIfWanted(_ transcript: String, context: CapturedContext) async -> PolishResult? {
+        let unchanged = PolishResult(text: transcript)
+        guard let mode, mode.polish else { return unchanged }
         switch polisher.availability {
         case .disabled:
-            return transcript
+            return unchanged
         case .noAPIKey:
             if !hasMentionedMissingKey {
                 hasMentionedMissingKey = true
                 notice = PolisherError.noAPIKey.errorDescription
             }
-            return transcript
+            return unchanged
         case .ready:
             break
         }
@@ -272,19 +286,19 @@ final class DictationController {
         Log.dictation.info("State: \(writing ? "writing" : "polishing", privacy: .public)")
         let polisher = polisher
         do {
-            let polished = try await Deadline.run(within: writing ? writeTimeout : polishTimeout) {
+            let result = try await Deadline.run(within: writing ? writeTimeout : polishTimeout) {
                 try await polisher.polish(request)
             }
             // A reply is meant to be longer than what was said.
-            guard writing || PolishGuard.accepts(polished, for: transcript, hasStyle: mode.hasStyle) else {
+            guard writing || PolishGuard.accepts(result.text, for: transcript, hasStyle: mode.hasStyle) else {
                 // Most likely an answer to a dictated question: insert what was said.
                 Log.cleanup.info("Cleanup output rejected by the length guard")
-                return transcript
+                return unchanged
             }
-            return polished
+            return result
         } catch {
             // Cancelled with Escape meanwhile: nothing is inserted, so nothing to explain.
-            guard state == .polishing || state == .writing else { return transcript }
+            guard state == .polishing || state == .writing else { return unchanged }
             let reason = error is Deadline.Exceeded ? .timedOut : error as? PolisherError ?? .unusableResponse
             if writing {
                 // What was said is an instruction, not text for the email: keep it for
@@ -296,7 +310,7 @@ final class DictationController {
             }
             Log.cleanup.info("Cleanup fell back to the transcript: \(String(describing: reason), privacy: .public)")
             notice = reason.errorDescription
-            return transcript
+            return unchanged
         }
     }
 

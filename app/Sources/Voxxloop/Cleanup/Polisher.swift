@@ -6,5 +6,5 @@ protocol Polisher: Sendable {
     /// finishes.
     @MainActor var availability: PolisherAvailability { get }
 
-    func polish(_ request: PolishRequest) async throws -> String
+    func polish(_ request: PolishRequest) async throws -> PolishResult
 }

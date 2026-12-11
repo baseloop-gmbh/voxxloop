@@ -18,7 +18,9 @@ struct ClaudePolisherTests {
 
     nonisolated private static func streaming(_ text: String, stopReason: String = "end_turn") -> StubURLProtocol.Reply
     {
-        let escaped = text.replacingOccurrences(of: "\"", with: "\\\"")
+        let escaped = text.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+            .replacingOccurrences(of: "\n", with: "\\n")
         let body = """
             event: content_block_delta
             data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"\(escaped)"}}
@@ -37,7 +39,7 @@ struct ClaudePolisherTests {
         StubURLProtocol.respond = { _ in Self.streaming("Hello, world.") }
         let result = try await makePolisher().polish(PolishRequest(transcript: "um hello world", mode: .standard))
 
-        #expect(result == "Hello, world.")
+        #expect(result == PolishResult(text: "Hello, world."))
         let request = try #require(StubURLProtocol.lastRequest)
         #expect(request.url == ClaudePolisher.endpoint)
         #expect(request.httpMethod == "POST")
@@ -126,5 +128,19 @@ struct ClaudePolisherTests {
         #expect((json["system"] as? String)?.contains("carry it out") == true)
         let content = (json["messages"] as? [[String: Any]])?.first?["content"] as? String
         #expect(content?.contains("<selected_text>\nCan you come on 3 March?\n</selected_text>") == true)
+    }
+
+    @Test(arguments: [
+        (CleanupPrompt.newTextMarker, PolishResult.Kind.newText),
+        (CleanupPrompt.replacementMarker, .replacement),
+    ])
+    func writtenResultsSayWhetherTheyReplaceTheSelection(_ marker: String, _ kind: PolishResult.Kind) async throws {
+        StubURLProtocol.respond = { _ in Self.streaming("\(marker)\nHi Anna, I will come.") }
+        var mode = Mode.email
+        mode.contextUse = .instruction
+        let context = CapturedContext.make(selection: "Will you come?", clipboard: nil)
+        let result = try await makePolisher().polish(
+            PolishRequest(transcript: "say I will come", mode: mode, context: context))
+        #expect(result == PolishResult(text: "Hi Anna, I will come.", kind: kind))
     }
 }
