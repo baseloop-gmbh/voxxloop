@@ -1,8 +1,8 @@
 /// What the overlay shows for a dictation state.
 enum OverlayPhase: Equatable, Sendable {
-    /// Recording: a warm glow that pulses with the voice.
+    /// Recording: a blue glow that pulses with the voice.
     case listening
-    /// Transcribing or inserting: a calm, cooler glow with a slow shimmer.
+    /// Transcribing or inserting: a calm, paler glow with a slow shimmer.
     case processing
     /// A short red flash after a failure, then hidden.
     case failed

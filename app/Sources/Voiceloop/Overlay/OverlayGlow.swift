@@ -58,14 +58,16 @@ struct OverlayGlow: View {
         switch phase {
         case .listening, .hidden:
             return [
-                Blob(color: Color(red: 1.00, green: 0.45, blue: 0.29), width: 0.45, x: 0.30, drift: 0.06, speed: 0.31),
-                Blob(color: Color(red: 1.00, green: 0.33, blue: 0.55), width: 0.40, x: 0.55, drift: 0.08, speed: 0.23),
-                Blob(color: Color(red: 0.55, green: 0.36, blue: 0.96), width: 0.42, x: 0.75, drift: 0.05, speed: 0.37),
+                // Shades of the voiceloop blue: deep, bright and a light sky blue.
+                Blob(color: Color(red: 0.10, green: 0.36, blue: 1.00), width: 0.45, x: 0.30, drift: 0.06, speed: 0.31),
+                Blob(color: Color(red: 0.22, green: 0.62, blue: 1.00), width: 0.40, x: 0.55, drift: 0.08, speed: 0.23),
+                Blob(color: Color(red: 0.16, green: 0.46, blue: 0.98), width: 0.42, x: 0.75, drift: 0.05, speed: 0.37),
             ]
         case .processing:
             return [
-                Blob(color: Color(red: 0.36, green: 0.55, blue: 1.00), width: 0.40, x: 0.30, drift: 0.20, speed: 0.50),
-                Blob(color: Color(red: 0.55, green: 0.36, blue: 0.96), width: 0.40, x: 0.70, drift: 0.20, speed: 0.50),
+                // Paler and calmer than listening, so the change is visible.
+                Blob(color: Color(red: 0.45, green: 0.62, blue: 1.00), width: 0.40, x: 0.30, drift: 0.20, speed: 0.50),
+                Blob(color: Color(red: 0.62, green: 0.78, blue: 1.00), width: 0.40, x: 0.70, drift: 0.20, speed: 0.50),
             ]
         case .failed:
             return [

@@ -38,7 +38,7 @@ main use case is speaking for a while without holding a key.
 1. First launch: onboarding asks for Microphone, Accessibility and (for Fn) Input Monitoring, downloads the default speech model, and optionally takes an Anthropic API key. It also tells the user to switch off the macOS dictation shortcut if it uses Fn, so the two do not collide.
 2. User taps the dictation key (⌥Space, which the user can change, and the Fn/Globe key once switched on in Settings; onboarding in M4 offers Fn). Recording starts on the key press. A soft glow along the bottom edge of the screen pulses with the voice, so it is clear that recording is on, without covering anything. A small label above it names the mode, unless it is the default mode, and shows notices such as "the text is on the clipboard".
 3. User speaks, for as long as needed (hard limit 10 minutes).
-4. User taps the key again. The glow turns calm and cool while transcribing, and while polishing if the mode uses cleanup.
+4. User taps the key again. The glow turns calm and paler while transcribing, and while polishing if the mode uses cleanup.
 5. Text is inserted **at the cursor** of the frontmost app, after whatever is already there. Overlay disappears. Nothing is sent or submitted; the user presses Enter themselves.
 6. Holding the key instead of tapping (longer than ~300 ms) works as push-to-talk: recording stops on release.
    If another key is pressed while Fn is held (Fn+arrow, Fn+Delete), Fn was a modifier: the recording it started is dropped without a notice.
