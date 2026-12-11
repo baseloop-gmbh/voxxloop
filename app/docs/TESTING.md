@@ -31,7 +31,7 @@ Mark each row ✅ or ❌, and for ❌ write one line about what happened instead
 | 1.9 | Teams, chat message box | Dictate | Pasted as cleaned-up chat text, not sent | |
 | 1.10 | WhatsApp, message box | Dictate | Pasted, not sent | |
 | 1.11 | Outlook, new mail body | Dictate | Pasted as cleaned-up mail text | |
-| 1.12 | Notes or TextEdit | Dictate right after a word, no space typed | A space is added before the text | |
+| 1.12 | Notes or TextEdit | Dictate right after a word, no space typed | A space is added before the text || 
 | 1.13 | voxxloop's own Setup Guide, practice field | Dictate | Inserted | |
 
 ## 2. Edge cases

@@ -58,21 +58,26 @@ enum FocusedTextReader {
         }
         guard selection.location > 0 else { return .atStart }
 
-        if let character = characterBefore(selection.location, in: element) {
-            return .after(character)
+        if let before = textBefore(selection.location, in: element), !before.isEmpty {
+            return .after(before)
         }
         return .unknown
     }
 
-    /// The character before the UTF-16 offset `location`.
-    private static func characterBefore(_ location: CFIndex, in element: AXUIElement) -> Character? {
-        var range = CFRange(location: location - 1, length: 1)
+    /// How much of the text before the cursor is read: enough to see where the
+    /// sentence stands, little enough to stay fast.
+    static let contextLength = 40
+
+    /// Up to `contextLength` UTF-16 units before the offset `location`.
+    private static func textBefore(_ location: CFIndex, in element: AXUIElement) -> String? {
+        let length = min(location, contextLength)
+        var range = CFRange(location: location - length, length: length)
         if let rangeValue = AXValueCreate(.cfRange, &range) {
             var result: CFTypeRef?
             let error = AXUIElementCopyParameterizedAttributeValue(
                 element, kAXStringForRangeParameterizedAttribute as CFString, rangeValue, &result)
-            if error == .success, let string = result as? String, let character = string.last {
-                return character
+            if error == .success, let string = result as? String, !string.isEmpty {
+                return string
             }
         }
 
@@ -81,9 +86,12 @@ enum FocusedTextReader {
         let utf16 = value.utf16
         guard location <= utf16.count,
             let end = utf16.index(utf16.startIndex, offsetBy: location, limitedBy: utf16.endIndex),
-            let index = String.Index(end, within: value), index > value.startIndex
+            let start = utf16.index(end, offsetBy: -length, limitedBy: utf16.startIndex),
+            let endIndex = String.Index(end, within: value)
         else { return nil }
-        return value[value.index(before: index)]
+        // A start inside a surrogate pair moves to the next whole character.
+        let startIndex = String.Index(start, within: value) ?? value.index(after: start)
+        return String(value[startIndex..<endIndex])
     }
 
     private static func copyAttribute(_ name: String, of element: AXUIElement) -> CFTypeRef? {

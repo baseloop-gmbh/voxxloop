@@ -4,5 +4,7 @@ enum CursorContext: Equatable, Sendable {
     case unknown
     /// The field is empty or the cursor is at its very beginning.
     case atStart
-    case after(Character)
+    /// Up to `FocusedTextReader.contextLength` characters directly before the cursor,
+    /// never empty.
+    case after(String)
 }

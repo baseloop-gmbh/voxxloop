@@ -249,6 +249,13 @@ letter, digit or punctuation, read through the Accessibility API. Terminals do n
 it, so in the Terminal mode a space is always added: it is needed after pasted text and
 harmless at an empty prompt.
 
+When the text before the cursor stops mid-sentence (on the same line, after a letter,
+digit, comma or semicolon), the first word of the dictation is lowercased, because the
+speech model and Claude capitalise every transcript. Only pronouns, articles, conjunctions,
+adverbs, verbs, adjectives and similar words are changed (Apple's NaturalLanguage tagger,
+German or English); nouns, names, unknown words, "I" and the German formal "Sie" keep
+their capital. Up to 40 characters before the cursor are read for this.
+
 If text is selected in the target field at insertion time, the paste replaces it. Before
 inserting, the focused element is checked through the Accessibility API:
 

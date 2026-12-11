@@ -13,7 +13,8 @@ enum LeadingSpace {
         switch context {
         case .atStart:
             return false
-        case .after(let character):
+        case .after(let before):
+            guard let character = before.last else { return false }
             return !character.isWhitespace && !openers.contains(character)
         case .unknown:
             return whenUnknown

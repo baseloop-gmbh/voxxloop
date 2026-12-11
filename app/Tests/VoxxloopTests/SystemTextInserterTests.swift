@@ -83,10 +83,17 @@ struct SystemTextInserterTests {
         }
     }
 
-    @Test func addsASpaceAfterAWord() async throws {
-        try await withInserter(context: .after("d")) { inserter, recorder, _ in
+    @Test func addsASpaceAfterASentence() async throws {
+        try await withInserter(context: .after("word.")) { inserter, recorder, _ in
             try await inserter.insert("Hello", method: .paste)
             #expect(recorder.pasted == [" Hello"])
+        }
+    }
+
+    @Test func continuesASentenceInLowercase() async throws {
+        try await withInserter(context: .after("Wir sehen uns")) { inserter, recorder, _ in
+            try await inserter.insert("Aber nur kurz.", method: .paste)
+            #expect(recorder.pasted == [" aber nur kurz."])
         }
     }
 

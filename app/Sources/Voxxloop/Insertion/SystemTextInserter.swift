@@ -60,9 +60,10 @@ final class SystemTextInserter: TextInserter {
 
         // Terminals do not report what is before the cursor. A space is needed after
         // text pasted into the prompt and harmless at an empty one.
-        let needsSpace = LeadingSpace.isNeeded(
-            before: text, context: cursorContext(), whenUnknown: method == .type)
-        let spaced = needsSpace ? " " + text : text
+        let context = cursorContext()
+        let continued = SentenceStart.adjust(text, after: context)
+        let needsSpace = LeadingSpace.isNeeded(before: continued, context: context, whenUnknown: method == .type)
+        let spaced = needsSpace ? " " + continued : continued
 
         switch method {
         case .type where spaced.count <= Self.maxTypedLength:
