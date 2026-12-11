@@ -1,5 +1,5 @@
 {
-  "originHash" : "98de45b2046dc0cbd18b35879c3fc295c20dd39679a9c6f8a85ef156b3b22cda",
+  "originHash" : "5fc7f58a0beddd861f594fe34745ae8d27090bdf8f4f602d5584f82b06f4da24",
   "pins" : [
     {
       "identity" : "argmax-oss-swift",
@@ -17,6 +17,15 @@
       "state" : {
         "revision" : "772133d9dbe800fdac0473226822994c5c162c58",
         "version" : "3.1.0"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version" : "2.10.1"
       }
     },
     {

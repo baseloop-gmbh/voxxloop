@@ -8,6 +8,7 @@ struct MenuContent: View {
     let hotkey: HotkeyMonitor
     let modeResolver: FrontmostAppModeResolver
     let history: DictationHistory
+    let updater: AppUpdater
     let showOnboarding: () -> Void
 
     @Environment(\.openSettings) private var openSettings
@@ -74,6 +75,10 @@ struct MenuContent: View {
         Button("About voxxloop") {
             NSApplication.shared.activate()
             NSApplication.shared.orderFrontStandardAboutPanel(nil)
+        }
+        if updater.isAvailable {
+            Button("Check for Updates…", action: updater.checkForUpdates)
+                .disabled(!updater.canCheckForUpdates)
         }
         Button("Quit voxxloop") {
             NSApplication.shared.terminate(nil)

@@ -12,6 +12,7 @@ struct VoxxloopApp: App {
                 hotkey: appDelegate.hotkey,
                 modeResolver: appDelegate.modeResolver,
                 history: appDelegate.history,
+                updater: appDelegate.updater,
                 showOnboarding: { appDelegate.showOnboarding() }
             )
         } label: {
@@ -32,6 +33,7 @@ struct VoxxloopApp: App {
                 microphone: appDelegate.microphone,
                 speechModels: appDelegate.speechModels,
                 sounds: appDelegate.sounds,
+                updater: appDelegate.updater,
                 modes: appDelegate.modes,
                 vocabulary: appDelegate.vocabulary,
                 cleanup: appDelegate.cleanup,

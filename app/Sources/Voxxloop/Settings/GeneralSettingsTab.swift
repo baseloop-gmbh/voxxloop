@@ -7,12 +7,14 @@ struct GeneralSettingsTab: View {
     let loginItem: LoginItem
     let microphone: MicrophoneSettings
     let sounds: DictationSounds
+    let updater: AppUpdater
 
     var body: some View {
         @Bindable var general = general
         @Bindable var loginItem = loginItem
         @Bindable var microphone = microphone
         @Bindable var sounds = sounds
+        @Bindable var updater = updater
 
         Form {
             DictationKeysSection(hotkey: hotkey)
@@ -42,6 +44,12 @@ struct GeneralSettingsTab: View {
             } footer: {
                 Text("Speech is transcribed on this Mac. Audio is never stored or sent anywhere.")
                     .settingsFooter()
+            }
+
+            if updater.isAvailable {
+                Section("Updates") {
+                    Toggle("Check for updates automatically", isOn: $updater.checksAutomatically)
+                }
             }
 
             Section("Startup") {

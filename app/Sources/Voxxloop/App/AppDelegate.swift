@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let microphone = MicrophoneSettings()
     let speechModels = SpeechModelSettings()
     let sounds = DictationSounds()
+    let updater = AppUpdater()
     let general = GeneralSettings()
     let modes = ModeStore()
     let vocabulary = VocabularyStore()
@@ -59,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         permissions.startMonitoring()
         modeResolver.startObservingFrontmostApp()
         microphone.startObservingDevices()
+        updater.start()
         observeState()
 
         let overlay = OverlayPresenter(controller: controller)
