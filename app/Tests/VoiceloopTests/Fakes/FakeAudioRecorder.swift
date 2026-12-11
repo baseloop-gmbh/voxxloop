@@ -15,6 +15,8 @@ actor FakeAudioRecorder: AudioRecorder {
         self.startError = startError
     }
 
+    func warmUp() async {}
+
     func start() async throws {
         startCount += 1
         if let startError { throw startError }

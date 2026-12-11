@@ -46,6 +46,7 @@ final class DictationController {
 
     /// Downloads and loads the speech model.
     func prepare() async {
+        await recorder.warmUp()
         transcriberStatus = .loading
         do {
             try await transcriber.prepare { [weak self] status in

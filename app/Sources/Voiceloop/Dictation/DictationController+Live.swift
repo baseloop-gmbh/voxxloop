@@ -9,7 +9,7 @@ extension DictationController {
         return DictationController(
             recorder: AVAudioEngineRecorder(maxDuration: maxRecordingDuration),
             transcriber: WhisperKitTranscriber(storageDirectory: models),
-            inserter: PasteboardTextInserter()
+            inserter: SystemTextInserter()
         )
     }
 }
