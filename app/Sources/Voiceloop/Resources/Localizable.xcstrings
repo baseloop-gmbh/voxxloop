@@ -31,6 +31,16 @@
         }
       }
     },
+    "Dictation shortcut:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehl zum Diktieren:"
+          }
+        }
+      }
+    },
     "Downloading the speech model… %@": {
       "localizations": {
         "de": {
@@ -57,6 +67,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Mikrofonzugriff ist aus. Schalte ihn in Systemeinstellungen > Datenschutz & Sicherheit ein."
+          }
+        }
+      }
+    },
+    "No dictation shortcut is set. Choose one in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist kein Kurzbefehl zum Diktieren festgelegt. Wähle einen in den Einstellungen."
           }
         }
       }
@@ -101,6 +121,16 @@
         }
       }
     },
+    "Press it once to start dictating and again to insert the text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal drücken startet das Diktat, ein zweites Mal fügt den Text ein."
+          }
+        }
+      }
+    },
     "Quit voiceloop": {
       "localizations": {
         "de": {
@@ -111,22 +141,22 @@
         }
       }
     },
-    "Ready.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bereit."
-          }
-        }
-      }
-    },
     "Recording…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Aufnahme …"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen …"
           }
         }
       }

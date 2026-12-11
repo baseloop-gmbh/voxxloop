@@ -10,7 +10,7 @@ struct VoiceloopApp: App {
             MenuContent(
                 controller: appDelegate.controller,
                 permissions: appDelegate.permissions,
-                shortcut: appDelegate.hotkey.shortcutDescription,
+                hotkey: appDelegate.hotkey,
                 version: version
             )
         } label: {
@@ -20,5 +20,9 @@ struct VoiceloopApp: App {
             )
         }
         .menuBarExtraStyle(.menu)
+
+        Settings {
+            SettingsView(hotkey: appDelegate.hotkey)
+        }
     }
 }

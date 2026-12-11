@@ -266,7 +266,7 @@ Each milestone ends with a working app that is committed and tagged.
 | # | Scope | Done when |
 |---|---|---|
 | M0 | Project skeleton, `project.yml`, menu bar icon, build and test from the command line, CI on GitHub Actions | `make build` and `make test` pass locally and in CI |
-| M1 | Toggle recording with a fixed shortcut, recording, WhisperKit transcription, insertion via paste | Dictating into TextEdit works end to end, and the key scenario in section 2 works in Ghostty |
+| M1 | Toggle recording with a shortcut the user can change in a minimal settings window (default ⌥Space), recording, WhisperKit transcription, insertion via paste | Dictating into TextEdit works end to end, and the key scenario in section 2 works in Ghostty |
 | M2 | Overlay with waveform and states, cancel with Escape, Fn/Globe hotkey, hold as push-to-talk, Terminal mode with typed insertion | The flow in section 2 works |
 | M3 | Claude cleanup with streaming, fixed rules, length guard, timeout fallback, Keychain | Dictated questions are cleaned up, not answered |
 | M4 | Modes per app, vocabulary, settings window, onboarding | A new user gets from download to first dictation without reading docs |
