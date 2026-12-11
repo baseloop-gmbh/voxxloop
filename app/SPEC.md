@@ -36,9 +36,9 @@ supported as a second style, but the product is designed around toggle, because 
 main use case is speaking for a while without holding a key.
 
 1. First launch: onboarding asks for Microphone, Accessibility and (for Fn) Input Monitoring, downloads the default speech model, and optionally takes an Anthropic API key. It also tells the user to switch off the macOS dictation shortcut if it uses Fn, so the two do not collide.
-2. User taps the dictation key (default: Fn/Globe). A small overlay near the bottom of the screen shows a live waveform and the active mode.
+2. User taps the dictation key (default: Fn/Globe). A soft glow along the bottom edge of the screen pulses with the voice, so it is clear that recording is on, without covering anything. Short status text (active mode, notices) is shown with it from M2.
 3. User speaks, for as long as needed (hard limit 10 minutes).
-4. User taps the key again. Overlay shows "transcribing", then "polishing" if the mode uses cleanup.
+4. User taps the key again. The glow turns calm and cool while transcribing, and while polishing if the mode uses cleanup.
 5. Text is inserted **at the cursor** of the frontmost app, after whatever is already there. Overlay disappears. Nothing is sent or submitted; the user presses Enter themselves.
 6. Holding the key instead of tapping (longer than ~300 ms) works as push-to-talk: recording stops on release.
 7. Escape while recording or processing cancels and inserts nothing.
@@ -98,7 +98,7 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 | `Polisher` | `func polish(_ text: String, mode: Mode, context: DictationContext?, vocabulary: [String]) async throws -> String` | Streaming; timeout falls back to the raw transcript (see section 5 for the instruction case) |
 | `TextInserter` | Puts text at the cursor of the frontmost app | Pasteboard + synthetic Cmd+V, restores the previous pasteboard content |
 | `SettingsStore` | Modes, vocabulary, hotkey, model choice, language | JSON file in Application Support; API key in the Keychain |
-| `OverlayWindow` | Non-activating floating panel with waveform and status | Must never take focus from the target app |
+| `OverlayWindow` | Non-activating, click-through panel along the bottom edge of the screen with a glow that follows the voice level, and status | Must never take focus from the target app |
 
 The planned structure of the menu bar menu and the settings window is in `docs/UI.md`.
 
@@ -269,7 +269,7 @@ Each milestone ends with a working app that is committed and tagged.
 |---|---|---|
 | M0 | Project skeleton, `project.yml`, menu bar icon, build and test from the command line, CI on GitHub Actions | `make build` and `make test` pass locally and in CI |
 | M1 | Toggle recording with a shortcut the user can change in a minimal settings window (default ⌥Space), recording, WhisperKit transcription, insertion via paste | Dictating into TextEdit works end to end, and the key scenario in section 2 works in Ghostty |
-| M2 | Overlay with waveform and states, cancel with Escape, Fn/Globe hotkey, hold as push-to-talk, Terminal mode with typed insertion | The flow in section 2 works |
+| M2 | Overlay status text (mode, notices; the glow itself came with M1), cancel with Escape, Fn/Globe hotkey, hold as push-to-talk, Terminal mode with typed insertion | The flow in section 2 works |
 | M3 | Claude cleanup with streaming, fixed rules, length guard, timeout fallback, Keychain | Dictated questions are cleaned up, not answered |
 | M4 | Modes per app, vocabulary, settings window, onboarding | A new user gets from download to first dictation without reading docs |
 | M5 | Context from selection and clipboard, `contextUse` per mode, the two settings | In Outlook, selecting an email and saying "answer this with a polite no and say why" inserts a fitting reply; with nothing selected nothing changes; the key scenario still works |

@@ -53,7 +53,7 @@ test: gen
 snapshots: gen
 	@mkdir -p build/snapshots
 	TEST_RUNNER_SNAPSHOT_DIR=$(CURDIR)/build/snapshots $(XCODEBUILD) $(SIGNING) test \
-		-only-testing:VoiceloopTests/SettingsSnapshotTests
+		-only-testing:VoiceloopTests/SettingsSnapshotTests -only-testing:VoiceloopTests/OverlaySnapshotTests
 
 run: build
 	@pkill -x Voiceloop && while pgrep -x Voiceloop >/dev/null; do sleep 0.1; done || true

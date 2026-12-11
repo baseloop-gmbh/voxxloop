@@ -16,6 +16,9 @@ final class DictationController {
     private(set) var state: DictationState = .idle
     private(set) var transcriberStatus: TranscriberStatus = .notPrepared
 
+    /// The microphone loudness while recording, for the overlay.
+    var levelMeter: AudioLevelMeter { recorder.levelMeter }
+
     @ObservationIgnored private let recorder: any AudioRecorder
     @ObservationIgnored private let transcriber: any Transcriber
     @ObservationIgnored private let inserter: any TextInserter

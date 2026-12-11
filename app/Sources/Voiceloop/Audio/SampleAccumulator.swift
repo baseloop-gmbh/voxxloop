@@ -17,12 +17,14 @@ final class SampleAccumulator: @unchecked Sendable {
     private let converter: AVAudioConverter
     private let outputFormat: AVAudioFormat
     private let maxSamples: Int
+    private let levelMeter: AudioLevelMeter?
     private let state = OSAllocatedUnfairLock(initialState: State())
 
     /// - Parameters:
     ///   - inputFormat: The format the tap delivers.
     ///   - maxDuration: Audio beyond this length is dropped.
-    init?(inputFormat: AVAudioFormat, maxDuration: Duration) {
+    ///   - levelMeter: Receives the loudness of every buffer, for the overlay.
+    init?(inputFormat: AVAudioFormat, maxDuration: Duration, levelMeter: AudioLevelMeter? = nil) {
         guard
             let outputFormat = AVAudioFormat(
                 commonFormat: .pcmFormatFloat32,
@@ -36,6 +38,7 @@ final class SampleAccumulator: @unchecked Sendable {
         self.converter = converter
         self.outputFormat = outputFormat
         self.maxSamples = Int(maxDuration / .seconds(1) * Self.targetSampleRate)
+        self.levelMeter = levelMeter
     }
 
     /// Converts one captured buffer and appends it.
@@ -59,7 +62,9 @@ final class SampleAccumulator: @unchecked Sendable {
         }
         guard status != .error, let channel = output.floatChannelData?[0] else { return }
 
-        let converted = Array(UnsafeBufferPointer(start: channel, count: Int(output.frameLength)))
+        let frameCount = Int(output.frameLength)
+        levelMeter?.record(rms: AudioLevelMeter.rms(channel, count: frameCount))
+        let converted = Array(UnsafeBufferPointer(start: channel, count: frameCount))
         state.withLock { state in
             let room = maxSamples - state.samples.count
             state.samples.append(contentsOf: converted.prefix(max(room, 0)))

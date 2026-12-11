@@ -2,6 +2,7 @@
 
 /// Records the default input device with `AVAudioEngine`. Audio stays in memory.
 actor AVAudioEngineRecorder: AudioRecorder {
+    nonisolated let levelMeter = AudioLevelMeter()
     private let maxDuration: Duration
     private var engine: AVAudioEngine?
     private var accumulator: SampleAccumulator?
@@ -20,11 +21,15 @@ actor AVAudioEngineRecorder: AudioRecorder {
         guard format.sampleRate > 0, format.channelCount > 0 else {
             throw AudioRecorderError.noInputDevice
         }
-        guard let accumulator = SampleAccumulator(inputFormat: format, maxDuration: maxDuration) else {
+        guard
+            let accumulator = SampleAccumulator(
+                inputFormat: format, maxDuration: maxDuration, levelMeter: levelMeter)
+        else {
             throw AudioRecorderError.engineFailed
         }
 
-        input.installTap(onBus: 0, bufferSize: 4096, format: format, block: Self.tapBlock(for: accumulator))
+        // Small buffers keep the overlay's level display smooth (about 20 ms each).
+        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(for: accumulator))
         engine.prepare()
         do {
             try engine.start()
@@ -54,6 +59,7 @@ actor AVAudioEngineRecorder: AudioRecorder {
     }
 
     private func stopEngine() {
+        levelMeter.reset()
         guard let engine else { return }
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()

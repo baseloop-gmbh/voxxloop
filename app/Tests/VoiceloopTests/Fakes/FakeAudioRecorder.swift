@@ -1,6 +1,7 @@
 @testable import Voiceloop
 
 actor FakeAudioRecorder: AudioRecorder {
+    nonisolated let levelMeter = AudioLevelMeter()
     private let samples: [Float]
     private let startError: (any Error)?
 
