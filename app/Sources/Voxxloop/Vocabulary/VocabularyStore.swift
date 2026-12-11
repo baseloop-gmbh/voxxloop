@@ -12,6 +12,6 @@ final class VocabularyStore {
 
     init(file: JSONFile<Vocabulary>? = .named("vocabulary.json")) {
         self.file = file
-        self.vocabulary = file?.read() ?? .seed
+        self.vocabulary = file?.read() ?? .starter
     }
 }

@@ -211,10 +211,8 @@ Two lists, kept separate:
 - **Hints:** terms passed to the speech model as a prompt where the engine supports it, and to Claude as "spell these exactly like this". Keep this list short: long lists can hurt recognition and language detection.
 - **Replacements:** fixed find-and-replace after transcription (case-insensitive match, output in the given case). Works with every engine, costs nothing at runtime.
 
-Seed list for the first version (the author's own terms, used for testing):
-SharePoint, SPFx, PnP, PnP PowerShell, Microsoft 365, M365, Teams, Entra ID, Azure,
-Langdock, Claude Code, baseloop, beatloop, hololoop, immotap, 365BOX, Hanso, mise, pnpm,
-worktree, repo, README, `.env`.
+A new user starts with one general example per list, to be replaced with their own
+terms: hints "Claude Code" and "GitHub", replacement "voks loop" → "voxxloop".
 
 
 A flat list of terms (product names, people, technical terms). It is passed to the

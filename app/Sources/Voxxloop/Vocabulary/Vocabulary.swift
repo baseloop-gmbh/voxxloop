@@ -4,14 +4,11 @@ struct Vocabulary: Codable, Equatable, Sendable {
     var hints: [String]
     var replacements: [Replacement]
 
-    /// The author's own terms, used for testing the first version (SPEC section 4).
-    static let seed = Vocabulary(
-        hints: [
-            "SharePoint", "SPFx", "PnP", "PnP PowerShell", "Microsoft 365", "M365", "Teams", "Entra ID",
-            "Azure", "Langdock", "Claude Code", "baseloop", "beatloop", "hololoop", "immotap", "365BOX",
-            "Hanso", "mise", "pnpm", "worktree", "repo", "README", ".env",
-        ],
-        replacements: []
+    /// What a new user starts with: one example of each list, to be replaced with their
+    /// own terms (SPEC section 4).
+    static let starter = Vocabulary(
+        hints: ["Claude Code", "GitHub"],
+        replacements: [Replacement(spoken: "voks loop", written: "voxxloop")]
     )
 
     /// Hints without blanks and duplicates, in their order.

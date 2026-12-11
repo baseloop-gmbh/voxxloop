@@ -37,9 +37,9 @@ struct VocabularyTests {
         defer { try? FileManager.default.removeItem(at: url) }
 
         let store = VocabularyStore(file: JSONFile(url: url))
-        #expect(store.vocabulary == .seed)
-        store.vocabulary.replacements.append(Replacement(spoken: "voks loop", written: "voxxloop"))
+        #expect(store.vocabulary == .starter)
+        store.vocabulary.replacements = [Replacement(spoken: "sharepoint", written: "SharePoint")]
 
-        #expect(VocabularyStore(file: JSONFile(url: url)).vocabulary.replacements.map(\.written) == ["voxxloop"])
+        #expect(VocabularyStore(file: JSONFile(url: url)).vocabulary.replacements.map(\.written) == ["SharePoint"])
     }
 }
