@@ -53,7 +53,8 @@ test: gen
 snapshots: gen
 	@mkdir -p build/snapshots
 	TEST_RUNNER_SNAPSHOT_DIR=$(CURDIR)/build/snapshots $(XCODEBUILD) $(SIGNING) test \
-		-only-testing:VoxxloopTests/SettingsSnapshotTests -only-testing:VoxxloopTests/OverlaySnapshotTests
+		-only-testing:VoxxloopTests/SettingsSnapshotTests -only-testing:VoxxloopTests/OverlaySnapshotTests \
+		-only-testing:VoxxloopTests/OnboardingSnapshotTests
 
 run: build
 	@pkill -x voxxloop && while pgrep -x voxxloop >/dev/null; do sleep 0.1; done || true

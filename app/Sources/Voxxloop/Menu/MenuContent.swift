@@ -8,6 +8,7 @@ struct MenuContent: View {
     let hotkey: HotkeyMonitor
     let modeResolver: FrontmostAppModeResolver
     let history: DictationHistory
+    let showOnboarding: () -> Void
 
     @Environment(\.openSettings) private var openSettings
 
@@ -58,6 +59,7 @@ struct MenuContent: View {
             openSettings()
         }
         .keyboardShortcut(",")
+        Button("Setup Guide…", action: showOnboarding)
         Button("About voxxloop") {
             NSApplication.shared.activate()
             NSApplication.shared.orderFrontStandardAboutPanel(nil)

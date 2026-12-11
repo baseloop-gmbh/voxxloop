@@ -1143,6 +1143,306 @@
           }
         }
       }
+    },
+    "Setup Guide…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einrichtung …"
+          }
+        }
+      }
+    },
+    "Set Up voxxloop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop einrichten"
+          }
+        }
+      }
+    },
+    "Welcome to voxxloop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Willkommen bei voxxloop"
+          }
+        }
+      }
+    },
+    "Speak instead of typing, in any app. Tap a key, talk, tap again, and the text appears at the cursor.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprechen statt tippen, in jeder App. Taste antippen, sprechen, nochmal antippen, und der Text steht am Cursor."
+          }
+        }
+      }
+    },
+    "Speech is recognised on this Mac. If you add an Anthropic API key, Claude can tidy up the text before it is inserted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Spracherkennung läuft auf diesem Mac. Mit einem Anthropic-API-Schlüssel kann Claude den Text vor dem Einfügen aufräumen."
+          }
+        }
+      }
+    },
+    "Setting up takes about a minute.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einrichtung dauert etwa eine Minute."
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon"
+          }
+        }
+      }
+    },
+    "voxxloop listens only while you dictate. Audio never leaves this Mac and is not stored.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop hört nur zu, während du diktierst. Audio verlässt diesen Mac nie und wird nicht gespeichert."
+          }
+        }
+      }
+    },
+    "Microphone access is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofonzugriff ist erlaubt."
+          }
+        }
+      }
+    },
+    "Open Privacy Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz-Einstellungen öffnen …"
+          }
+        }
+      }
+    },
+    "Turn on voxxloop under Microphone, then come back here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte voxxloop unter „Mikrofon“ ein und komm dann hierher zurück."
+          }
+        }
+      }
+    },
+    "Allow Microphone Access": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofonzugriff erlauben"
+          }
+        }
+      }
+    },
+    "Accessibility": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedienungshilfen"
+          }
+        }
+      }
+    },
+    "To put the text at the cursor, voxxloop sends the keystrokes for pasting and typing to the app you are working in. macOS calls this Accessibility access.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um den Text am Cursor einzufügen, sendet voxxloop die Tastendrücke zum Einsetzen und Tippen an die App, in der du arbeitest. macOS nennt das Zugriff auf die Bedienungshilfen."
+          }
+        }
+      }
+    },
+    "Accessibility access is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf die Bedienungshilfen ist erlaubt."
+          }
+        }
+      }
+    },
+    "In System Settings, turn on voxxloop. This page notices it by itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte voxxloop in den Systemeinstellungen ein. Diese Seite merkt das von selbst."
+          }
+        }
+      }
+    },
+    "Your dictation key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Diktiertaste"
+          }
+        }
+      }
+    },
+    "Tap it to start, talk as long as you like, tap again to insert. Or hold it while you talk.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antippen zum Starten, so lange sprechen wie du willst, nochmal antippen zum Einfügen. Oder beim Sprechen gedrückt halten."
+          }
+        }
+      }
+    },
+    "If macOS Dictation also starts with the 🌐 key, give it another shortcut in Keyboard settings, so the two do not collide.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn auch das macOS-Diktat mit der 🌐-Taste startet, gib ihm in den Tastatur-Einstellungen einen anderen Kurzbefehl, damit sich beide nicht in die Quere kommen."
+          }
+        }
+      }
+    },
+    "Cleanup with Claude (optional)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufräumen mit Claude (optional)"
+          }
+        }
+      }
+    },
+    "Claude removes filler words and fixes punctuation, in a style that fits the app. It needs your own Anthropic API key and is billed by Anthropic per use. Without a key, the text is inserted as recognised.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude entfernt Füllwörter und korrigiert die Zeichensetzung, im passenden Stil für die App. Dafür brauchst du einen eigenen Anthropic-API-Schlüssel; Anthropic rechnet nach Nutzung ab. Ohne Schlüssel wird der Text so eingefügt, wie er erkannt wurde."
+          }
+        }
+      }
+    },
+    "Create an API key in the Anthropic Console": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-Schlüssel in der Anthropic Console erstellen"
+          }
+        }
+      }
+    },
+    "Try it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausprobieren"
+          }
+        }
+      }
+    },
+    "The speech model is still being prepared. This happens once and can take a few minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Sprachmodell wird noch vorbereitet. Das passiert einmalig und kann ein paar Minuten dauern."
+          }
+        }
+      }
+    },
+    "Click into the field below, press %@, say a sentence and press %@ again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klick in das Feld unten, drück %@, sag einen Satz und drück %@ nochmal."
+          }
+        }
+      }
+    },
+    "Open voxxloop at login": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop beim Anmelden öffnen"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht’s"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let polisher: ClaudePolisher
     let modeResolver: FrontmostAppModeResolver
     let controller: DictationController
+    private var onboarding: OnboardingWindow?
     let permissions = PermissionMonitor()
     let hotkey = HotkeyMonitor()
     lazy var menuBarPulse = MenuBarPulse(levelMeter: controller.levelMeter)
@@ -57,6 +58,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         overlay.start()
         self.overlay = overlay
 
+        if !general.hasCompletedOnboarding {
+            showOnboarding()
+        }
+
         Task { [controller] in
             await controller.prepare()
         }
@@ -86,5 +91,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private static var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
+    /// The first-launch guide; also opened from the menu.
+    func showOnboarding() {
+        if onboarding == nil {
+            onboarding = OnboardingWindow(
+                makeView: { [unowned self] finish in
+                    OnboardingView(
+                        controller: controller, permissions: permissions, hotkey: hotkey, cleanup: cleanup,
+                        apiKeys: apiKeys, polisher: polisher, loginItem: loginItem, onFinish: finish)
+                },
+                onFinish: { [general] in general.hasCompletedOnboarding = true }
+            )
+        }
+        onboarding?.show()
     }
 }

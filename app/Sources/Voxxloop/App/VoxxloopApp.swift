@@ -11,7 +11,8 @@ struct VoxxloopApp: App {
                 permissions: appDelegate.permissions,
                 hotkey: appDelegate.hotkey,
                 modeResolver: appDelegate.modeResolver,
-                history: appDelegate.history
+                history: appDelegate.history,
+                showOnboarding: { appDelegate.showOnboarding() }
             )
         } label: {
             MenuBarIcon(
