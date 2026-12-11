@@ -78,7 +78,7 @@ line. That takes about five minutes of speech, so the unit tests cover it.
 | # | Do | Expected | Result |
 |---|---|---|---|
 | 5.1 | Settings > Speech Model, Download next to Whisper base | Progress in the row and the menu; then In Use; dictation works | |
-| 5.2 | Use next to Whisper large-v3 turbo | No download; loads, then In Use | |
+| 5.2 | Use next to a downloaded model that was never used | No download; the row says it is being optimized for this Mac (a few minutes the first time), then In Use | |
 | 5.3 | Delete next to Whisper base | Row shows Download again; the folder is gone (Show in Finder) | |
 | 5.4 | Quit and relaunch | The model chosen last is used | |
 

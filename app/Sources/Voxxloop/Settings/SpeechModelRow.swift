@@ -16,6 +16,14 @@ struct SpeechModelRow: View {
                 Text(model.summary)
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                if isSelected, status == .loading {
+                    // macOS compiles a model for the Neural Engine the first time it is
+                    // loaded, which takes minutes and shows no progress of its own.
+                    Text("Optimizing for this Mac. The first time takes a few minutes; dictation is ready after that.")
+                        .font(.callout)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer()
             Text(

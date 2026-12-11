@@ -2023,6 +2023,16 @@
           }
         }
       }
+    },
+    "Optimizing for this Mac. The first time takes a few minutes; dictation is ready after that.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird für diesen Mac optimiert. Beim ersten Mal dauert das einige Minuten, danach ist das Diktieren bereit."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
