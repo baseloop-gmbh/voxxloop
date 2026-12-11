@@ -29,7 +29,7 @@ XCODEBUILD := xcodebuild \
 	-derivedDataPath $(DERIVED) \
 	-onlyUsePackageVersionsFromResolvedFile
 
-.PHONY: gen resolve build test run lint format clean
+.PHONY: gen resolve build test snapshots run lint format clean
 
 gen:
 	xcodegen generate --quiet
@@ -48,6 +48,12 @@ build: gen
 
 test: gen
 	$(XCODEBUILD) $(SIGNING) test
+
+# Renders UI snapshots to build/snapshots for a visual check without screen recording.
+snapshots: gen
+	@mkdir -p build/snapshots
+	TEST_RUNNER_SNAPSHOT_DIR=$(CURDIR)/build/snapshots $(XCODEBUILD) $(SIGNING) test \
+		-only-testing:VoiceloopTests/SettingsSnapshotTests
 
 run: build
 	@pkill -x Voiceloop && while pgrep -x Voiceloop >/dev/null; do sleep 0.1; done || true

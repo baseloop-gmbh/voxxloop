@@ -1,20 +1,40 @@
 import KeyboardShortcuts
 import SwiftUI
 
-/// The settings window. For now only the dictation shortcut; the rest follows in M4.
+/// The settings window. One pane for now, laid out like the future General tab;
+/// docs/UI.md plans the rest.
 struct SettingsView: View {
     let hotkey: HotkeyMonitor
+    let controller: DictationController
 
     var body: some View {
         Form {
-            KeyboardShortcuts.Recorder("Dictation shortcut:", name: .dictation) { _ in
-                hotkey.refresh()
+            Section {
+                LabeledContent("Shortcut") {
+                    KeyboardShortcuts.Recorder(for: .dictation) { _ in
+                        hotkey.refresh()
+                    }
+                }
+            } header: {
+                Text("Dictation")
+            } footer: {
+                Text("Press once to start recording and again to insert the text at the cursor.")
+                    .settingsFooter()
             }
-            Text("Press it once to start dictating and again to insert the text.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
+
+            Section {
+                LabeledContent("Model", value: WhisperKitTranscriber.defaultModelDisplayName)
+                LabeledContent("Status", value: controller.transcriberStatus.localizedDescription)
+            } header: {
+                Text("Speech Model")
+            } footer: {
+                Text("Speech is transcribed on this Mac. Audio is never stored or sent anywhere.")
+                    .settingsFooter()
+            }
         }
-        .padding(20)
-        .frame(width: 440)
+        .formStyle(.grouped)
+        .scrollDisabled(true)
+        .frame(width: 480)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

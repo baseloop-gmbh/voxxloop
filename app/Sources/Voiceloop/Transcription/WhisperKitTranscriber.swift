@@ -7,6 +7,7 @@ actor WhisperKitTranscriber: Transcriber {
     /// Multilingual large-v3 turbo, recommended by WhisperKit for macOS. A model picker
     /// follows in M6; until then this is the only place the model is named.
     static let defaultModel = "large-v3-v20240930_turbo"
+    static let defaultModelDisplayName = "Whisper large-v3 turbo"
 
     /// Written into a model folder once its download has completed.
     private static let completeMarker = ".voiceloop-download-complete"

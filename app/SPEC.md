@@ -100,6 +100,8 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 | `SettingsStore` | Modes, vocabulary, hotkey, model choice, language | JSON file in Application Support; API key in the Keychain |
 | `OverlayWindow` | Non-activating floating panel with waveform and status | Must never take focus from the target app |
 
+The planned structure of the menu bar menu and the settings window is in `docs/UI.md`.
+
 ### Technology
 
 - Swift 6, SwiftUI, `MenuBarExtra`. Minimum macOS 14, Apple Silicon only.

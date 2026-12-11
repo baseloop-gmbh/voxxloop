@@ -1,11 +1,11 @@
+import KeyboardShortcuts
 import SwiftUI
 
-/// The menu bar menu: status, start/stop, missing permissions, settings, version, quit.
+/// The menu bar menu. Its planned final structure is in docs/UI.md.
 struct MenuContent: View {
     let controller: DictationController
     let permissions: PermissionMonitor
     let hotkey: HotkeyMonitor
-    let version: AppVersion
 
     @Environment(\.openSettings) private var openSettings
 
@@ -20,6 +20,7 @@ struct MenuContent: View {
             Button(controller.state == .recording ? "Stop Dictation" : "Start Dictation") {
                 Task { await controller.toggle() }
             }
+            .globalKeyboardShortcut(.dictation)
             .disabled(controller.state == .transcribing || controller.state == .inserting)
         }
 
@@ -39,7 +40,10 @@ struct MenuContent: View {
             openSettings()
         }
         .keyboardShortcut(",")
-        Text("Version \(version.description)")
+        Button("About voiceloop") {
+            NSApplication.shared.activate()
+            NSApplication.shared.orderFrontStandardAboutPanel(nil)
+        }
         Button("Quit voiceloop") {
             NSApplication.shared.terminate(nil)
         }
@@ -47,22 +51,14 @@ struct MenuContent: View {
     }
 
     private var statusText: String {
-        switch controller.transcriberStatus {
-        case .notPrepared, .loading:
-            return String(localized: "Preparing the speech model…")
-        case .downloading(let fraction):
-            let percent = fraction.formatted(.percent.precision(.fractionLength(0)))
-            return String(localized: "Downloading the speech model… \(percent)")
-        case .failed(let message):
-            return message
-        case .ready:
-            break
+        guard controller.transcriberStatus == .ready else {
+            return controller.transcriberStatus.localizedDescription
         }
 
         switch controller.state {
         case .idle, .cancelled:
             if let shortcut = hotkey.shortcutDescription {
-                return String(localized: "Press \(shortcut) to dictate.")
+                return String(localized: "Ready · Press \(shortcut) to dictate")
             }
             return String(localized: "No dictation shortcut is set. Choose one in Settings.")
         case .recording:

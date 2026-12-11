@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "About voiceloop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über voiceloop"
+          }
+        }
+      }
+    },
     "Accessibility access is needed to insert text.": {
       "localizations": {
         "de": {
@@ -31,12 +41,12 @@
         }
       }
     },
-    "Dictation shortcut:": {
+    "Dictation": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurzbefehl zum Diktieren:"
+            "value": "Diktat"
           }
         }
       }
@@ -67,6 +77,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Mikrofonzugriff ist aus. Schalte ihn in Systemeinstellungen > Datenschutz & Sicherheit ein."
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell"
           }
         }
       }
@@ -111,22 +131,12 @@
         }
       }
     },
-    "Press %@ to dictate.": {
+    "Press once to start recording and again to insert the text at the cursor.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Diktieren %@ drücken."
-          }
-        }
-      }
-    },
-    "Press it once to start dictating and again to insert the text.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmal drücken startet das Diktat, ein zweites Mal fügt den Text ein."
+            "value": "Einmal drücken startet die Aufnahme, ein zweites Mal fügt den Text an der Einfügemarke ein."
           }
         }
       }
@@ -137,6 +147,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "voiceloop beenden"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit"
+          }
+        }
+      }
+    },
+    "Ready · Press %@ to dictate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit · Zum Diktieren %@ drücken"
           }
         }
       }
@@ -161,6 +191,16 @@
         }
       }
     },
+    "Shortcut": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehl"
+          }
+        }
+      }
+    },
     "Something went wrong.": {
       "localizations": {
         "de": {
@@ -171,12 +211,42 @@
         }
       }
     },
+    "Speech Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachmodell"
+          }
+        }
+      }
+    },
+    "Speech is transcribed on this Mac. Audio is never stored or sent anywhere.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sprache wird auf diesem Mac transkribiert. Audio wird nie gespeichert oder irgendwohin gesendet."
+          }
+        }
+      }
+    },
     "Start Dictation": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Diktat starten"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
           }
         }
       }
@@ -267,16 +337,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wird transkribiert …"
-          }
-        }
-      }
-    },
-    "Version %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version %@"
           }
         }
       }
