@@ -2,7 +2,7 @@ PROJECT     := Voiceloop.xcodeproj
 SCHEME      := Voiceloop
 DESTINATION := platform=macOS,arch=arm64
 DERIVED     := build/DerivedData
-APP         := $(DERIVED)/Build/Products/Debug/Voiceloop.app
+APP         := $(DERIVED)/Build/Products/Debug/voiceloop.app
 SWIFT_DIRS  := Sources Tests
 
 # The project is generated and not committed, so the pinned package versions live
@@ -56,7 +56,7 @@ snapshots: gen
 		-only-testing:VoiceloopTests/SettingsSnapshotTests -only-testing:VoiceloopTests/OverlaySnapshotTests
 
 run: build
-	@pkill -x Voiceloop && while pgrep -x Voiceloop >/dev/null; do sleep 0.1; done || true
+	@pkill -x voiceloop && while pgrep -x voiceloop >/dev/null; do sleep 0.1; done || true
 	open $(APP)
 
 lint:

@@ -48,6 +48,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voiceloop
+        # The brand is always lowercase; the Swift module keeps a type-style name.
+        PRODUCT_NAME: voiceloop
+        PRODUCT_MODULE_NAME: Voiceloop
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         GENERATE_INFOPLIST_FILE: YES
@@ -74,5 +78,5 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voiceloop.tests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Voiceloop.app/Contents/MacOS/Voiceloop"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/voiceloop.app/Contents/MacOS/voiceloop"
         BUNDLE_LOADER: "$(TEST_HOST)"
