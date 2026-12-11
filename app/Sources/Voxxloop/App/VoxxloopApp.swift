@@ -9,7 +9,9 @@ struct VoxxloopApp: App {
             MenuContent(
                 controller: appDelegate.controller,
                 permissions: appDelegate.permissions,
-                hotkey: appDelegate.hotkey
+                hotkey: appDelegate.hotkey,
+                modeResolver: appDelegate.modeResolver,
+                history: appDelegate.history
             )
         } label: {
             MenuBarIcon(
@@ -24,9 +26,14 @@ struct VoxxloopApp: App {
             SettingsView(
                 hotkey: appDelegate.hotkey,
                 controller: appDelegate.controller,
+                general: appDelegate.general,
+                loginItem: appDelegate.loginItem,
+                modes: appDelegate.modes,
+                vocabulary: appDelegate.vocabulary,
                 cleanup: appDelegate.cleanup,
                 apiKeys: appDelegate.apiKeys,
-                polisher: appDelegate.polisher
+                polisher: appDelegate.polisher,
+                history: appDelegate.history
             )
         }
     }

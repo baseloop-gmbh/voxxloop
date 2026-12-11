@@ -6,6 +6,8 @@ struct MenuContent: View {
     let controller: DictationController
     let permissions: PermissionMonitor
     let hotkey: HotkeyMonitor
+    let modeResolver: FrontmostAppModeResolver
+    let history: DictationHistory
 
     @Environment(\.openSettings) private var openSettings
 
@@ -23,6 +25,21 @@ struct MenuContent: View {
             .globalKeyboardShortcut(.dictation)
             .disabled(
                 controller.state == .transcribing || controller.state == .polishing || controller.state == .inserting)
+        }
+
+        if controller.transcriberStatus == .ready {
+            modePicker
+        }
+
+        if history.isEnabled, !history.entries.isEmpty {
+            Divider()
+            Menu("Recent") {
+                ForEach(history.entries.prefix(5)) { entry in
+                    Button(Self.preview(of: entry.text)) {
+                        ClipboardFallback.leave(entry.text, on: .general)
+                    }
+                }
+            }
         }
 
         if !permissions.isAccessibilityGranted {
@@ -49,6 +66,25 @@ struct MenuContent: View {
             NSApplication.shared.terminate(nil)
         }
         .keyboardShortcut("q")
+    }
+
+    /// The mode for the next dictation: automatic (the frontmost app's mode) or one
+    /// chosen here.
+    private var modePicker: some View {
+        @Bindable var modeResolver = modeResolver
+        return Picker("Mode", selection: $modeResolver.overrideID) {
+            Text("Automatic (\(modeResolver.automaticMode().name))").tag(Mode.ID?.none)
+            Divider()
+            ForEach(modeResolver.store.modes) { mode in
+                Text(mode.name).tag(Mode.ID?.some(mode.id))
+            }
+        }
+    }
+
+    /// The start of a dictation on one line, for the Recent menu.
+    static func preview(of text: String) -> String {
+        let line = text.split(whereSeparator: \.isNewline).joined(separator: " ")
+        return line.count > 50 ? line.prefix(50) + "…" : line
     }
 
     private var statusText: String {

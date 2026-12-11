@@ -4,11 +4,15 @@ import Testing
 
 @testable import Voxxloop
 
-/// Renders the settings window off-screen to PNG files for a visual check, in light
-/// and dark mode. Runs only with `make snapshots`, which sets SNAPSHOT_DIR.
+/// Renders each settings tab off-screen to PNG files for a visual check, in light and
+/// dark mode. Runs only with `make snapshots`, which sets SNAPSHOT_DIR.
 @MainActor
 struct SettingsSnapshotTests {
     private nonisolated static let directory = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"]
+
+    private enum Tab: String, CaseIterable {
+        case general, modes, vocabulary, claude, privacy
+    }
 
     @Test(.enabled(if: directory != nil), arguments: [NSAppearance.Name.aqua, .darkAqua])
     func rendersSettings(_ appearance: NSAppearance.Name) async throws {
@@ -21,30 +25,50 @@ struct SettingsSnapshotTests {
             polisher: FakePolisher(availability: .disabled)
         )
         await controller.prepare()
+        let defaults = UserDefaults(suiteName: "SettingsSnapshotTests") ?? .standard
 
-        let hosting = NSHostingView(
-            rootView: SettingsView(
-                hotkey: HotkeyMonitor(),
-                controller: controller,
-                cleanup: CleanupSettings(defaults: UserDefaults(suiteName: "SettingsSnapshotTests") ?? .standard),
-                apiKeys: FakeAPIKeyStore(),
-                polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings())
-            ))
+        for tab in Tab.allCases {
+            let view: AnyView
+            switch tab {
+            case .general:
+                view = AnyView(
+                    GeneralSettingsTab(
+                        hotkey: HotkeyMonitor(), controller: controller, general: GeneralSettings(defaults: defaults),
+                        loginItem: LoginItem()))
+            case .modes:
+                view = AnyView(ModesSettingsTab(store: ModeStore(file: nil)))
+            case .vocabulary:
+                let store = VocabularyStore(file: nil)
+                store.vocabulary.replacements = [Replacement(spoken: "voks loop", written: "voxxloop")]
+                view = AnyView(VocabularySettingsTab(store: store))
+            case .claude:
+                view = AnyView(
+                    ClaudeSettingsTab(
+                        cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
+                        polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings())))
+            case .privacy:
+                view = AnyView(PrivacySettingsTab(history: DictationHistory(defaults: defaults, file: nil)))
+            }
+            try await render(view, appearance: appearance, to: directory, name: "settings-\(tab.rawValue)")
+        }
+    }
+
+    private func render(_ view: AnyView, appearance: NSAppearance.Name, to directory: String, name: String) async throws
+    {
+        let hosting = NSHostingView(rootView: view)
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 480, height: 300),
-            styleMask: [.titled],
-            backing: .buffered,
-            defer: false
-        )
+            contentRect: NSRect(x: 0, y: 0, width: 500, height: 300), styleMask: [.titled], backing: .buffered,
+            defer: false)
         window.appearance = NSAppearance(named: appearance)
         window.contentView = hosting
         window.setContentSize(hosting.fittingSize)
         hosting.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .milliseconds(600))
 
         let rep = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
         hosting.cacheDisplay(in: hosting.bounds, to: rep)
         let png = try #require(rep.representation(using: .png, properties: [:]))
-        try png.write(to: URL(filePath: directory).appending(path: "settings-\(appearance.rawValue).png"))
+        let suffix = appearance == .darkAqua ? "dark" : "light"
+        try png.write(to: URL(filePath: directory).appending(path: "\(name)-\(suffix).png"))
     }
 }

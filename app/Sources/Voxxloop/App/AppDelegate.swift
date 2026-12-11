@@ -50,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         permissions.startMonitoring()
+        modeResolver.startObservingFrontmostApp()
         observeState()
 
         let overlay = OverlayPresenter(controller: controller)

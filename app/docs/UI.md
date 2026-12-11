@@ -46,18 +46,18 @@ frontmost app, and lets the user override it for the next dictation.
 | Tab | Symbol | Sections and items | Milestone |
 |---|---|---|---|
 | General | `gearshape` | **Dictation:** shortcut recorder (M1), Globe key (fn) on/off in addition to the shortcut, with hints for Input Monitoring and the macOS 🌐 key setting (M2). Tap and hold both work for either key, so there is no push-to-talk switch. **Speech:** language Automatic / Deutsch / English (M4), microphone (M6). **Startup:** open at login (M4) | M1 |
-| Modes | `rectangle.stack` | List of modes on the left, detail on the right: name, apps (picker of installed apps), cleanup on/off, instructions, context use reference / instruction | M4, M5 |
-| Vocabulary | `character.book.closed` | **Hints:** list of terms, with a note that short lists work best. **Replacements:** two-column table, spoken form → written form | M4 |
+| Modes | `rectangle.stack` | List of modes on the left, detail on the right: name, apps (picker of installed apps), insert by pasting or typing, cleanup on/off, instructions, context use reference / instruction | M4, M5 |
+| Vocabulary | `character.book.closed` | **Hints:** one term per line, with a note that short lists work best. **Replacements:** two-column table, spoken form → written form | M4 |
 | Claude | `text.badge.checkmark` | **Cleanup:** on/off with privacy note, API key (stored in the Keychain, shown masked, with a test button), model ID. **Context:** use selected text, always include the clipboard, each with its privacy note | M3, M5 |
 | Speech Model | `waveform` | Installed and available models with size and status, download / delete, which one is active, storage location | M6 |
-| Privacy | `hand.raised` | Dictation history on/off and Clear History. Debug logging (logs transcript text) on/off, off by default | M4 |
+| Privacy | `hand.raised` | Dictation history on/off (off by default) and Clear History | M4 |
 
 Updates (automatic checks on/off) go into General once Sparkle arrives in M7.
 
-## Until the tabs exist
+## Until the Speech Model tab exists
 
-Until M4 there is one pane, laid out like the future General tab:
+Until M6 the General tab also shows the speech model's name and status in its Speech
+section.
 
-- **Dictation:** Shortcut, Globe key (fn), and a hint row with a button when Input Monitoring is missing or the 🌐 key also has a macOS action
-- **Cleanup (M3):** Clean up with Claude, API key (entered once, then shown masked with Remove), model ID with the default as placeholder, Test button with the result in the row, and the note that the transcript goes to the Anthropic API
-- **Speech model:** model name and status, with the note that audio stays on the Mac
+The Privacy tab has no debug logging switch: the project rule is that transcript text
+is never logged (CLAUDE.md), so there is nothing such a switch could turn on.

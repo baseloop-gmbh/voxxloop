@@ -8,6 +8,9 @@ import Observation
 final class FrontmostAppModeResolver: ModeResolver {
     /// Chosen in the menu; applies to the next dictation only.
     var overrideID: Mode.ID?
+    /// Changes when another app comes to the front, so the menu shows the right
+    /// automatic mode.
+    private(set) var frontmostChanges = 0
 
     @ObservationIgnored let store: ModeStore
     @ObservationIgnored private let frontmostBundleID: @MainActor () -> String?
@@ -24,7 +27,16 @@ final class FrontmostAppModeResolver: ModeResolver {
 
     /// The mode the frontmost app would get without an override.
     func automaticMode() -> Mode {
-        store.mode(forBundleID: frontmostBundleID())
+        _ = frontmostChanges
+        return store.mode(forBundleID: frontmostBundleID())
+    }
+
+    func startObservingFrontmostApp() {
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.frontmostChanges += 1 }
+        }
     }
 
     func currentMode() -> Mode {

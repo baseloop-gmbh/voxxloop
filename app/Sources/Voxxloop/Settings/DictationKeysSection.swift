@@ -1,0 +1,47 @@
+import AppKit
+import KeyboardShortcuts
+import SwiftUI
+
+/// The dictation shortcut and the Globe key, with hints when macOS is in the way.
+/// Shown in General and in the first-launch guide.
+struct DictationKeysSection: View {
+    let hotkey: HotkeyMonitor
+
+    /// Re-read when the app becomes active, for example after a visit to System Settings.
+    @State private var globeKeyHasSystemAction = GlobeKeySetting.hasSystemAction
+
+    var body: some View {
+        @Bindable var hotkey = hotkey
+
+        Section {
+            LabeledContent("Shortcut") {
+                KeyboardShortcuts.Recorder(for: .dictation) { _ in
+                    hotkey.refresh()
+                }
+            }
+            Toggle("Globe key (fn)", isOn: $hotkey.isFnKeyEnabled)
+            if hotkey.isFnKeyEnabled, hotkey.fnKeyStatus == .needsPermission {
+                SettingsHint(
+                    "Allow voxxloop in Input Monitoring.",
+                    button: "Open Settings…",
+                    url: InputMonitoringPermission.settingsURL
+                )
+            }
+            if hotkey.isFnKeyEnabled, globeKeyHasSystemAction {
+                SettingsHint(
+                    "In Keyboard settings, set the 🌐 key to do nothing, or macOS reacts to it as well.",
+                    button: "Keyboard Settings…",
+                    url: GlobeKeySetting.keyboardSettingsURL
+                )
+            }
+        } header: {
+            Text("Dictation")
+        } footer: {
+            Text("Tap to start and stop. Hold to talk and release to insert. Esc cancels.")
+                .settingsFooter()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            globeKeyHasSystemAction = GlobeKeySetting.hasSystemAction
+        }
+    }
+}
