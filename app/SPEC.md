@@ -36,12 +36,13 @@ supported as a second style, but the product is designed around toggle, because 
 main use case is speaking for a while without holding a key.
 
 1. First launch: onboarding asks for Microphone, Accessibility and (for Fn) Input Monitoring, downloads the default speech model, and optionally takes an Anthropic API key. It also tells the user to switch off the macOS dictation shortcut if it uses Fn, so the two do not collide.
-2. User taps the dictation key (default: Fn/Globe). A soft glow along the bottom edge of the screen pulses with the voice, so it is clear that recording is on, without covering anything. Short status text (active mode, notices) is shown with it from M2.
+2. User taps the dictation key (⌥Space, which the user can change, and the Fn/Globe key once switched on in Settings; onboarding in M4 offers Fn). Recording starts on the key press. A soft glow along the bottom edge of the screen pulses with the voice, so it is clear that recording is on, without covering anything. A small label above it names the mode, unless it is the default mode, and shows notices such as "the text is on the clipboard".
 3. User speaks, for as long as needed (hard limit 10 minutes).
 4. User taps the key again. The glow turns calm and cool while transcribing, and while polishing if the mode uses cleanup.
 5. Text is inserted **at the cursor** of the frontmost app, after whatever is already there. Overlay disappears. Nothing is sent or submitted; the user presses Enter themselves.
 6. Holding the key instead of tapping (longer than ~300 ms) works as push-to-talk: recording stops on release.
-7. Escape while recording or processing cancels and inserts nothing.
+   If another key is pressed while Fn is held (Fn+arrow, Fn+Delete), Fn was a modifier: the recording it started is dropped without a notice.
+7. Escape while recording or transcribing cancels and inserts nothing. Escape is taken from the frontmost app only during that time.
 
 ### Working with selected text
 
@@ -215,8 +216,15 @@ the Anthropic API:
 Terminal targets (Ghostty, Rex, Terminal): Claude Code shows long pasted text collapsed
 as a "pasted text" placeholder. The content is complete, but the user cannot read it
 before sending. For apps in the Terminal mode, insert via synthetic key events
-(`CGEventKeyboardSetUnicodeString`, in chunks) so the text appears as if typed. Fall back
-to paste if typing is too slow for very long transcripts (threshold to be measured).
+(`CGEventKeyboardSetUnicodeString`, in chunks of at most 20 UTF-16 units, split at character
+boundaries) so the text appears as if typed. Line breaks and tabs are typed as spaces, so
+nothing is submitted and no completion is triggered. Transcripts longer than 2,000
+characters are pasted instead (a first guess, to be measured in M6).
+
+A space is added before the dictated text when the character before the cursor is a
+letter, digit or punctuation, read through the Accessibility API. Terminals do not report
+it, so in the Terminal mode a space is always added: it is needed after pasted text and
+harmless at an empty prompt.
 
 If text is selected in the target field at insertion time, the paste replaces it. If the
 focused element is not editable (for example the Outlook reading pane), insertion is
@@ -242,7 +250,7 @@ and the text left on the pasteboard with a notice), apps running as another user
 |---|---|---|
 | Microphone | Recording | Onboarding |
 | Accessibility | Posting Cmd+V into other apps, reading the selected text | Onboarding |
-| Input Monitoring | Global Fn/Globe detection via event tap | Onboarding, only if the chosen hotkey needs it |
+| Input Monitoring | Global Fn/Globe detection via event tap | Only when the Fn key is switched on and macOS does not accept the tap on the strength of Accessibility access alone |
 
 Each permission screen explains the reason in one sentence and detects when it has been granted without restarting the app.
 

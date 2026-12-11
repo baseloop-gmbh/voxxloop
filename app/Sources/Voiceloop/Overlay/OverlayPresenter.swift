@@ -3,12 +3,14 @@ import Observation
 import SwiftUI
 
 /// Shows the glow along the bottom of the screen while a dictation runs, and hides it
-/// afterwards. Follows `DictationController.state`.
+/// afterwards. Follows `DictationController.state` and `mode`.
 @MainActor
 final class OverlayPresenter {
     /// Height of the band the glow is drawn in; the glow itself is softer and lower.
     static let height: CGFloat = 160
-    static let failureDuration: Duration = .milliseconds(900)
+    /// Long enough to read a one-sentence notice.
+    static let failureDuration: Duration = .milliseconds(2_500)
+    static let cancelledDuration: Duration = .milliseconds(700)
 
     private let controller: DictationController
     private let model: OverlayModel
@@ -30,28 +32,36 @@ final class OverlayPresenter {
 
     private func observe() {
         withObservationTracking {
-            apply(OverlayPhase(controller.state))
+            apply(controller.state, mode: controller.mode)
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }
     }
 
-    private func apply(_ phase: OverlayPhase) {
+    private func apply(_ state: DictationState, mode: Mode?) {
         hideTask?.cancel()
         hideTask = nil
+        model.label = OverlayLabel.text(for: state, mode: mode)
 
-        switch phase {
-        case .hidden:
+        switch state {
+        case .idle:
             fadeOut()
+        case .cancelled:
+            // The glow stays as it was and fades out with the label.
+            hide(after: Self.cancelledDuration)
         case .failed:
             show(.failed)
-            hideTask = Task { [weak self] in
-                try? await Task.sleep(for: Self.failureDuration)
-                guard !Task.isCancelled else { return }
-                self?.fadeOut()
-            }
-        case .listening, .processing:
-            show(phase)
+            hide(after: Self.failureDuration)
+        case .recording, .transcribing, .inserting:
+            show(OverlayPhase(state))
+        }
+    }
+
+    private func hide(after delay: Duration) {
+        hideTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            self?.fadeOut()
         }
     }
 
@@ -87,6 +97,7 @@ final class OverlayPresenter {
                 guard let self, self.generation == fading else { return }
                 self.panel.orderOut(nil)
                 self.model.phase = .hidden
+                self.model.label = nil
             }
         }
     }

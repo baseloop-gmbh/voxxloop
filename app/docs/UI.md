@@ -44,7 +44,7 @@ frontmost app, and lets the user override it for the next dictation.
 
 | Tab | Symbol | Sections and items | Milestone |
 |---|---|---|---|
-| General | `gearshape` | **Dictation:** shortcut recorder (M1), use Fn/Globe instead (M2), hold for push-to-talk on/off (M2). **Speech:** language Automatic / Deutsch / English (M4), microphone (M6). **Startup:** open at login (M4) | M1 |
+| General | `gearshape` | **Dictation:** shortcut recorder (M1), Globe key (fn) on/off in addition to the shortcut, with hints for Input Monitoring and the macOS 🌐 key setting (M2). Tap and hold both work for either key, so there is no push-to-talk switch. **Speech:** language Automatic / Deutsch / English (M4), microphone (M6). **Startup:** open at login (M4) | M1 |
 | Modes | `rectangle.stack` | List of modes on the left, detail on the right: name, apps (picker of installed apps), cleanup on/off, instructions, context use reference / instruction | M4, M5 |
 | Vocabulary | `character.book.closed` | **Hints:** list of terms, with a note that short lists work best. **Replacements:** two-column table, spoken form → written form | M4 |
 | Claude | `text.badge.checkmark` | **Cleanup:** on/off with privacy note, API key (stored in the Keychain, shown masked, with a test button), model ID. **Context:** use selected text, always include the clipboard, each with its privacy note | M3, M5 |
@@ -55,7 +55,7 @@ Updates (automatic checks on/off) go into General once Sparkle arrives in M7.
 
 ## Until the tabs exist
 
-M1 ships one pane, laid out like the future General tab:
+Until M4 there is one pane, laid out like the future General tab:
 
-- **Dictation:** Shortcut
+- **Dictation:** Shortcut, Globe key (fn), and a hint row with a button when Input Monitoring is missing or the 🌐 key also has a macOS action
 - **Speech model:** model name and status, with the note that audio stays on the Mac

@@ -16,7 +16,8 @@ struct SettingsSnapshotTests {
         let controller = DictationController(
             recorder: FakeAudioRecorder(),
             transcriber: FakeTranscriber(),
-            inserter: FakeTextInserter()
+            inserter: FakeTextInserter(),
+            modeResolver: FakeModeResolver()
         )
         await controller.prepare()
 

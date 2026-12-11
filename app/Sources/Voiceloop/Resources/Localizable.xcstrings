@@ -41,6 +41,36 @@
         }
       }
     },
+    "Allow voiceloop in Input Monitoring.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube voiceloop unter „Eingabeüberwachung“."
+          }
+        }
+      }
+    },
+    "Cancelled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgebrochen"
+          }
+        }
+      }
+    },
+    "Default": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        }
+      }
+    },
     "Dictation": {
       "localizations": {
         "de": {
@@ -61,12 +91,42 @@
         }
       }
     },
+    "Globe key (fn)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globustaste (fn)"
+          }
+        }
+      }
+    },
+    "In Keyboard settings, set the 🌐 key to do nothing, or macOS reacts to it as well.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stell in den Tastatur-Einstellungen ein, dass die 🌐-Taste nichts tut, sonst reagiert auch macOS darauf."
+          }
+        }
+      }
+    },
     "Inserting…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wird eingefügt …"
+          }
+        }
+      }
+    },
+    "Keyboard Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tastatur-Einstellungen …"
           }
         }
       }
@@ -121,22 +181,22 @@
         }
       }
     },
+    "Open Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen …"
+          }
+        }
+      }
+    },
     "Preparing the speech model…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sprachmodell wird vorbereitet …"
-          }
-        }
-      }
-    },
-    "Press once to start recording and again to insert the text at the cursor.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmal drücken startet die Aufnahme, ein zweites Mal fügt den Text an der Einfügemarke ein."
           }
         }
       }
@@ -181,6 +241,16 @@
         }
       }
     },
+    "Secure input is on, so the text is on the clipboard instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die sichere Eingabe ist aktiv, deshalb liegt der Text stattdessen in der Zwischenablage."
+          }
+        }
+      }
+    },
     "Settings…": {
       "localizations": {
         "de": {
@@ -211,22 +281,22 @@
         }
       }
     },
-    "Speech Model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sprachmodell"
-          }
-        }
-      }
-    },
     "Speech is transcribed on this Mac. Audio is never stored or sent anywhere.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Die Sprache wird auf diesem Mac transkribiert. Audio wird nie gespeichert oder irgendwohin gesendet."
+          }
+        }
+      }
+    },
+    "Speech Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachmodell"
           }
         }
       }
@@ -257,6 +327,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diktat beenden"
+          }
+        }
+      }
+    },
+    "Tap to start and stop. Hold to talk and release to insert. Esc cancels.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen startet und stoppt. Halten zum Sprechen, loslassen zum Einfügen. Esc bricht ab."
+          }
+        }
+      }
+    },
+    "Terminal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal"
           }
         }
       }

@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 
 /// Owns the long-lived objects and starts them once the app has launched.
 @MainActor
@@ -6,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let controller = DictationController.live()
     let permissions = PermissionMonitor()
     let hotkey = HotkeyMonitor()
+    private let cancelKey = CancelKeyMonitor()
     private var overlay: OverlayPresenter?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -13,10 +15,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // the hotkey or show the overlay.
         guard !Self.isRunningTests else { return }
 
-        hotkey.start { [controller] in
-            await controller.toggle()
+        hotkey.start(isRecording: { [controller] in controller.state == .recording }) { [controller] action in
+            // Not awaited, so later key presses still arrive while a dictation runs.
+            Task {
+                switch action {
+                case .start: await controller.start()
+                case .stop: await controller.stop()
+                case .discard: await controller.discard()
+                }
+            }
         }
         permissions.startMonitoring()
+        observeStateForEscape()
 
         let overlay = OverlayPresenter(controller: controller)
         overlay.start()
@@ -24,6 +34,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         Task { [controller] in
             await controller.prepare()
+        }
+    }
+
+    /// Escape cancels only while there is something to cancel.
+    private func observeStateForEscape() {
+        withObservationTracking {
+            switch controller.state {
+            case .recording, .transcribing:
+                cancelKey.activate { [controller] in await controller.cancel() }
+            case .idle, .inserting, .cancelled, .failed:
+                cancelKey.deactivate()
+            }
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.observeStateForEscape() }
         }
     }
 

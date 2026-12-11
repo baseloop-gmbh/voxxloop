@@ -3,7 +3,7 @@ import AppKit
 /// Inserts text by putting it on the pasteboard, posting Cmd+V and then restoring
 /// what was on the pasteboard before.
 @MainActor
-final class PasteboardTextInserter: TextInserter {
+final class PasteboardTextInserter {
     private let pasteboard: NSPasteboard
     private let restoreDelay: Duration
     private let isAccessibilityGranted: @MainActor () -> Bool
@@ -28,8 +28,7 @@ final class PasteboardTextInserter: TextInserter {
         guard isAccessibilityGranted() else {
             // Without Accessibility the paste cannot be posted. Leave the text where the
             // user can paste it by hand, and do not mark it transient.
-            pasteboard.clearContents()
-            pasteboard.setString(text, forType: .string)
+            ClipboardFallback.leave(text, on: pasteboard)
             Log.insertion.info("Accessibility not granted, text left on the pasteboard")
             throw TextInserterError.accessibilityNotGranted
         }

@@ -10,6 +10,7 @@ enum Log {
     static let audio = Logger(subsystem: subsystem, category: "audio")
     static let transcription = Logger(subsystem: subsystem, category: "transcription")
     static let insertion = Logger(subsystem: subsystem, category: "insertion")
+    static let hotkey = Logger(subsystem: subsystem, category: "hotkey")
 
     static let signposter = OSSignposter(subsystem: subsystem, category: .pointsOfInterest)
 

@@ -1,0 +1,113 @@
+import AppKit
+import Testing
+
+@testable import Voiceloop
+
+@MainActor
+struct SystemTextInserterTests {
+    /// Records what would have been pasted or typed, on a private pasteboard.
+    private final class Recorder {
+        var pasted: [String] = []
+        var typed: [String] = []
+    }
+
+    private func withInserter(
+        context: CursorContext = .atStart,
+        secureInput: Bool = false,
+        _ body: @MainActor (SystemTextInserter, Recorder, NSPasteboard) async throws -> Void
+    ) async rethrows {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let recorder = Recorder()
+        let paster = PasteboardTextInserter(
+            pasteboard: pasteboard,
+            restoreDelay: .zero,
+            isAccessibilityGranted: { true },
+            postPaste: {
+                recorder.pasted.append(pasteboard.string(forType: .string) ?? "")
+                return true
+            }
+        )
+        let typer = KeystrokeTextInserter(
+            pasteboard: pasteboard,
+            chunkDelay: .zero,
+            isAccessibilityGranted: { true },
+            postChunk: {
+                recorder.typed.append($0)
+                return true
+            }
+        )
+        let inserter = SystemTextInserter(
+            paster: paster,
+            typer: typer,
+            pasteboard: pasteboard,
+            cursorContext: { context },
+            isSecureInputEnabled: { secureInput }
+        )
+        try await body(inserter, recorder, pasteboard)
+    }
+
+    @Test func pastesInTheDefaultMode() async throws {
+        try await withInserter { inserter, recorder, _ in
+            try await inserter.insert("Hello", method: .paste)
+            #expect(recorder.pasted == ["Hello"])
+            #expect(recorder.typed.isEmpty)
+        }
+    }
+
+    @Test func typesInTheTerminalMode() async throws {
+        try await withInserter { inserter, recorder, _ in
+            try await inserter.insert("Hello world", method: .type)
+            #expect(recorder.typed == ["Hello world"])
+            #expect(recorder.pasted.isEmpty)
+        }
+    }
+
+    @Test func pastesVeryLongTextEvenInTheTerminalMode() async throws {
+        try await withInserter { inserter, recorder, _ in
+            let text = String(repeating: "a", count: SystemTextInserter.maxTypedLength + 1)
+            try await inserter.insert(text, method: .type)
+            #expect(recorder.pasted == [text])
+            #expect(recorder.typed.isEmpty)
+        }
+    }
+
+    @Test func addsASpaceAfterAWord() async throws {
+        try await withInserter(context: .after("d")) { inserter, recorder, _ in
+            try await inserter.insert("Hello", method: .paste)
+            #expect(recorder.pasted == [" Hello"])
+        }
+    }
+
+    @Test func addsASpaceInTerminalsThatDoNotReportTheCursor() async throws {
+        try await withInserter(context: .unknown) { inserter, recorder, _ in
+            try await inserter.insert("Hello", method: .type)
+            try await inserter.insert("Hello", method: .paste)
+            #expect(recorder.typed.joined() == " Hello")
+            #expect(recorder.pasted == ["Hello"])
+        }
+    }
+
+    @Test func secureInputLeavesTheTextOnTheClipboard() async throws {
+        await withInserter(secureInput: true) { inserter, recorder, pasteboard in
+            await #expect(throws: TextInserterError.secureInput) {
+                try await inserter.insert("Hello", method: .type)
+            }
+            #expect(recorder.typed.isEmpty)
+            #expect(recorder.pasted.isEmpty)
+            #expect(pasteboard.string(forType: .string) == "Hello")
+        }
+    }
+
+    @Test func typingWithoutAccessibilityLeavesTheTextOnTheClipboard() async throws {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let typer = KeystrokeTextInserter(
+            pasteboard: pasteboard, chunkDelay: .zero, isAccessibilityGranted: { false }, postChunk: { _ in true })
+
+        await #expect(throws: TextInserterError.accessibilityNotGranted) {
+            try await typer.insert("Hello")
+        }
+        #expect(pasteboard.string(forType: .string) == "Hello")
+    }
+}

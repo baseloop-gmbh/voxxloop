@@ -15,6 +15,8 @@ final class DictationController {
 
     private(set) var state: DictationState = .idle
     private(set) var transcriberStatus: TranscriberStatus = .notPrepared
+    /// The mode of the current or last dictation, chosen when recording starts.
+    private(set) var mode: Mode?
 
     /// The microphone loudness while recording, for the overlay.
     var levelMeter: AudioLevelMeter { recorder.levelMeter }
@@ -22,6 +24,7 @@ final class DictationController {
     @ObservationIgnored private let recorder: any AudioRecorder
     @ObservationIgnored private let transcriber: any Transcriber
     @ObservationIgnored private let inserter: any TextInserter
+    @ObservationIgnored private let modeResolver: any ModeResolver
     @ObservationIgnored private let language: Language?
     @ObservationIgnored private let maxRecordingDuration: Duration
 
@@ -34,12 +37,14 @@ final class DictationController {
         recorder: any AudioRecorder,
         transcriber: any Transcriber,
         inserter: any TextInserter,
+        modeResolver: any ModeResolver,
         language: Language? = nil,
         maxRecordingDuration: Duration = DictationController.maxRecordingDuration
     ) {
         self.recorder = recorder
         self.transcriber = transcriber
         self.inserter = inserter
+        self.modeResolver = modeResolver
         self.language = language
         self.maxRecordingDuration = maxRecordingDuration
     }
@@ -81,8 +86,9 @@ final class DictationController {
         session += 1
         let current = session
         let start = ContinuousClock.now
+        mode = modeResolver.currentMode()
         state = .recording
-        Log.dictation.info("State: recording")
+        Log.dictation.info("State: recording (mode \(self.mode?.id ?? "", privacy: .public))")
 
         do {
             try await recorder.start()
@@ -136,13 +142,25 @@ final class DictationController {
         state = .inserting
         Log.dictation.info("State: inserting \(text.count, privacy: .public) characters")
         do {
-            try await inserter.insert(text)
+            try await inserter.insert(text, method: mode?.insertion ?? .paste)
         } catch {
             fail(with: error)
             return
         }
         state = .idle
         Log.dictation.info("State: idle")
+    }
+
+    /// Drops a recording without a trace, for a key press that turned out not to be
+    /// meant for dictation (Fn used as a modifier). Unlike `cancel()`, nothing is shown.
+    func discard() async {
+        guard state == .recording else { return }
+        autoStopTask?.cancel()
+        autoStopTask = nil
+        session += 1
+        state = .idle
+        await recorder.cancel()
+        Log.dictation.info("State: idle (discarded)")
     }
 
     /// Cancels a recording or a running transcription. Nothing is inserted.

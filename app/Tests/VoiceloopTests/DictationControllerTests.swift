@@ -9,6 +9,7 @@ struct DictationControllerTests {
         recorder: FakeAudioRecorder = FakeAudioRecorder(),
         transcriber: FakeTranscriber = FakeTranscriber(),
         inserter: FakeTextInserter = FakeTextInserter(),
+        modeResolver: FakeModeResolver = FakeModeResolver(),
         language: Language? = nil,
         maxRecordingDuration: Duration = .seconds(600)
     ) async -> DictationController {
@@ -16,6 +17,7 @@ struct DictationControllerTests {
             recorder: recorder,
             transcriber: transcriber,
             inserter: inserter,
+            modeResolver: modeResolver,
             language: language,
             maxRecordingDuration: maxRecordingDuration
         )
@@ -34,7 +36,8 @@ struct DictationControllerTests {
         let controller = DictationController(
             recorder: FakeAudioRecorder(),
             transcriber: FakeTranscriber(prepareError: TranscriberError.downloadFailed),
-            inserter: FakeTextInserter()
+            inserter: FakeTextInserter(),
+            modeResolver: FakeModeResolver()
         )
         await controller.prepare()
         #expect(controller.transcriberStatus == .failed(TranscriberError.downloadFailed.errorDescription ?? ""))
@@ -45,7 +48,8 @@ struct DictationControllerTests {
         let controller = DictationController(
             recorder: recorder,
             transcriber: FakeTranscriber(),
-            inserter: FakeTextInserter()
+            inserter: FakeTextInserter(),
+            modeResolver: FakeModeResolver()
         )
 
         await controller.toggle()
@@ -229,5 +233,48 @@ struct DictationControllerTests {
 
         #expect(await eventually { controller.state == .idle })
         #expect(inserter.inserted == ["Hello world."])
+    }
+
+    // MARK: Modes and hotkey actions
+
+    @Test func usesTheInsertionMethodOfTheModeChosenAtStart() async {
+        let modes = FakeModeResolver(mode: .terminal)
+        let inserter = FakeTextInserter()
+        let controller = await makeController(inserter: inserter, modeResolver: modes)
+
+        await controller.start()
+        modes.mode = .standard  // the user switched apps while speaking
+        await controller.stop()
+
+        #expect(controller.mode == .terminal)
+        #expect(inserter.methods == [.type])
+    }
+
+    @Test func discardDropsTheRecordingWithoutANotice() async {
+        let recorder = FakeAudioRecorder()
+        let inserter = FakeTextInserter()
+        let controller = await makeController(recorder: recorder, inserter: inserter)
+
+        await controller.start()
+        await controller.discard()
+
+        #expect(controller.state == .idle)
+        #expect(await recorder.cancelCount == 1)
+        #expect(inserter.inserted.isEmpty)
+    }
+
+    @Test func discardIsIgnoredOnceTheRecordingHasStopped() async {
+        let gate = Gate()
+        let controller = await makeController(transcriber: FakeTranscriber(gate: gate))
+
+        await controller.start()
+        let stopping = Task { await controller.stop() }
+        #expect(await eventually { controller.state == .transcribing })
+        await controller.discard()
+        #expect(controller.state == .transcribing)
+
+        await gate.open()
+        await stopping.value
+        #expect(controller.state == .idle)
     }
 }

@@ -1,3 +1,4 @@
+import AppKit
 import KeyboardShortcuts
 import SwiftUI
 
@@ -7,7 +8,12 @@ struct SettingsView: View {
     let hotkey: HotkeyMonitor
     let controller: DictationController
 
+    /// Re-read when the app becomes active, for example after a visit to System Settings.
+    @State private var globeKeyHasSystemAction = GlobeKeySetting.hasSystemAction
+
     var body: some View {
+        @Bindable var hotkey = hotkey
+
         Form {
             Section {
                 LabeledContent("Shortcut") {
@@ -15,10 +21,25 @@ struct SettingsView: View {
                         hotkey.refresh()
                     }
                 }
+                Toggle("Globe key (fn)", isOn: $hotkey.isFnKeyEnabled)
+                if hotkey.isFnKeyEnabled, hotkey.fnKeyStatus == .needsPermission {
+                    hint(
+                        "Allow voiceloop in Input Monitoring.",
+                        button: "Open Settings…",
+                        url: InputMonitoringPermission.settingsURL
+                    )
+                }
+                if hotkey.isFnKeyEnabled, globeKeyHasSystemAction {
+                    hint(
+                        "In Keyboard settings, set the 🌐 key to do nothing, or macOS reacts to it as well.",
+                        button: "Keyboard Settings…",
+                        url: GlobeKeySetting.keyboardSettingsURL
+                    )
+                }
             } header: {
                 Text("Dictation")
             } footer: {
-                Text("Press once to start recording and again to insert the text at the cursor.")
+                Text("Tap to start and stop. Hold to talk and release to insert. Esc cancels.")
                     .settingsFooter()
             }
 
@@ -36,5 +57,22 @@ struct SettingsView: View {
         .scrollDisabled(true)
         .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            globeKeyHasSystemAction = GlobeKeySetting.hasSystemAction
+        }
+    }
+
+    private func hint(_ text: LocalizedStringKey, button: LocalizedStringKey, url: URL?) -> some View {
+        LabeledContent {
+            Button(button) {
+                if let url {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+        } label: {
+            Label(text, systemImage: "exclamationmark.triangle.fill")
+                .symbolRenderingMode(.multicolor)
+                .foregroundStyle(.secondary)
+        }
     }
 }
