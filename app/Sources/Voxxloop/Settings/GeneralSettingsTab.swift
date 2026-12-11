@@ -6,14 +6,20 @@ struct GeneralSettingsTab: View {
     let general: GeneralSettings
     let loginItem: LoginItem
     let microphone: MicrophoneSettings
+    let sounds: DictationSounds
 
     var body: some View {
         @Bindable var general = general
         @Bindable var loginItem = loginItem
         @Bindable var microphone = microphone
+        @Bindable var sounds = sounds
 
         Form {
             DictationKeysSection(hotkey: hotkey)
+
+            Section {
+                Toggle("Sound at start and stop", isOn: $sounds.isEnabled)
+            }
 
             Section {
                 Picker("Microphone", selection: $microphone.preferredUID) {

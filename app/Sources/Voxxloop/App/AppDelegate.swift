@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let contextSettings = ContextSettings()
     let microphone = MicrophoneSettings()
     let speechModels = SpeechModelSettings()
+    let sounds = DictationSounds()
     let general = GeneralSettings()
     let modes = ModeStore()
     let vocabulary = VocabularyStore()
@@ -49,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 switch action {
                 case .start: await controller.start()
                 case .startWriting: await controller.start(writing: true)
+                case .insertLast: await controller.insertLast()
                 case .stop: await controller.stop()
                 case .discard: await controller.discard()
                 }
@@ -77,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// pulses only while a dictation runs.
     private func observeState() {
         withObservationTracking {
+            sounds.follow(controller.state)
             switch controller.state {
             case .recording:
                 cancelKey.activate { [controller] in await controller.cancel() }

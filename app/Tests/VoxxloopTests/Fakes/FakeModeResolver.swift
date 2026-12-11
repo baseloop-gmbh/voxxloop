@@ -9,4 +9,5 @@ final class FakeModeResolver: ModeResolver {
     }
 
     func currentMode() -> Mode { mode }
+    func automaticMode() -> Mode { mode }
 }

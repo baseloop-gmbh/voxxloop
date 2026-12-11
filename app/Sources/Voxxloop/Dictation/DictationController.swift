@@ -32,6 +32,8 @@ final class DictationController {
     /// What the user had selected or copied when the current dictation started, once
     /// read. Never logged or stored.
     private(set) var context: CapturedContext?
+    /// The text of the last dictation, for Insert Last Dictation. In memory only.
+    private(set) var lastText: String?
     /// Called with the text of every dictation that was inserted, for the history.
     @ObservationIgnored var onInserted: (@MainActor (String) -> Void)?
 
@@ -225,6 +227,7 @@ final class DictationController {
                 localized: "The text is on the clipboard so your selection stays. Click where it goes and press ⌘V.")
             state = .idle
             Log.dictation.info("State: idle (written text left on the clipboard, selection still active)")
+            lastText = text
             onInserted?(text)
             return
         }
@@ -239,7 +242,26 @@ final class DictationController {
         }
         state = .idle
         Log.dictation.info("State: idle")
+        lastText = text
         onInserted?(text)
+    }
+
+    /// Inserts the last dictated text again at the cursor, the way the frontmost app's
+    /// mode inserts text.
+    func insertLast() async {
+        guard state.isFinished, let text = lastText else { return }
+        inserter.prepareTarget()
+        let method = modeResolver.automaticMode().insertion
+        notice = nil
+        state = .inserting
+        Log.dictation.info("State: inserting the last dictation again")
+        do {
+            try await inserter.insert(text, method: method)
+        } catch {
+            fail(with: error)
+            return
+        }
+        state = .idle
     }
 
     /// The microphone went away mid-recording and no other is there: what was recorded

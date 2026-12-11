@@ -27,6 +27,7 @@ final class HotkeyMonitor {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var shortcutTask: Task<Void, Never>?
     @ObservationIgnored private var writeShortcutTask: Task<Void, Never>?
+    @ObservationIgnored private var insertLastTask: Task<Void, Never>?
     @ObservationIgnored private var writeGesture = HotkeyGesture()
     @ObservationIgnored private var fnTap: FnKeyTap?
     @ObservationIgnored private var fnRetryTask: Task<Void, Never>?
@@ -58,6 +59,12 @@ final class HotkeyMonitor {
         writeShortcutTask = Task { [weak self] in
             for await event in KeyboardShortcuts.events(for: .write) {
                 self?.handleWriteShortcut(event)
+            }
+        }
+        insertLastTask?.cancel()
+        insertLastTask = Task { [weak self] in
+            for await event in KeyboardShortcuts.events(for: .insertLast) where event == .keyDown {
+                self?.onAction?(.insertLast)
             }
         }
         updateFnKey(requestPermission: false)

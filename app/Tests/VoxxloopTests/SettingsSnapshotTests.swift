@@ -35,7 +35,8 @@ struct SettingsSnapshotTests {
                 view = AnyView(
                     GeneralSettingsTab(
                         hotkey: HotkeyMonitor(), general: GeneralSettings(defaults: defaults),
-                        loginItem: LoginItem(), microphone: MicrophoneSettings(defaults: defaults)))
+                        loginItem: LoginItem(), microphone: MicrophoneSettings(defaults: defaults),
+                        sounds: DictationSounds(defaults: defaults)))
             case .modes:
                 view = AnyView(ModesSettingsTab(store: ModeStore(file: nil)))
             case .emailMode:

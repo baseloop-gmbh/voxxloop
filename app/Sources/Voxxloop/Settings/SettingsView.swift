@@ -8,6 +8,7 @@ struct SettingsView: View {
     let loginItem: LoginItem
     let microphone: MicrophoneSettings
     let speechModels: SpeechModelSettings
+    let sounds: DictationSounds
     let modes: ModeStore
     let vocabulary: VocabularyStore
     let cleanup: CleanupSettings
@@ -19,7 +20,7 @@ struct SettingsView: View {
     var body: some View {
         TabView {
             GeneralSettingsTab(
-                hotkey: hotkey, general: general, loginItem: loginItem, microphone: microphone
+                hotkey: hotkey, general: general, loginItem: loginItem, microphone: microphone, sounds: sounds
             )
             .tabItem { Label("General", systemImage: "gearshape") }
             ModesSettingsTab(store: modes)

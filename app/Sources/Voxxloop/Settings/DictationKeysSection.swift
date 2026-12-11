@@ -25,6 +25,9 @@ struct DictationKeysSection: View {
                     hotkey.refresh()
                 }
             }
+            LabeledContent("Insert last dictation") {
+                KeyboardShortcuts.Recorder(for: .insertLast)
+            }
             if hotkey.isFnKeyEnabled, hotkey.fnKeyStatus == .needsPermission {
                 SettingsHint(
                     "Allow voxxloop in Input Monitoring.",

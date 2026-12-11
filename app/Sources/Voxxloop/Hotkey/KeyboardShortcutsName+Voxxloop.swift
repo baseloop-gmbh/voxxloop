@@ -9,4 +9,7 @@ extension KeyboardShortcuts.Name {
     /// Starts a dictation whose transcript is an instruction to write a text (SPEC
     /// section 2, Writing from an instruction).
     static let write = Self("write", initial: .init(.space, modifiers: [.option, .shift]))
+
+    /// Inserts the last dictated text again, for when it landed in the wrong place.
+    static let insertLast = Self("insertLast", initial: .init(.v, modifiers: [.control, .option]))
 }

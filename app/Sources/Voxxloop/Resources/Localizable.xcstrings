@@ -1953,6 +1953,36 @@
           }
         }
       }
+    },
+    "Insert Last Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Diktat einfügen"
+          }
+        }
+      }
+    },
+    "Insert last dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Diktat einfügen"
+          }
+        }
+      }
+    },
+    "Sound at start and stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton bei Start und Stopp"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

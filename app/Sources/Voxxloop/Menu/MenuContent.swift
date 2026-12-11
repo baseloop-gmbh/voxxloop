@@ -31,6 +31,11 @@ struct MenuContent: View {
                     Task { await controller.start(writing: true) }
                 }
                 .globalKeyboardShortcut(.write)
+                Button("Insert Last Dictation") {
+                    Task { await controller.insertLast() }
+                }
+                .globalKeyboardShortcut(.insertLast)
+                .disabled(controller.lastText == nil)
             }
         }
 

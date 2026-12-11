@@ -756,4 +756,20 @@ struct DictationControllerTests {
 
         #expect(polisher.requests.map(\.fromInstruction) == [true, false])
     }
+
+    // MARK: Insert the last dictation again
+
+    @Test func theLastDictationCanBeInsertedAgain() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(inserter: inserter, modeResolver: FakeModeResolver(mode: .terminal))
+        await controller.insertLast()
+        #expect(inserter.inserted.isEmpty)
+
+        await controller.start()
+        await controller.stop()
+        await controller.insertLast()
+
+        #expect(inserter.inserted == ["Hello world.", "Hello world."])
+        #expect(controller.state == .idle)
+    }
 }
