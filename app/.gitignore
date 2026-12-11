@@ -17,3 +17,6 @@ build/
 *.local.json
 fixtures/private/
 **/.claude/settings.local.json
+
+# Local signing identity, see Makefile
+Local.mk

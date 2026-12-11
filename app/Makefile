@@ -5,22 +5,47 @@ DERIVED     := build/DerivedData
 APP         := $(DERIVED)/Build/Products/Debug/Voiceloop.app
 SWIFT_DIRS  := Sources Tests
 
+# The project is generated and not committed, so the pinned package versions live
+# next to project.yml and are copied into the project after every `make gen`.
+RESOLVED      := Package.resolved
+RESOLVED_PROJ := $(PROJECT)/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+# Optional, not committed. Lets local builds sign with a stable identity so that macOS
+# keeps the Microphone and Accessibility grants across rebuilds. Example:
+#   SIGN_IDENTITY := Apple Development: Jane Doe (ABCDE12345)
+#   TEAM_ID       := ABCDE12345
+-include Local.mk
+
+ifdef SIGN_IDENTITY
+SIGNING := CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" DEVELOPMENT_TEAM="$(TEAM_ID)"
+endif
+
 XCODEBUILD := xcodebuild \
 	-project $(PROJECT) \
 	-scheme $(SCHEME) \
 	-destination '$(DESTINATION)' \
-	-derivedDataPath $(DERIVED)
+	-derivedDataPath $(DERIVED) \
+	-onlyUsePackageVersionsFromResolvedFile
 
-.PHONY: gen build test run lint format clean
+.PHONY: gen resolve build test run lint format clean
 
 gen:
 	xcodegen generate --quiet
+	@mkdir -p $(dir $(RESOLVED_PROJ))
+	@cp $(RESOLVED) $(RESOLVED_PROJ)
+
+# Updates the pinned package versions after a change to the packages in project.yml.
+resolve:
+	xcodegen generate --quiet
+	@rm -f $(RESOLVED_PROJ)
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED) -resolvePackageDependencies
+	@cp $(RESOLVED_PROJ) $(RESOLVED)
 
 build: gen
-	$(XCODEBUILD) build
+	$(XCODEBUILD) $(SIGNING) build
 
 test: gen
-	$(XCODEBUILD) test
+	$(XCODEBUILD) $(SIGNING) test
 
 run: build
 	@pkill -x Voiceloop || true
