@@ -1,0 +1,233 @@
+import Foundation
+import Testing
+
+@testable import Voiceloop
+
+@MainActor
+struct DictationControllerTests {
+    private func makeController(
+        recorder: FakeAudioRecorder = FakeAudioRecorder(),
+        transcriber: FakeTranscriber = FakeTranscriber(),
+        inserter: FakeTextInserter = FakeTextInserter(),
+        language: Language? = nil,
+        maxRecordingDuration: Duration = .seconds(600)
+    ) async -> DictationController {
+        let controller = DictationController(
+            recorder: recorder,
+            transcriber: transcriber,
+            inserter: inserter,
+            language: language,
+            maxRecordingDuration: maxRecordingDuration
+        )
+        await controller.prepare()
+        return controller
+    }
+
+    // MARK: Preparing the model
+
+    @Test func prepareMakesTheTranscriberReady() async {
+        let controller = await makeController()
+        #expect(controller.transcriberStatus == .ready)
+    }
+
+    @Test func prepareFailureIsShownAsMessage() async {
+        let controller = DictationController(
+            recorder: FakeAudioRecorder(),
+            transcriber: FakeTranscriber(prepareError: TranscriberError.downloadFailed),
+            inserter: FakeTextInserter()
+        )
+        await controller.prepare()
+        #expect(controller.transcriberStatus == .failed(TranscriberError.downloadFailed.errorDescription ?? ""))
+    }
+
+    @Test func startingBeforeTheModelIsReadyFails() async {
+        let recorder = FakeAudioRecorder()
+        let controller = DictationController(
+            recorder: recorder,
+            transcriber: FakeTranscriber(),
+            inserter: FakeTextInserter()
+        )
+
+        await controller.toggle()
+
+        #expect(controller.state == .failed(DictationError.modelNotReady.errorDescription ?? ""))
+        #expect(await recorder.startCount == 0)
+    }
+
+    // MARK: The happy path
+
+    @Test func toggleTwiceRecordsTranscribesAndInserts() async {
+        let recorder = FakeAudioRecorder()
+        let transcriber = FakeTranscriber(result: .success(" Hello world.\n"))
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            recorder: recorder, transcriber: transcriber, inserter: inserter, language: .german)
+
+        await controller.toggle()
+        #expect(controller.state == .recording)
+
+        await controller.toggle()
+        #expect(controller.state == .idle)
+        #expect(inserter.inserted == ["Hello world."])
+        #expect(await recorder.stopCount == 1)
+        #expect(await transcriber.lastLanguage == .german)
+    }
+
+    @Test func canDictateAgainAfterwards() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(inserter: inserter)
+
+        for _ in 0..<2 {
+            await controller.toggle()
+            await controller.toggle()
+        }
+
+        #expect(inserter.inserted.count == 2)
+    }
+
+    // MARK: Nothing to insert
+
+    @Test func silenceInsertsNothing() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            transcriber: FakeTranscriber(result: .success(" [BLANK_AUDIO] ")), inserter: inserter)
+
+        await controller.toggle()
+        await controller.toggle()
+
+        #expect(inserter.inserted.isEmpty)
+        #expect(controller.state == .failed(DictationError.nothingRecognized.errorDescription ?? ""))
+    }
+
+    @Test func tooShortRecordingIsNotTranscribed() async {
+        let transcriber = FakeTranscriber()
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            recorder: FakeAudioRecorder(samples: Array(repeating: 0.1, count: 100)),
+            transcriber: transcriber,
+            inserter: inserter
+        )
+
+        await controller.toggle()
+        await controller.toggle()
+
+        #expect(await transcriber.transcribeCount == 0)
+        #expect(inserter.inserted.isEmpty)
+    }
+
+    // MARK: Failures
+
+    @Test func microphoneErrorFailsWithItsMessage() async {
+        let controller = await makeController(
+            recorder: FakeAudioRecorder(startError: AudioRecorderError.microphoneAccessDenied))
+
+        await controller.toggle()
+
+        #expect(controller.state == .failed(AudioRecorderError.microphoneAccessDenied.errorDescription ?? ""))
+    }
+
+    @Test func transcriptionErrorInsertsNothing() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            transcriber: FakeTranscriber(result: .failure(TranscriberError.transcriptionFailed)),
+            inserter: inserter
+        )
+
+        await controller.toggle()
+        await controller.toggle()
+
+        #expect(inserter.inserted.isEmpty)
+        #expect(controller.state == .failed(TranscriberError.transcriptionFailed.errorDescription ?? ""))
+    }
+
+    @Test func insertionErrorFailsWithItsMessage() async {
+        let controller = await makeController(
+            inserter: FakeTextInserter(error: TextInserterError.accessibilityNotGranted))
+
+        await controller.toggle()
+        await controller.toggle()
+
+        #expect(controller.state == .failed(TextInserterError.accessibilityNotGranted.errorDescription ?? ""))
+    }
+
+    @Test func aNewDictationCanStartAfterAFailure() async {
+        let recorder = FakeAudioRecorder()
+        let controller = await makeController(
+            recorder: recorder,
+            transcriber: FakeTranscriber(result: .failure(TranscriberError.transcriptionFailed))
+        )
+
+        await controller.toggle()
+        await controller.toggle()
+        await controller.toggle()
+
+        #expect(controller.state == .recording)
+        #expect(await recorder.startCount == 2)
+    }
+
+    // MARK: Cancelling
+
+    @Test func cancelWhileRecordingDiscardsTheAudio() async {
+        let recorder = FakeAudioRecorder()
+        let transcriber = FakeTranscriber()
+        let controller = await makeController(recorder: recorder, transcriber: transcriber)
+
+        await controller.toggle()
+        await controller.cancel()
+
+        #expect(controller.state == .cancelled)
+        #expect(await recorder.cancelCount == 1)
+        #expect(await transcriber.transcribeCount == 0)
+    }
+
+    @Test func cancelDuringTranscriptionInsertsNothing() async {
+        let gate = Gate()
+        let transcriber = FakeTranscriber(gate: gate)
+        let inserter = FakeTextInserter()
+        let controller = await makeController(transcriber: transcriber, inserter: inserter)
+
+        await controller.toggle()
+        let stopping = Task { await controller.toggle() }
+        #expect(await eventually { await transcriber.transcribeCount == 1 })
+
+        await controller.cancel()
+        await gate.open()
+        await stopping.value
+
+        #expect(controller.state == .cancelled)
+        #expect(inserter.inserted.isEmpty)
+    }
+
+    @Test func toggleWhileTranscribingIsIgnored() async {
+        let gate = Gate()
+        let recorder = FakeAudioRecorder()
+        let transcriber = FakeTranscriber(gate: gate)
+        let inserter = FakeTextInserter()
+        let controller = await makeController(recorder: recorder, transcriber: transcriber, inserter: inserter)
+
+        await controller.toggle()
+        let stopping = Task { await controller.toggle() }
+        #expect(await eventually { await transcriber.transcribeCount == 1 })
+
+        await controller.toggle()
+        #expect(controller.state == .transcribing)
+
+        await gate.open()
+        await stopping.value
+
+        #expect(await recorder.startCount == 1)
+        #expect(inserter.inserted == ["Hello world."])
+    }
+
+    // MARK: Recording limit
+
+    @Test func recordingStopsAtTheLimit() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(inserter: inserter, maxRecordingDuration: .milliseconds(20))
+
+        await controller.toggle()
+
+        #expect(await eventually { controller.state == .idle })
+        #expect(inserter.inserted == ["Hello world."])
+    }
+}

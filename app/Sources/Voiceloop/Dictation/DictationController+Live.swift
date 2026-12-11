@@ -1,0 +1,15 @@
+import Foundation
+
+extension DictationController {
+    /// The controller with the real microphone, speech model and paste insertion.
+    static func live() -> DictationController {
+        let models = URL.applicationSupportDirectory
+            .appending(path: "voiceloop", directoryHint: .isDirectory)
+            .appending(path: "Models", directoryHint: .isDirectory)
+        return DictationController(
+            recorder: AVAudioEngineRecorder(maxDuration: maxRecordingDuration),
+            transcriber: WhisperKitTranscriber(storageDirectory: models),
+            inserter: PasteboardTextInserter()
+        )
+    }
+}

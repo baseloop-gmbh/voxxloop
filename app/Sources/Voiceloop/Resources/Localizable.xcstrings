@@ -1,29 +1,249 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Quit voiceloop" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "voiceloop beenden"
+  "sourceLanguage": "en",
+  "strings": {
+    "Accessibility access is needed to insert text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Einfügen von Text ist Zugriff auf die Bedienungshilfen nötig."
           }
         }
       }
     },
-    "Version %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version %@"
+    "Accessibility access is off, so the text is on the clipboard instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Zugriff auf die Bedienungshilfen ist aus, deshalb liegt der Text stattdessen in der Zwischenablage."
           }
         }
       }
     },
-    "voiceloop" : {
-      "shouldTranslate" : false
+    "Allow Accessibility Access…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf Bedienungshilfen erlauben …"
+          }
+        }
+      }
+    },
+    "Downloading the speech model… %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachmodell wird heruntergeladen … %@"
+          }
+        }
+      }
+    },
+    "Inserting…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird eingefügt …"
+          }
+        }
+      }
+    },
+    "Microphone access is off. Turn it on in System Settings > Privacy & Security.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mikrofonzugriff ist aus. Schalte ihn in Systemeinstellungen > Datenschutz & Sicherheit ein."
+          }
+        }
+      }
+    },
+    "No microphone was found.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde kein Mikrofon gefunden."
+          }
+        }
+      }
+    },
+    "No speech was recognized.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde keine Sprache erkannt."
+          }
+        }
+      }
+    },
+    "Preparing the speech model…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachmodell wird vorbereitet …"
+          }
+        }
+      }
+    },
+    "Press %@ to dictate.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Diktieren %@ drücken."
+          }
+        }
+      }
+    },
+    "Quit voiceloop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voiceloop beenden"
+          }
+        }
+      }
+    },
+    "Ready.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit."
+          }
+        }
+      }
+    },
+    "Recording…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme …"
+          }
+        }
+      }
+    },
+    "Something went wrong.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas ist schiefgelaufen."
+          }
+        }
+      }
+    },
+    "Start Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktat starten"
+          }
+        }
+      }
+    },
+    "Stop Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktat beenden"
+          }
+        }
+      }
+    },
+    "The microphone could not be started.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon konnte nicht gestartet werden."
+          }
+        }
+      }
+    },
+    "The recording could not be transcribed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufnahme konnte nicht transkribiert werden."
+          }
+        }
+      }
+    },
+    "The speech model could not be downloaded. Check the internet connection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Sprachmodell konnte nicht heruntergeladen werden. Prüfe die Internetverbindung."
+          }
+        }
+      }
+    },
+    "The speech model could not be loaded.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Sprachmodell konnte nicht geladen werden."
+          }
+        }
+      }
+    },
+    "The speech model is not ready yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Sprachmodell ist noch nicht bereit."
+          }
+        }
+      }
+    },
+    "The text could not be inserted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text konnte nicht eingefügt werden."
+          }
+        }
+      }
+    },
+    "Transcribing…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird transkribiert …"
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        }
+      }
+    },
+    "voiceloop": {
+      "shouldTranslate": false
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

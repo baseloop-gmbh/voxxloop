@@ -1,0 +1,16 @@
+@testable import Voiceloop
+
+@MainActor
+final class FakeTextInserter: TextInserter {
+    private let error: (any Error)?
+    private(set) var inserted: [String] = []
+
+    init(error: (any Error)? = nil) {
+        self.error = error
+    }
+
+    func insert(_ text: String) async throws {
+        if let error { throw error }
+        inserted.append(text)
+    }
+}

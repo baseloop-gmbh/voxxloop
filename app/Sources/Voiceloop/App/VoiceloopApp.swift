@@ -2,19 +2,22 @@ import SwiftUI
 
 @main
 struct VoiceloopApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let version = AppVersion(infoDictionary: Bundle.main.infoDictionary ?? [:])
 
     var body: some Scene {
         MenuBarExtra {
-            Text("Version \(version.description)")
-            Divider()
-            Button("Quit voiceloop") {
-                NSApplication.shared.terminate(nil)
-            }
-            .keyboardShortcut("q")
+            MenuContent(
+                controller: appDelegate.controller,
+                permissions: appDelegate.permissions,
+                shortcut: appDelegate.hotkey.shortcutDescription,
+                version: version
+            )
         } label: {
-            Image(systemName: "waveform")
-                .accessibilityLabel(Text("voiceloop"))
+            MenuBarIcon(
+                state: appDelegate.controller.state,
+                transcriberStatus: appDelegate.controller.transcriberStatus
+            )
         }
         .menuBarExtraStyle(.menu)
     }
