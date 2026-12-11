@@ -7,6 +7,7 @@ struct SettingsView: View {
     let controller: DictationController
     let general: GeneralSettings
     let loginItem: LoginItem
+    let microphone: MicrophoneSettings
     let modes: ModeStore
     let vocabulary: VocabularyStore
     let cleanup: CleanupSettings
@@ -17,8 +18,10 @@ struct SettingsView: View {
 
     var body: some View {
         TabView {
-            GeneralSettingsTab(hotkey: hotkey, controller: controller, general: general, loginItem: loginItem)
-                .tabItem { Label("General", systemImage: "gearshape") }
+            GeneralSettingsTab(
+                hotkey: hotkey, controller: controller, general: general, loginItem: loginItem, microphone: microphone
+            )
+            .tabItem { Label("General", systemImage: "gearshape") }
             ModesSettingsTab(store: modes)
                 .tabItem { Label("Modes", systemImage: "rectangle.stack") }
             VocabularySettingsTab(store: vocabulary)

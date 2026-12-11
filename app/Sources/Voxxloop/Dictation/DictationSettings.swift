@@ -4,4 +4,6 @@ struct DictationSettings: Equatable, Sendable {
     var language: Language?
     var vocabulary = Vocabulary(hints: [], replacements: [])
     var context = ContextOptions.off
+    /// The UID of the microphone to record from; `nil` for the system default.
+    var microphone: String?
 }

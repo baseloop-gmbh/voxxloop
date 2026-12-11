@@ -29,6 +29,7 @@ struct VoxxloopApp: App {
                 controller: appDelegate.controller,
                 general: appDelegate.general,
                 loginItem: appDelegate.loginItem,
+                microphone: appDelegate.microphone,
                 modes: appDelegate.modes,
                 vocabulary: appDelegate.vocabulary,
                 cleanup: appDelegate.cleanup,

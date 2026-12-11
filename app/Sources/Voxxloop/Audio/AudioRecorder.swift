@@ -5,9 +5,14 @@ protocol AudioRecorder: Sendable {
 
     /// Prepares the audio hardware ahead of the first recording, so that starting one is
     /// fast. Does nothing until microphone access has been granted.
-    func warmUp() async
+    /// - Parameter device: The UID of the device to record from; `nil` for the system
+    ///   default, and also when that device is not connected.
+    func warmUp(device: String?) async
     /// Starts capturing. Asks for microphone access the first time.
-    func start() async throws
+    func start(device: String?) async throws
+    /// Called when a recording had to end because no microphone is left, for example
+    /// after the only one was unplugged. A change to another device does not end it.
+    func setInterruptionHandler(_ handler: @escaping @Sendable () -> Void) async
     /// Stops capturing and returns everything recorded since `start()`.
     func stop() async -> [Float]
     /// Stops capturing and discards the audio.

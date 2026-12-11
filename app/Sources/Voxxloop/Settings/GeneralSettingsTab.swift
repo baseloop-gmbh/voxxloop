@@ -6,15 +6,27 @@ struct GeneralSettingsTab: View {
     let controller: DictationController
     let general: GeneralSettings
     let loginItem: LoginItem
+    let microphone: MicrophoneSettings
 
     var body: some View {
         @Bindable var general = general
         @Bindable var loginItem = loginItem
+        @Bindable var microphone = microphone
 
         Form {
             DictationKeysSection(hotkey: hotkey)
 
             Section {
+                Picker("Microphone", selection: $microphone.preferredUID) {
+                    Text("System Default").tag(String?.none)
+                    Divider()
+                    ForEach(microphone.devices) { device in
+                        Text(device.name).tag(String?.some(device.uid))
+                    }
+                    if let uid = microphone.preferredUID, !microphone.isPreferredConnected {
+                        Text("\(microphone.preferredName ?? uid) (not connected)").tag(String?.some(uid))
+                    }
+                }
                 Picker("Language", selection: $general.language) {
                     Text("Automatic").tag(Language?.none)
                     Text(verbatim: "Deutsch").tag(Language?.some(.german))

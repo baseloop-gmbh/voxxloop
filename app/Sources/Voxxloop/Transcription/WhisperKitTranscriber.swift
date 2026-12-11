@@ -108,7 +108,6 @@ actor WhisperKitTranscriber: Transcriber {
         }
     }
 
-    /// The folder of a fully downloaded copy of `model`, if there is one.
     /// The hints as a conditioning prompt, encoded the way WhisperKit's own CLI does:
     /// a leading space, special tokens removed. The decoder keeps only the last part of
     /// a long prompt.
@@ -119,6 +118,7 @@ actor WhisperKitTranscriber: Transcriber {
         return tokens.isEmpty ? nil : tokens
     }
 
+    /// The folder of a fully downloaded copy of `model`, if there is one.
     private func completedModelFolder() -> URL? {
         let fileManager = FileManager.default
         guard

@@ -6,6 +6,7 @@ import Observation
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let cleanup = CleanupSettings()
     let contextSettings = ContextSettings()
+    let microphone = MicrophoneSettings()
     let general = GeneralSettings()
     let modes = ModeStore()
     let vocabulary = VocabularyStore()
@@ -28,9 +29,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller = DictationController.live(
             polisher: polisher,
             modeResolver: modeResolver,
-            settings: { [general, vocabulary, contextSettings] in
+            settings: { [general, vocabulary, contextSettings, microphone] in
                 DictationSettings(
-                    language: general.language, vocabulary: vocabulary.vocabulary, context: contextSettings.options)
+                    language: general.language, vocabulary: vocabulary.vocabulary, context: contextSettings.options,
+                    microphone: microphone.preferredUID)
             }
         )
         super.init()
@@ -54,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         permissions.startMonitoring()
         modeResolver.startObservingFrontmostApp()
+        microphone.startObservingDevices()
         observeState()
 
         let overlay = OverlayPresenter(controller: controller)

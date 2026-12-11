@@ -1633,6 +1633,36 @@
           }
         }
       }
+    },
+    "System Default": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systemstandard"
+          }
+        }
+      }
+    },
+    "%@ (not connected)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (nicht verbunden)"
+          }
+        }
+      }
+    },
+    "The microphone was disconnected, so the recording stopped.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon wurde getrennt, deshalb endete die Aufnahme."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

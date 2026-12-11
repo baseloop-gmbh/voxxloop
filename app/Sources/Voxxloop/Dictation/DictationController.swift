@@ -82,7 +82,10 @@ final class DictationController {
 
     /// Downloads and loads the speech model.
     func prepare() async {
-        await recorder.warmUp()
+        await recorder.warmUp(device: settings().microphone)
+        await recorder.setInterruptionHandler { [weak self] in
+            Task { @MainActor in await self?.microphoneLost() }
+        }
         transcriberStatus = .loading
         do {
             try await transcriber.prepare { [weak self] status in
@@ -127,7 +130,7 @@ final class DictationController {
         Log.dictation.info("State: recording (mode \(self.mode?.id ?? "", privacy: .public))")
 
         do {
-            try await recorder.start()
+            try await recorder.start(device: active.microphone)
         } catch {
             guard current == session else { return }
             fail(with: error)
@@ -209,6 +212,14 @@ final class DictationController {
         state = .idle
         Log.dictation.info("State: idle")
         onInserted?(text)
+    }
+
+    /// The microphone went away mid-recording and no other is there: what was recorded
+    /// is still transcribed and inserted.
+    private func microphoneLost() async {
+        guard state == .recording else { return }
+        notice = String(localized: "The microphone was disconnected, so the recording stopped.")
+        await stop()
     }
 
     /// Drops a recording without a trace, for a key press that turned out not to be

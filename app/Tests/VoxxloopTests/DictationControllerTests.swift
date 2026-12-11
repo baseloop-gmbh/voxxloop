@@ -641,4 +641,42 @@ struct DictationControllerTests {
 
         #expect(inserter.inserted == ["Hi, I will come."])
     }
+
+    // MARK: Microphone
+
+    @Test func theChosenMicrophoneIsUsed() async {
+        let recorder = FakeAudioRecorder()
+        let controller = await makeController(recorder: recorder, settings: DictationSettings(microphone: "usb-mic"))
+        #expect(await recorder.warmUpDevice == "usb-mic")
+
+        await controller.start()
+
+        #expect(await recorder.startDevices == ["usb-mic"])
+    }
+
+    @Test func losingTheMicrophoneStillInsertsWhatWasRecorded() async {
+        let recorder = FakeAudioRecorder()
+        let inserter = FakeTextInserter()
+        let controller = await makeController(recorder: recorder, inserter: inserter)
+
+        await controller.start()
+        await recorder.loseMicrophone()
+        for _ in 0..<50 where controller.state != .idle {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+
+        #expect(inserter.inserted == ["Hello world."])
+        #expect(controller.notice != nil)
+    }
+
+    @Test func losingTheMicrophoneWhileIdleDoesNothing() async {
+        let recorder = FakeAudioRecorder()
+        let controller = await makeController(recorder: recorder)
+
+        await recorder.loseMicrophone()
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(controller.state == .idle)
+        #expect(await recorder.stopCount == 0)
+    }
 }
