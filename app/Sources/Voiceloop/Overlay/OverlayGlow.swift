@@ -27,6 +27,19 @@ struct OverlayGlow: View {
             }
             .blur(radius: height * 0.32)
             .frame(width: width, height: height)
+            // The blur reaches the top of the window; without this fade the window edge
+            // shows as a hard line.
+            .mask {
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .black.opacity(0.35), location: 0.3),
+                        .init(color: .black, location: 0.65),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
         }
         .allowsHitTesting(false)
     }
