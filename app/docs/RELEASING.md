@@ -68,7 +68,11 @@ install with `brew install baseloop-gmbh/tap/voxxloop`.
    the tap.
 
 The appcast is read from `releases/latest/download/appcast.xml`. Every release must carry
-it, and pre-releases must not be marked as latest.
+it and be the latest release on GitHub.
+
+Versions below 1.0 are betas, starting with 0.9.0. The release title says "(Beta)", but
+never tick "Set as a pre-release" on GitHub: `releases/latest` skips pre-releases, so the
+update check and the website's download link would miss the new version.
 
 ## When something fails
 

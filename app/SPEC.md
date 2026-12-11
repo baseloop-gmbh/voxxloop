@@ -380,6 +380,8 @@ Each milestone ends with a working app that is committed and tagged.
 - Auto-update via Sparkle. The appcast is attached to every GitHub release and read from
   `releases/latest/download/appcast.xml`, so no separate hosting is needed.
 - Requires an Apple Developer Program membership for signing.
+- Versions start at 0.9.0. Everything below 1.0 is a beta, said in the release title and on the
+  website; GitHub's pre-release flag is not used, because `releases/latest` skips it.
 
 ## 13. Open questions
 

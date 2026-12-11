@@ -121,6 +121,13 @@ cp "$dmg" "$updates/"
 curl -fsL "$feed" -o "$updates/appcast.xml" 2>/dev/null || rm -f "$updates/appcast.xml"
 "$sparkle/generate_appcast" --download-url-prefix "https://github.com/$repo/releases/download/v$version/" "$updates"
 
+# Versions below 1.0 are betas: the title says so, but the release must not be marked
+# as a pre-release, or releases/latest skips it and the update feed and download break.
+case "$version" in
+0.*) title="voxxloop $version (Beta)" ;;
+*) title="voxxloop $version" ;;
+esac
+
 step "Writing the Homebrew cask"
 sha=$(shasum -a 256 "$dmg" | cut -d ' ' -f 1)
 sed -e "s/@VERSION@/$version/" -e "s/@SHA256@/$sha/" packaging/homebrew/voxxloop.rb >"$out/voxxloop.rb"
@@ -130,7 +137,7 @@ cat <<DONE
 Release $version is ready in $out. Check it, then publish:
 
   git tag -a v$version -m "voxxloop $version" && git push origin v$version
-  gh release create v$version "$dmg" "$out/voxxloop.dmg" "$updates/appcast.xml" --repo $repo --title "voxxloop $version" --notes "..."
+  gh release create v$version "$dmg" "$out/voxxloop.dmg" "$updates/appcast.xml" --repo $repo --title "$title" --notes "..."
   cp "$out/voxxloop.rb" <homebrew-tap>/Casks/voxxloop.rb   # then commit and push the tap
 
 Release notes for the update dialog: put them in $updates/voxxloop-$version.md before running this.
