@@ -28,21 +28,46 @@ final class ModeStore {
         modes.first { $0.id == id }
     }
 
-    /// The mode for an app: the one that lists it, otherwise the default mode.
-    func mode(forBundleID bundleID: String?) -> Mode {
+    /// The mode for an app: the one that lists the website open in it, otherwise the
+    /// one that lists the app, otherwise the default mode.
+    func mode(forBundleID bundleID: String?, url: URL? = nil) -> Mode {
+        if let host = url?.host(), let mode = mode(forHost: host) {
+            return mode
+        }
         guard let bundleID else { return defaultMode }
         return modes.first { $0.bundleIDs.contains(bundleID) } ?? defaultMode
     }
 
-    /// Saves a changed mode. An app added to it is taken out of any other mode, and the
-    /// default mode never lists apps.
+    /// The mode with the most specific matching website: "app.langdock.com" before
+    /// "langdock.com".
+    private func mode(forHost host: String) -> Mode? {
+        var best: (mode: Mode, length: Int)?
+        for mode in modes {
+            for entry in mode.websites where WebsiteHost.host(host, matches: entry) {
+                let length = WebsiteHost.normalized(entry)?.count ?? 0
+                if length > best?.length ?? -1 {
+                    best = (mode, length)
+                }
+            }
+        }
+        return best?.mode
+    }
+
+    /// Saves a changed mode. An app or website added to it is taken out of any other
+    /// mode, and the default mode never lists either.
     func update(_ mode: Mode) {
         guard let index = modes.firstIndex(where: { $0.id == mode.id }) else { return }
         var mode = mode
-        if mode.isDefault { mode.bundleIDs = [] }
+        if mode.isDefault {
+            mode.bundleIDs = []
+            mode.websites = []
+        }
         let added = Set(mode.bundleIDs).subtracting(modes[index].bundleIDs)
+        let addedWebsites = Set(mode.websites.compactMap(WebsiteHost.normalized))
+            .subtracting(modes[index].websites.compactMap(WebsiteHost.normalized))
         for other in modes.indices where other != index {
             modes[other].bundleIDs.removeAll { added.contains($0) }
+            modes[other].websites.removeAll { WebsiteHost.normalized($0).map(addedWebsites.contains) ?? false }
         }
         modes[index] = mode
         save()

@@ -1,8 +1,8 @@
 import AppKit
 import Observation
 
-/// Picks the mode for the frontmost app, unless the user chose one in the menu for the
-/// next dictation.
+/// Picks the mode for the frontmost app, or for the website open in it, unless the user
+/// chose one in the menu for the next dictation.
 @MainActor
 @Observable
 final class FrontmostAppModeResolver: ModeResolver {
@@ -14,21 +14,27 @@ final class FrontmostAppModeResolver: ModeResolver {
 
     @ObservationIgnored let store: ModeStore
     @ObservationIgnored private let frontmostBundleID: @MainActor () -> String?
+    @ObservationIgnored private let frontmostURL: @MainActor () -> URL?
 
     init(
         store: ModeStore,
         frontmostBundleID: @escaping @MainActor () -> String? = {
             NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-        }
+        },
+        frontmostURL: @escaping @MainActor () -> URL? = { BrowserPage.frontmostURL() }
     ) {
         self.store = store
         self.frontmostBundleID = frontmostBundleID
+        self.frontmostURL = frontmostURL
     }
 
     /// The mode the frontmost app would get without an override.
     func automaticMode() -> Mode {
         _ = frontmostChanges
-        return store.mode(forBundleID: frontmostBundleID())
+        let bundleID = frontmostBundleID()
+        // Reading the page address costs a few Accessibility calls; only browsers have one.
+        let url = bundleID.map(BrowserPage.browserBundleIDs.contains) == true ? frontmostURL() : nil
+        return store.mode(forBundleID: bundleID, url: url)
     }
 
     func startObservingFrontmostApp() {

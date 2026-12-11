@@ -146,9 +146,10 @@ final class DictationController {
         session += 1
         let current = session
         let start = ContinuousClock.now
+        // Woken first, so that a browser reports the page the mode may depend on.
+        inserter.prepareTarget()
         mode = modeResolver.currentMode()
         active = settings()
-        inserter.prepareTarget()
         notice = nil
         context = nil
         isWritingFromInstruction = writing

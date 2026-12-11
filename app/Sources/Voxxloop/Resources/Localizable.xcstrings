@@ -1893,6 +1893,66 @@
           }
         }
       }
+    },
+    "Website": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webseite"
+          }
+        }
+      }
+    },
+    "Websites": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webseiten"
+          }
+        }
+      }
+    },
+    "In Safari, Chrome, Edge, Arc and Brave. Subdomains count too. A website added here leaves the mode it was in before.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Safari, Chrome, Edge, Arc und Brave. Subdomains zählen mit. Eine hier hinzugefügte Webseite verlässt ihren bisherigen Modus."
+          }
+        }
+      }
+    },
+    "Instructions for Claude, added to the fixed rules. Without selected text, what you say is never answered or carried out, unless you use the write shortcut.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anweisungen für Claude, ergänzend zu den festen Regeln. Ohne markierten Text wird das Gesagte nie beantwortet oder ausgeführt, außer mit dem Schreib-Kürzel."
+          }
+        }
+      }
+    },
+    "With “answered or rewritten”, select an email and say “reply that I agree”: Claude writes the reply. Without a selection, what you say is only cleaned up. The write shortcut uses the selection in either setting.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „beantworten oder umschreiben“ markierst du eine E-Mail und sagst „antworte, dass ich zustimme“: Claude schreibt die Antwort. Ohne Markierung wird das Gesagte nur bereinigt. Das Schreib-Kürzel nutzt die Markierung bei beiden Einstellungen."
+          }
+        }
+      }
+    },
+    "Add a website, such as app.slack.com": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webseite hinzufügen, etwa app.slack.com"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

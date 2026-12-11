@@ -34,6 +34,10 @@ struct ModeDetailView: View {
                 }
             }
 
+            if !mode.isDefault {
+                ModeWebsitesSection(websites: $mode.websites)
+            }
+
             Section {
                 Picker("Insert by", selection: $mode.insertion) {
                     Text("Pasting").tag(InsertionMethod.paste)
@@ -56,7 +60,7 @@ struct ModeDetailView: View {
                 Text("Cleanup")
             } footer: {
                 Text(
-                    "Instructions for Claude, added to the fixed rules. Without selected text, what you say is never answered or carried out."
+                    "Instructions for Claude, added to the fixed rules. Without selected text, what you say is never answered or carried out, unless you use the write shortcut."
                 )
                 .settingsFooter()
             }
@@ -80,7 +84,7 @@ struct ModeDetailView: View {
                     }
                 } footer: {
                     Text(
-                        "With “answered or rewritten”, select an email and say “reply that I agree”: Claude writes the reply. Without a selection, what you say is only cleaned up."
+                        "With “answered or rewritten”, select an email and say “reply that I agree”: Claude writes the reply. Without a selection, what you say is only cleaned up. The write shortcut uses the selection in either setting."
                     )
                     .settingsFooter()
                 }

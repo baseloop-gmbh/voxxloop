@@ -8,6 +8,9 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
     var name: String
     /// Apps this mode applies to. Each app belongs to at most one mode.
     var bundleIDs: [String]
+    /// Websites this mode applies to in a browser, by host name. Each belongs to at most
+    /// one mode and wins over the browser's own mode.
+    var websites: [String] = []
     var insertion: InsertionMethod
     /// Whether Claude cleans up the transcript.
     var polish: Bool
@@ -67,6 +70,7 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
             "com.anthropic.claudefordesktop",
             "com.todesktop.230313mzl4w4u92",  // Cursor
         ],
+        websites: ["claude.ai", "langdock.com"],
         insertion: .paste,
         polish: true,
         instructions: """
@@ -88,6 +92,7 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
             "com.apple.MobileSMS",
             "org.whispersystems.signal-desktop",
         ],
+        websites: ["teams.microsoft.com", "teams.live.com", "app.slack.com", "web.whatsapp.com"],
         insertion: .paste,
         polish: true,
         instructions: """
@@ -102,6 +107,7 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
         id: "email",
         name: String(localized: "Email"),
         bundleIDs: ["com.microsoft.Outlook", "com.apple.mail"],
+        websites: ["outlook.office.com", "outlook.office365.com", "outlook.live.com", "mail.google.com"],
         insertion: .paste,
         polish: true,
         instructions: """
@@ -135,16 +141,21 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
 
 extension Mode {
     private enum CodingKeys: String, CodingKey {
-        case id, name, bundleIDs, insertion, polish, instructions, contextUse, style, example, writingModel
+        case id, name, bundleIDs, websites, insertion, polish, instructions, contextUse, style, example, writingModel
     }
 
     /// Fields added after the first release are optional, so modes saved by an older
     /// version still load instead of falling back to the built-in modes.
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        id = try container.decode(String.self, forKey: .id)
+        let id = try container.decode(String.self, forKey: .id)
+        self.id = id
         name = try container.decode(String.self, forKey: .name)
         bundleIDs = try container.decodeIfPresent([String].self, forKey: .bundleIDs) ?? []
+        // Saved before websites existed: a built-in mode gets its websites once.
+        websites =
+            try container.decodeIfPresent([String].self, forKey: .websites)
+            ?? Mode.builtIn.first { $0.id == id }?.websites ?? []
         insertion = try container.decodeIfPresent(InsertionMethod.self, forKey: .insertion) ?? .paste
         polish = try container.decodeIfPresent(Bool.self, forKey: .polish) ?? true
         instructions = try container.decodeIfPresent(String.self, forKey: .instructions) ?? ""
