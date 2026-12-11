@@ -7,7 +7,10 @@ transcribed on your Mac. If you add an Anthropic API key, Claude tidies up the
 transcript to fit the app you are in: a clear instruction in the terminal, a short
 message in Teams, a proper email in Outlook.
 
-> Status: in development. Nothing to install yet. See [`app/SPEC.md`](app/SPEC.md) for the plan.
+Website: [voxxloop.com](https://voxxloop.com) · auf Deutsch: [voxxloop.de](https://voxxloop.de)
+
+> Status: the first release is being signed and notarized. Until then, build it from
+> source as described below. See [`app/SPEC.md`](app/SPEC.md) for the plan.
 
 ## Why another dictation app
 
@@ -19,7 +22,25 @@ message in Teams, a proper email in Outlook.
 ## Requirements
 
 - Apple Silicon Mac, macOS 14 or later
+- About 1.6 GB of disk for the default speech model, downloaded on first start
 - Optional: an Anthropic API key for cleanup (billed by Anthropic per use)
+
+While idle, voxxloop uses about 90 MB of memory (Activity Monitor, default speech model
+loaded).
+
+## Install
+
+Once the first release is out:
+
+```
+brew install lnatus/tap/voxxloop
+```
+
+Or download the DMG from [Releases](https://github.com/lnatus/voxxloop/releases), open it
+and drag voxxloop to Applications. The app is signed and notarized and updates itself.
+
+On first start voxxloop asks for the microphone and for Accessibility (to insert text into
+other apps) and downloads the speech model. Tap Fn to start and stop a dictation.
 
 ## Building from source
 
@@ -28,7 +49,10 @@ brew install xcodegen
 cd app
 make build
 make test
+make run
 ```
+
+Releases are built with `make release`, see [`app/docs/RELEASING.md`](app/docs/RELEASING.md).
 
 ## Privacy
 

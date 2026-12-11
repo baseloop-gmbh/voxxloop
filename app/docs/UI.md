@@ -35,7 +35,7 @@ Allow Accessibility Access…                                           M1
 ────────────────────────────────────────
 Settings…                               ⌘,                            M1
 About voxxloop                              standard About panel     M1
-Check for Updates…                                                    M7
+Check for Updates…                          hidden until signed      M8
 Quit voxxloop                          ⌘Q                            M1
 ```
 
@@ -54,7 +54,7 @@ frontmost app, and lets the user override it for the next dictation.
 | Speech Model | `waveform` | Four Whisper models (large-v3 turbo, its compressed version, small, base) with download size and a one-line trade-off; Download / Use / Delete, which one is in use, storage location with Show in Finder | M6 |
 | Privacy | `hand.raised` | Dictation history on/off (off by default) and Clear History | M4 |
 
-Updates (automatic checks on/off) go into General once Sparkle arrives in M7.
+Updates (automatic checks on/off) is in General, shown only in builds that can update (M8).
 
 ## Notes
 

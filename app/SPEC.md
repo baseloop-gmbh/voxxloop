@@ -379,7 +379,8 @@ Each milestone ends with a working app that is committed and tagged.
 
 - GitHub Releases with a signed and notarized DMG.
 - Homebrew cask.
-- Auto-update via Sparkle with an appcast hosted on GitHub Pages.
+- Auto-update via Sparkle. The appcast is attached to every GitHub release and read from
+  `releases/latest/download/appcast.xml`, so no separate hosting is needed.
 - Requires an Apple Developer Program membership for signing.
 
 ## 13. Open questions

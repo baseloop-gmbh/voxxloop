@@ -16,6 +16,8 @@ RESOLVED_PROJ := $(PROJECT)/project.xcworkspace/xcshareddata/swiftpm/Package.res
 # certificate's OU field (not the ID in its name):
 #   SIGN_IDENTITY := Apple Development
 #   TEAM_ID       := ABCDE12345
+# For `make release`, the team that owns the Developer ID certificate:
+#   RELEASE_TEAM_ID := ABCDE12345
 -include Local.mk
 
 ifdef SIGN_IDENTITY
@@ -29,7 +31,7 @@ XCODEBUILD := xcodebuild \
 	-derivedDataPath $(DERIVED) \
 	-onlyUsePackageVersionsFromResolvedFile
 
-.PHONY: gen resolve build test snapshots run lint format clean timings
+.PHONY: gen resolve build test snapshots run lint format clean timings release
 
 gen:
 	xcodegen generate --quiet
@@ -73,3 +75,8 @@ clean:
 # `make timings SINCE=30m` for another period.
 timings:
 	@scripts/timings.sh $(or $(SINCE),1h)
+
+# Signed, notarized DMG plus appcast and Homebrew cask in build/release. Publishes
+# nothing. See docs/RELEASING.md. `make release VERSION=1.0.0`
+release:
+	@RELEASE_TEAM_ID="$(RELEASE_TEAM_ID)" scripts/release.sh "$(VERSION)"
