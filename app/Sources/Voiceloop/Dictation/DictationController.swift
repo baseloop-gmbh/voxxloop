@@ -102,6 +102,7 @@ final class DictationController {
         let current = session
         let start = ContinuousClock.now
         mode = modeResolver.currentMode()
+        inserter.prepareTarget()
         notice = nil
         state = .recording
         Log.dictation.info("State: recording (mode \(self.mode?.id ?? "", privacy: .public))")

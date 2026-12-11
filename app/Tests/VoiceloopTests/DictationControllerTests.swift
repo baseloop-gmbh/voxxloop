@@ -376,6 +376,13 @@ struct DictationControllerTests {
         #expect(controller.notice == PolisherError.invalidAPIKey.errorDescription)
     }
 
+    @Test func startLetsTheInserterPrepareTheTargetApp() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(inserter: inserter)
+        await controller.start()
+        #expect(inserter.preparedCount == 1)
+    }
+
     @Test func escapeDuringCleanupInsertsNothing() async {
         let inserter = FakeTextInserter()
         let polisher = FakePolisher(delay: .seconds(1))

@@ -1,7 +1,7 @@
 import AppKit
 
 /// Inserts text by putting it on the pasteboard, posting Cmd+V and then restoring
-/// what was on the pasteboard before.
+/// what was on the pasteboard before, unless asked to keep the text there.
 @MainActor
 final class PasteboardTextInserter {
     private let pasteboard: NSPasteboard
@@ -24,7 +24,9 @@ final class PasteboardTextInserter {
         self.postPaste = postPaste
     }
 
-    func insert(_ text: String) async throws {
+    /// - Parameter keepOnPasteboard: Leave the text on the pasteboard afterwards, for
+    ///   when it is not certain that the paste reached a text field.
+    func insert(_ text: String, keepOnPasteboard: Bool = false) async throws {
         guard isAccessibilityGranted() else {
             // Without Accessibility the paste cannot be posted. Leave the text where the
             // user can paste it by hand, and do not mark it transient.
@@ -34,6 +36,13 @@ final class PasteboardTextInserter {
         }
 
         let start = ContinuousClock.now
+        if keepOnPasteboard {
+            ClipboardFallback.leave(text, on: pasteboard)
+            guard postPaste() else { throw TextInserterError.pasteFailed }
+            Log.timing("insertion", since: start, logger: Log.insertion)
+            Log.insertion.info("No text field confirmed, text kept on the pasteboard")
+            return
+        }
         let snapshot = PasteboardSnapshot(of: pasteboard)
         PasteboardSnapshot.writeTransient(text, to: pasteboard)
         let ownChangeCount = pasteboard.changeCount

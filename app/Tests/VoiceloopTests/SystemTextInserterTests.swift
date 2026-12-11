@@ -13,6 +13,7 @@ struct SystemTextInserterTests {
 
     private func withInserter(
         context: CursorContext = .atStart,
+        focus: FocusState = .textInput,
         secureInput: Bool = false,
         _ body: @MainActor (SystemTextInserter, Recorder, NSPasteboard) async throws -> Void
     ) async rethrows {
@@ -42,6 +43,8 @@ struct SystemTextInserterTests {
             typer: typer,
             pasteboard: pasteboard,
             cursorContext: { context },
+            focusState: { focus },
+            wakeTarget: {},
             isSecureInputEnabled: { secureInput }
         )
         try await body(inserter, recorder, pasteboard)
@@ -109,5 +112,47 @@ struct SystemTextInserterTests {
             try await typer.insert("Hello")
         }
         #expect(pasteboard.string(forType: .string) == "Hello")
+    }
+
+    @Test func pasteIntoATextFieldRestoresTheClipboard() async throws {
+        try await withInserter { inserter, recorder, pasteboard in
+            pasteboard.clearContents()
+            pasteboard.setString("older", forType: .string)
+            try await inserter.insert("Hello", method: .paste)
+            #expect(recorder.pasted == ["Hello"])
+            #expect(pasteboard.string(forType: .string) == "older")
+        }
+    }
+
+    @Test(arguments: [FocusState.otherElement, .unknown])
+    func pasteIntoAnUnconfirmedFieldKeepsTheTextOnTheClipboard(_ focus: FocusState) async throws {
+        try await withInserter(focus: focus) { inserter, recorder, pasteboard in
+            pasteboard.clearContents()
+            pasteboard.setString("older", forType: .string)
+            try await inserter.insert("Hello", method: .paste)
+            #expect(recorder.pasted == ["Hello"])
+            #expect(pasteboard.string(forType: .string) == "Hello")
+        }
+    }
+
+    @Test func terminalsThatDoNotReportAFieldAreStillTyped() async throws {
+        try await withInserter(context: .unknown, focus: .otherElement) { inserter, recorder, _ in
+            try await inserter.insert("Hello", method: .type)
+            #expect(recorder.typed.joined() == " Hello")
+        }
+    }
+
+    @Test(arguments: [InsertionMethod.paste, .type])
+    func nothingFocusedLeavesTheTextOnTheClipboard(_ method: InsertionMethod) async throws {
+        await withInserter(focus: .nothing) { inserter, recorder, pasteboard in
+            pasteboard.clearContents()
+            pasteboard.setString("older", forType: .string)
+            await #expect(throws: TextInserterError.noFocusedField) {
+                try await inserter.insert("Hello", method: method)
+            }
+            #expect(recorder.pasted.isEmpty)
+            #expect(recorder.typed.isEmpty)
+            #expect(pasteboard.string(forType: .string) == "Hello")
+        }
     }
 }

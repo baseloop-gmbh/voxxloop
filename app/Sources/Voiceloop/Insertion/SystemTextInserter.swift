@@ -12,6 +12,8 @@ final class SystemTextInserter: TextInserter {
     private let typer: KeystrokeTextInserter
     private let pasteboard: NSPasteboard
     private let cursorContext: @MainActor () -> CursorContext
+    private let focusState: @MainActor () -> FocusState
+    private let wakeTarget: @MainActor () -> Void
     private let isSecureInputEnabled: @MainActor () -> Bool
 
     init(
@@ -19,13 +21,21 @@ final class SystemTextInserter: TextInserter {
         typer: KeystrokeTextInserter = KeystrokeTextInserter(),
         pasteboard: NSPasteboard = .general,
         cursorContext: @escaping @MainActor () -> CursorContext = { FocusedTextReader.cursorContext() },
+        focusState: @escaping @MainActor () -> FocusState = { FocusedTextReader.focusState() },
+        wakeTarget: @escaping @MainActor () -> Void = { TargetAppAccessibility.wakeFrontmostApp() },
         isSecureInputEnabled: @escaping @MainActor () -> Bool = { SecureInput.isEnabled }
     ) {
         self.paster = paster
         self.typer = typer
         self.pasteboard = pasteboard
         self.cursorContext = cursorContext
+        self.focusState = focusState
+        self.wakeTarget = wakeTarget
         self.isSecureInputEnabled = isSecureInputEnabled
+    }
+
+    func prepareTarget() {
+        wakeTarget()
     }
 
     func insert(_ text: String, method: InsertionMethod) async throws {
@@ -33,6 +43,15 @@ final class SystemTextInserter: TextInserter {
             ClipboardFallback.leave(text, on: pasteboard)
             Log.insertion.info("Secure input is on, text left on the pasteboard")
             throw TextInserterError.secureInput
+        }
+
+        // With nothing focused, a paste or keystrokes would go nowhere and the text would
+        // be lost.
+        let focus = focusState()
+        guard focus != .nothing else {
+            ClipboardFallback.leave(text, on: pasteboard)
+            Log.insertion.info("Nothing focused, text left on the pasteboard")
+            throw TextInserterError.noFocusedField
         }
 
         // Terminals do not report what is before the cursor. A space is needed after
@@ -45,7 +64,9 @@ final class SystemTextInserter: TextInserter {
         case .type where spaced.count <= Self.maxTypedLength:
             try await typer.insert(spaced)
         case .type, .paste:
-            try await paster.insert(spaced)
+            // Restore the user's clipboard only when the paste surely reached a text
+            // field; otherwise the dictation stays retrievable with Cmd+V.
+            try await paster.insert(spaced, keepOnPasteboard: focus != .textInput)
         }
     }
 }

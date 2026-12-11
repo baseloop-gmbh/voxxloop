@@ -633,6 +633,16 @@
           }
         }
       }
+    },
+    "No text field has focus, so the text is on the clipboard instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Textfeld hat den Fokus, deshalb liegt der Text in der Zwischenablage."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

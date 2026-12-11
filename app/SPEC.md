@@ -226,9 +226,17 @@ letter, digit or punctuation, read through the Accessibility API. Terminals do n
 it, so in the Terminal mode a space is always added: it is needed after pasted text and
 harmless at an empty prompt.
 
-If text is selected in the target field at insertion time, the paste replaces it. If the
-focused element is not editable (for example the Outlook reading pane), insertion is
-skipped, the text stays on the clipboard and the overlay says so.
+If text is selected in the target field at insertion time, the paste replaces it. Before
+inserting, the focused element is checked through the Accessibility API:
+
+- Nothing has focus: insertion is skipped, the text stays on the clipboard and the overlay says so.
+- A text field, text view or editable web content: inserted as above, the clipboard is restored.
+- Something else (terminals and some Electron apps report no text role even where typing
+  works, as does a read-only pane such as the Outlook reading pane): the text is inserted
+  anyway and also left on the clipboard instead of restoring it, so it is never lost.
+
+When recording starts, the frontmost app is asked to build its accessibility tree
+(`AXManualAccessibility`), so that Electron apps report their text fields.
 
 Known problem cases to test and handle: terminals with bracketed paste, Electron
 apps that read the pasteboard late, secure input fields (insertion must be skipped

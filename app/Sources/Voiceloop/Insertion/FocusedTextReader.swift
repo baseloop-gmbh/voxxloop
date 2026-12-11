@@ -6,6 +6,37 @@ enum FocusedTextReader {
     /// How long to wait for an app that does not answer.
     private static let timeout: Float = 0.15
 
+    /// Roles that take typed text.
+    private static let textRoles: Set<String> = [
+        kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole, "AXSearchField",
+    ]
+
+    @MainActor
+    static func focusState() -> FocusState {
+        let systemWide = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(systemWide, timeout)
+
+        var focused: CFTypeRef?
+        let error = AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused)
+        switch error {
+        case .success:
+            break
+        case .noValue:
+            return .nothing
+        default:
+            return .unknown
+        }
+        guard let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return .nothing }
+        let element = unsafeDowncast(focused, to: AXUIElement.self)
+
+        let role = copyAttribute(kAXRoleAttribute, of: element) as? String ?? ""
+        if textRoles.contains(role) || copyAttribute(kAXSelectedTextRangeAttribute, of: element) != nil {
+            return .textInput
+        }
+        Log.insertion.info("Focused element is not a text field: \(role, privacy: .public)")
+        return .otherElement
+    }
+
     @MainActor
     static func cursorContext() -> CursorContext {
         let systemWide = AXUIElementCreateSystemWide()
