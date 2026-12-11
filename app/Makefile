@@ -48,7 +48,7 @@ test: gen
 	$(XCODEBUILD) $(SIGNING) test
 
 run: build
-	@pkill -x Voiceloop || true
+	@pkill -x Voiceloop && while pgrep -x Voiceloop >/dev/null; do sleep 0.1; done || true
 	open $(APP)
 
 lint:
