@@ -115,7 +115,9 @@ struct ClaudePolisherTests {
     }
 
     @Test func writingFromContextGetsMoreEffort() async throws {
-        StubURLProtocol.respond = { _ in Self.streaming("Hi Anna, thanks, we are booked until March.") }
+        StubURLProtocol.respond = { _ in
+            Self.streaming(#"{"action":"new_text","text":"Hi Anna, thanks, we are booked until March."}"#)
+        }
         var mode = Mode.email
         mode.contextUse = .instruction
         let context = CapturedContext.make(selection: "Can you come on 3 March?", clipboard: nil)
@@ -124,23 +126,49 @@ struct ClaudePolisherTests {
 
         let body = try #require(StubURLProtocol.lastBody)
         let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
-        #expect((json["output_config"] as? [String: Any])?["effort"] as? String == "medium")
+        let outputConfig = try #require(json["output_config"] as? [String: Any])
+        #expect(outputConfig["effort"] as? String == "medium")
+        let format = try #require(outputConfig["format"] as? [String: Any])
+        #expect(format["type"] as? String == "json_schema")
+        let schema = try #require(format["schema"] as? [String: Any])
+        #expect(schema["additionalProperties"] as? Bool == false)
+        #expect(schema["required"] as? [String] == ["action", "text"])
         #expect((json["system"] as? String)?.contains("carry it out") == true)
         let content = (json["messages"] as? [[String: Any]])?.first?["content"] as? String
         #expect(content?.contains("<selected_text>\nCan you come on 3 March?\n</selected_text>") == true)
     }
 
     @Test(arguments: [
-        (CleanupPrompt.newTextMarker, PolishResult.Kind.newText),
-        (CleanupPrompt.replacementMarker, .replacement),
+        (WrittenResult.newText, PolishResult.Kind.newText),
+        (WrittenResult.replaceSelection, .replacement),
     ])
-    func writtenResultsSayWhetherTheyReplaceTheSelection(_ marker: String, _ kind: PolishResult.Kind) async throws {
-        StubURLProtocol.respond = { _ in Self.streaming("\(marker)\nHi Anna, I will come.") }
+    func writtenResultsSayWhetherTheyReplaceTheSelection(_ action: String, _ kind: PolishResult.Kind) async throws {
+        StubURLProtocol.respond = { _ in
+            Self.streaming(#"{"action":"\#(action)","text":"Hi Anna, I will come."}"#)
+        }
         var mode = Mode.email
         mode.contextUse = .instruction
         let context = CapturedContext.make(selection: "Will you come?", clipboard: nil)
         let result = try await makePolisher().polish(
             PolishRequest(transcript: "say I will come", mode: mode, context: context))
         #expect(result == PolishResult(text: "Hi Anna, I will come.", kind: kind))
+    }
+
+    @Test func plainCleanupAsksForNoJSON() async throws {
+        StubURLProtocol.respond = { _ in Self.streaming("Hello.") }
+        _ = try await makePolisher().polish(PolishRequest(transcript: "hello", mode: .standard))
+        let body = try #require(StubURLProtocol.lastBody)
+        let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        #expect((json["output_config"] as? [String: Any])?["format"] == nil)
+    }
+
+    @Test func writtenTextThatIsNotJSONIsRejected() async {
+        StubURLProtocol.respond = { _ in Self.streaming("The result is a summary: Thursday.") }
+        var mode = Mode.email
+        mode.contextUse = .instruction
+        let context = CapturedContext.make(selection: "Can you come?", clipboard: nil)
+        await #expect(throws: PolisherError.unusableResponse) {
+            try await makePolisher().polish(PolishRequest(transcript: "shorten this", mode: mode, context: context))
+        }
     }
 }

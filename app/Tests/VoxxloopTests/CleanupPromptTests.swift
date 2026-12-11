@@ -115,10 +115,19 @@ struct CleanupPromptTests {
         #expect(CleanupPrompt.user(transcript: "hi") == "<transcript>\nhi\n</transcript>")
     }
 
-    @Test func writtenTextWithoutAMarkerCountsAsNew() {
-        #expect(CleanupPrompt.writtenResult("Hi Anna.") == PolishResult(text: "Hi Anna.", kind: .newText))
+    @Test func writtenResultsAreReadFromJSON() {
         #expect(
-            CleanupPrompt.writtenResult("\(CleanupPrompt.replacementMarker)\nShorter.")
-                == PolishResult(text: "Shorter.", kind: .replacement))
+            WrittenResult.decode(#"{"action":"new_text","text":" Hi Anna, I will come. "}"#)
+                == PolishResult(text: "Hi Anna, I will come.", kind: .newText))
+        #expect(
+            WrittenResult.decode(#"{"action":"replace_selection","text":"Thursday 17.12., I'm in."}"#)
+                == PolishResult(text: "Thursday 17.12., I'm in.", kind: .replacement))
+        #expect(WrittenResult.decode("The result is a summary: Thursday.") == nil)
+    }
+
+    @Test func writingRulesSaySummariesReplaceAndRepliesDoNot() {
+        #expect(CleanupPrompt.writingRules.contains("reply or an answer to it is new text"))
+        #expect(CleanupPrompt.writingRules.contains("summarise it"))
+        #expect(CleanupPrompt.writingRules.contains("Never introduce, describe or label"))
     }
 }

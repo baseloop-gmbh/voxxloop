@@ -34,7 +34,8 @@ final class ClaudePolisher: Polisher {
             model: model,
             system: CleanupPrompt.system(for: polishRequest),
             user: CleanupPrompt.user(for: polishRequest),
-            effort: polishRequest.isWriting ? "medium" : "low"
+            effort: polishRequest.isWriting ? "medium" : "low",
+            structured: polishRequest.isWriting
         )
 
         let start = ContinuousClock.now
@@ -74,9 +75,16 @@ final class ClaudePolisher: Polisher {
             Log.cleanup.error("Cleanup stopped: \(parser.stopReason ?? "unknown", privacy: .public)")
             throw PolisherError.unusableResponse
         }
-        let result =
-            polishRequest.isWriting
-            ? CleanupPrompt.writtenResult(parser.text) : PolishResult(text: CleanupPrompt.clean(parser.text))
+        let result: PolishResult
+        if polishRequest.isWriting {
+            guard let written = WrittenResult.decode(parser.text) else {
+                Log.cleanup.error("Written result was not the expected JSON")
+                throw PolisherError.unusableResponse
+            }
+            result = written
+        } else {
+            result = PolishResult(text: CleanupPrompt.clean(parser.text))
+        }
         guard !result.text.isEmpty else { throw PolisherError.unusableResponse }
         return result
     }
@@ -102,6 +110,8 @@ final class ClaudePolisher: Polisher {
 
         struct OutputConfig: Encodable {
             let effort: String
+            /// Structured output, for writing from context.
+            let format: WrittenResult.Format?
         }
 
         struct Thinking: Encodable {
@@ -125,9 +135,10 @@ final class ClaudePolisher: Polisher {
 
     /// - Parameter effort: `low` for cleanup, where the user is waiting; `medium` for
     ///   writing a reply from context, where the result is worth a little more time.
-    static func request(key: String, model: String, system: String, user: String, effort: String = "low") throws
-        -> URLRequest
-    {
+    /// - Parameter structured: Ask for a `WrittenResult` JSON object instead of plain text.
+    static func request(
+        key: String, model: String, system: String, user: String, effort: String = "low", structured: Bool = false
+    ) throws -> URLRequest {
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.timeoutInterval = 30
@@ -142,7 +153,7 @@ final class ClaudePolisher: Polisher {
             stream: true,
             system: system,
             messages: [.init(role: "user", content: user)],
-            outputConfig: .init(effort: effort),
+            outputConfig: .init(effort: effort, format: structured ? WrittenResult.format : nil),
             thinking: thinkingType(for: model).map { .init(type: $0) }
         )
         request.httpBody = try JSONEncoder().encode(body)

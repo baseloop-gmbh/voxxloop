@@ -50,7 +50,7 @@ main use case is speaking for a while without holding a key.
 2. User taps the dictation key. The selection is captured at this moment. The overlay shows that context is attached and how long it is.
 3. While speaking, the user may click into the reply field. Capture has already happened, so the selection may be lost.
 4. "Answer this with a polite no and say that we are fully booked until March."
-5. User taps the key again. Claude writes the reply with the selected email as context, and the result is inserted at the cursor. Claude marks whether its result is a new version of the selection ("make this more polite", "shorten this") or new text (a reply, a summary). A new version replaces a selection that is still active. New text never does: if the selection is still active, the text goes on the clipboard and the overlay says to click where it belongs and press ⌘V.
+5. User taps the key again. Claude writes the reply with the selected email as context, and the result is inserted at the cursor. Claude answers in a fixed JSON form (structured output): the text alone, and whether it replaces the selection. The rule is fixed: a reply or an answer to the selected text is new text; anything that reworks the selected text itself (shorten, summarise, rephrase, translate, correct) replaces it. A replacement goes over a selection that is still active. New text never does: if the selection is still active, the text goes on the clipboard and the overlay says to click where it belongs and press ⌘V.
 
 With nothing selected, dictation works exactly as before. Context is only captured in
 modes that use Claude, so the Terminal mode and the key scenario below never read the
