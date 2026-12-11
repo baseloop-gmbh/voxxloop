@@ -11,8 +11,10 @@ RESOLVED      := Package.resolved
 RESOLVED_PROJ := $(PROJECT)/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 
 # Optional, not committed. Lets local builds sign with a stable identity so that macOS
-# keeps the Microphone and Accessibility grants across rebuilds. Example:
-#   SIGN_IDENTITY := Apple Development: Jane Doe (ABCDE12345)
+# keeps the Microphone and Accessibility grants across rebuilds. Use the generic
+# identity name, which the Swift package bundles accept too, and the team ID from the
+# certificate's OU field (not the ID in its name):
+#   SIGN_IDENTITY := Apple Development
 #   TEAM_ID       := ABCDE12345
 -include Local.mk
 
