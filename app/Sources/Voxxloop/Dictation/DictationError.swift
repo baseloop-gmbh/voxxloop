@@ -4,6 +4,8 @@ import Foundation
 enum DictationError: Error, Equatable, LocalizedError {
     case modelNotReady
     case nothingRecognized
+    /// Writing from context failed; what was said is on the clipboard.
+    case writingFailed
 
     var errorDescription: String? {
         switch self {
@@ -11,6 +13,8 @@ enum DictationError: Error, Equatable, LocalizedError {
             String(localized: "The speech model is not ready yet.")
         case .nothingRecognized:
             String(localized: "No speech was recognized.")
+        case .writingFailed:
+            String(localized: "Claude could not write the text. What you said is on the clipboard.")
         }
     }
 }

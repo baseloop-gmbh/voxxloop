@@ -22,7 +22,8 @@ struct SettingsSnapshotTests {
             transcriber: FakeTranscriber(),
             inserter: FakeTextInserter(),
             modeResolver: FakeModeResolver(),
-            polisher: FakePolisher(availability: .disabled)
+            polisher: FakePolisher(availability: .disabled),
+            contextCapture: FakeContextCapture()
         )
         await controller.prepare()
         let defaults = UserDefaults(suiteName: "SettingsSnapshotTests") ?? .standard
@@ -45,7 +46,8 @@ struct SettingsSnapshotTests {
                 view = AnyView(
                     ClaudeSettingsTab(
                         cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
-                        polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings())))
+                        polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()),
+                        context: ContextSettings(defaults: defaults)))
             case .privacy:
                 view = AnyView(PrivacySettingsTab(history: DictationHistory(defaults: defaults, file: nil)))
             }

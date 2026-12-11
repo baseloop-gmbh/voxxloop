@@ -16,6 +16,7 @@ extension DictationController {
             inserter: SystemTextInserter(),
             modeResolver: modeResolver,
             polisher: polisher,
+            contextCapture: SystemContextCapture(),
             settings: settings
         )
     }

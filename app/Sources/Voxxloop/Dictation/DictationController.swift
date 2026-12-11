@@ -16,6 +16,8 @@ final class DictationController {
 
     /// How long cleanup may take before the raw transcript is inserted (SPEC section 5).
     static let polishTimeout: Duration = .seconds(4)
+    /// How long writing from context, such as a reply, may take (SPEC section 5).
+    static let writeTimeout: Duration = .seconds(15)
 
     private(set) var state: DictationState = .idle
     private(set) var transcriberStatus: TranscriberStatus = .notPrepared
@@ -24,6 +26,9 @@ final class DictationController {
     /// A sentence about the last dictation that worked with a compromise, such as
     /// "Cleanup took too long. The text is unedited." Cleared when the next one starts.
     private(set) var notice: String?
+    /// What the user had selected or copied when the current dictation started, once
+    /// read. Never logged or stored.
+    private(set) var context: CapturedContext?
     /// Called with the text of every dictation that was inserted, for the history.
     @ObservationIgnored var onInserted: (@MainActor (String) -> Void)?
 
@@ -36,6 +41,9 @@ final class DictationController {
     @ObservationIgnored private let modeResolver: any ModeResolver
     @ObservationIgnored private let polisher: any Polisher
     @ObservationIgnored private let polishTimeout: Duration
+    @ObservationIgnored private let contextCapture: any ContextCapture
+    @ObservationIgnored private let writeTimeout: Duration
+    @ObservationIgnored private var contextTask: Task<CapturedContext, Never>?
     /// The missing API key is mentioned once per launch, not after every dictation.
     @ObservationIgnored private var hasMentionedMissingKey = false
     @ObservationIgnored private let settings: @MainActor () -> DictationSettings
@@ -54,9 +62,11 @@ final class DictationController {
         inserter: any TextInserter,
         modeResolver: any ModeResolver,
         polisher: any Polisher,
+        contextCapture: any ContextCapture,
         settings: @escaping @MainActor () -> DictationSettings = { DictationSettings() },
         maxRecordingDuration: Duration = DictationController.maxRecordingDuration,
-        polishTimeout: Duration = DictationController.polishTimeout
+        polishTimeout: Duration = DictationController.polishTimeout,
+        writeTimeout: Duration = DictationController.writeTimeout
     ) {
         self.recorder = recorder
         self.transcriber = transcriber
@@ -64,6 +74,8 @@ final class DictationController {
         self.modeResolver = modeResolver
         self.polisher = polisher
         self.polishTimeout = polishTimeout
+        self.contextCapture = contextCapture
+        self.writeTimeout = writeTimeout
         self.settings = settings
         self.maxRecordingDuration = maxRecordingDuration
     }
@@ -90,7 +102,7 @@ final class DictationController {
             await start()
         case .recording:
             await stop()
-        case .transcribing, .polishing, .inserting:
+        case .transcribing, .polishing, .writing, .inserting:
             break
         }
     }
@@ -109,6 +121,8 @@ final class DictationController {
         active = settings()
         inserter.prepareTarget()
         notice = nil
+        context = nil
+        contextTask = startContextCapture(for: current)
         state = .recording
         Log.dictation.info("State: recording (mode \(self.mode?.id ?? "", privacy: .public))")
 
@@ -163,7 +177,12 @@ final class DictationController {
             return
         }
 
-        let text = await polishIfWanted(transcript)
+        let captured = await contextTask?.value ?? .empty
+        contextTask = nil
+        guard current == session else { return }
+
+        // `nil`: writing from context failed and has already been reported.
+        guard let text = await polishIfWanted(transcript, context: captured) else { return }
         guard current == session else { return }
 
         state = .inserting
@@ -187,6 +206,8 @@ final class DictationController {
         autoStopTask = nil
         session += 1
         state = .idle
+        contextTask = nil
+        context = nil
         await recorder.cancel()
         Log.dictation.info("State: idle (discarded)")
     }
@@ -200,18 +221,36 @@ final class DictationController {
             session += 1
             state = .cancelled
             await recorder.cancel()
-        case .transcribing, .polishing:
+        case .transcribing, .polishing, .writing:
             session += 1
             state = .cancelled
         case .idle, .inserting, .cancelled, .failed:
             return
         }
+        contextTask?.cancel()
+        contextTask = nil
+        context = nil
         Log.dictation.info("State: cancelled")
     }
 
     /// Cleans up the transcript if the mode asks for it and cleanup can run. Whatever
     /// goes wrong, the raw transcript comes back, with a notice saying why.
-    private func polishIfWanted(_ transcript: String) async -> String {
+    /// Reads selection and clipboard while the microphone starts, only in modes whose
+    /// text goes to Claude anyway. Recording does not wait for it.
+    private func startContextCapture(for current: Int) -> Task<CapturedContext, Never>? {
+        guard let mode, mode.polish, !active.context.isOff, polisher.availability == .ready else { return nil }
+        let capture = contextCapture
+        let options = active.context
+        return Task { [weak self] in
+            let captured = await capture.capture(options)
+            if let self, self.session == current, !captured.isEmpty {
+                self.context = captured
+            }
+            return captured
+        }
+    }
+
+    private func polishIfWanted(_ transcript: String, context: CapturedContext) async -> String? {
         guard let mode, mode.polish else { return transcript }
         switch polisher.availability {
         case .disabled:
@@ -226,15 +265,18 @@ final class DictationController {
             break
         }
 
-        state = .polishing
-        Log.dictation.info("State: polishing")
+        let request = PolishRequest(
+            transcript: transcript, mode: mode, vocabulary: active.vocabulary.cleanHints, context: context)
+        let writing = request.isWriting
+        state = writing ? .writing : .polishing
+        Log.dictation.info("State: \(writing ? "writing" : "polishing", privacy: .public)")
         let polisher = polisher
-        let vocabulary = active.vocabulary.cleanHints
         do {
-            let polished = try await Deadline.run(within: polishTimeout) {
-                try await polisher.polish(transcript, mode: mode, vocabulary: vocabulary)
+            let polished = try await Deadline.run(within: writing ? writeTimeout : polishTimeout) {
+                try await polisher.polish(request)
             }
-            guard PolishGuard.accepts(polished, for: transcript, hasStyle: mode.hasStyle) else {
+            // A reply is meant to be longer than what was said.
+            guard writing || PolishGuard.accepts(polished, for: transcript, hasStyle: mode.hasStyle) else {
                 // Most likely an answer to a dictated question: insert what was said.
                 Log.cleanup.info("Cleanup output rejected by the length guard")
                 return transcript
@@ -242,8 +284,16 @@ final class DictationController {
             return polished
         } catch {
             // Cancelled with Escape meanwhile: nothing is inserted, so nothing to explain.
-            guard state == .polishing else { return transcript }
+            guard state == .polishing || state == .writing else { return transcript }
             let reason = error is Deadline.Exceeded ? .timedOut : error as? PolisherError ?? .unusableResponse
+            if writing {
+                // What was said is an instruction, not text for the email: keep it for
+                // the user instead of inserting it.
+                Log.cleanup.info("Writing failed: \(String(describing: reason), privacy: .public)")
+                inserter.leaveOnClipboard(transcript)
+                fail(with: DictationError.writingFailed)
+                return nil
+            }
             Log.cleanup.info("Cleanup fell back to the transcript: \(String(describing: reason), privacy: .public)")
             notice = reason.errorDescription
             return transcript

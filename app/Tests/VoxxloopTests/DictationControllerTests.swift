@@ -11,9 +11,11 @@ struct DictationControllerTests {
         inserter: FakeTextInserter = FakeTextInserter(),
         modeResolver: FakeModeResolver = FakeModeResolver(),
         polisher: FakePolisher = FakePolisher(availability: .disabled),
+        contextCapture: FakeContextCapture = FakeContextCapture(),
         settings: DictationSettings = DictationSettings(),
         maxRecordingDuration: Duration = .seconds(600),
-        polishTimeout: Duration = .seconds(4)
+        polishTimeout: Duration = .seconds(4),
+        writeTimeout: Duration = .seconds(15)
     ) async -> DictationController {
         let controller = DictationController(
             recorder: recorder,
@@ -21,9 +23,11 @@ struct DictationControllerTests {
             inserter: inserter,
             modeResolver: modeResolver,
             polisher: polisher,
+            contextCapture: contextCapture,
             settings: { settings },
             maxRecordingDuration: maxRecordingDuration,
-            polishTimeout: polishTimeout
+            polishTimeout: polishTimeout,
+            writeTimeout: writeTimeout
         )
         await controller.prepare()
         return controller
@@ -42,7 +46,8 @@ struct DictationControllerTests {
             transcriber: FakeTranscriber(prepareError: TranscriberError.downloadFailed),
             inserter: FakeTextInserter(),
             modeResolver: FakeModeResolver(),
-            polisher: FakePolisher(availability: .disabled)
+            polisher: FakePolisher(availability: .disabled),
+            contextCapture: FakeContextCapture()
         )
         await controller.prepare()
         #expect(controller.transcriberStatus == .failed(TranscriberError.downloadFailed.errorDescription ?? ""))
@@ -55,7 +60,8 @@ struct DictationControllerTests {
             transcriber: FakeTranscriber(),
             inserter: FakeTextInserter(),
             modeResolver: FakeModeResolver(),
-            polisher: FakePolisher(availability: .disabled)
+            polisher: FakePolisher(availability: .disabled),
+            contextCapture: FakeContextCapture()
         )
 
         await controller.toggle()
@@ -440,5 +446,156 @@ struct DictationControllerTests {
         await controller.stop()
 
         #expect(reported == ["Hello world."])
+    }
+
+    // MARK: Context
+
+    private static let email = CapturedContext.make(
+        selection: "Hi Lars, can you do a workshop on 3 March?", clipboard: nil)
+    private static let contextOn = DictationSettings(context: ContextOptions(useSelection: true, useClipboard: false))
+
+    private func emailMode() -> Mode {
+        var mode = Mode.email
+        mode.contextUse = .instruction
+        return mode
+    }
+
+    @Test func aReplyIsWrittenFromTheSelection() async {
+        let reply = String(repeating: "Hi, thanks for asking, sadly we are fully booked until March. ", count: 4)
+        let polisher = FakePolisher(result: .success(reply), delay: .milliseconds(50))
+        let capture = FakeContextCapture(Self.email)
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            transcriber: FakeTranscriber(result: .success("answer this with a polite no")),
+            inserter: inserter, modeResolver: FakeModeResolver(mode: emailMode()), polisher: polisher,
+            contextCapture: capture, settings: Self.contextOn)
+
+        await controller.start()
+        #expect(capture.options == [Self.contextOn.context])
+        let stopping = Task { await controller.stop() }
+        try? await Task.sleep(for: .milliseconds(20))
+        #expect(controller.state == .writing)
+        await stopping.value
+
+        #expect(polisher.requests.first?.context == Self.email)
+        #expect(polisher.requests.first?.isWriting == true)
+        // Much longer than what was said, and still inserted: no length guard for replies.
+        #expect(inserter.inserted == [reply])
+    }
+
+    @Test func overlayShowsTheContextWhileRecording() async {
+        let controller = await makeController(
+            modeResolver: FakeModeResolver(mode: emailMode()), polisher: FakePolisher(),
+            contextCapture: FakeContextCapture(Self.email), settings: Self.contextOn)
+
+        await controller.start()
+        await Task.yield()
+
+        #expect(controller.context == Self.email)
+        let label = OverlayLabel.text(for: controller.state, mode: controller.mode, context: controller.context)
+        #expect(label?.contains(Mode.email.name) == true)
+        #expect(label?.contains("\(Self.email.characterCount)") == true)
+        await controller.cancel()
+        #expect(controller.context == nil)
+    }
+
+    @Test func aFailedReplyInsertsNothingAndKeepsWhatWasSaid() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            transcriber: FakeTranscriber(result: .success("answer this with a polite no")),
+            inserter: inserter, modeResolver: FakeModeResolver(mode: emailMode()),
+            polisher: FakePolisher(result: .failure(PolisherError.network)),
+            contextCapture: FakeContextCapture(Self.email), settings: Self.contextOn)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted.isEmpty)
+        #expect(inserter.leftOnClipboard == ["answer this with a polite no"])
+        #expect(controller.state == .failed(DictationError.writingFailed.errorDescription ?? ""))
+    }
+
+    @Test func writingHasItsOwnLongerTimeout() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            inserter: inserter, modeResolver: FakeModeResolver(mode: emailMode()),
+            polisher: FakePolisher(delay: .milliseconds(100)), contextCapture: FakeContextCapture(Self.email),
+            settings: Self.contextOn, polishTimeout: .milliseconds(10), writeTimeout: .seconds(2))
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["Hello, world."])
+    }
+
+    @Test func referenceModesUseContextOnlyForCleanup() async {
+        let polisher = FakePolisher(
+            result: .success(String(repeating: "An answer nobody asked for. ", count: 10)))
+        let inserter = FakeTextInserter()
+        var agent = Mode.agentPrompt
+        agent.contextUse = .reference
+        let controller = await makeController(
+            transcriber: FakeTranscriber(result: .success("fix the build")),
+            inserter: inserter, modeResolver: FakeModeResolver(mode: agent), polisher: polisher,
+            contextCapture: FakeContextCapture(Self.email), settings: Self.contextOn)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.requests.first?.context == Self.email)
+        #expect(polisher.requests.first?.isWriting == false)
+        // The length guard still applies.
+        #expect(inserter.inserted == ["fix the build"])
+    }
+
+    @Test func instructionModeWithoutContextOnlyCleansUp() async {
+        let polisher = FakePolisher()
+        let controller = await makeController(
+            modeResolver: FakeModeResolver(mode: emailMode()), polisher: polisher,
+            contextCapture: FakeContextCapture(.empty), settings: Self.contextOn)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.requests.first?.isWriting == false)
+    }
+
+    @Test(arguments: [
+        ("terminal", PolisherAvailability.ready, true),
+        ("default", .noAPIKey, true),
+        ("default", .disabled, true),
+        ("default", .ready, false),
+    ])
+    func contextIsReadOnlyWhenItWouldBeUsed(_ modeID: String, _ availability: PolisherAvailability, _ optionsOn: Bool)
+        async
+    {
+        let capture = FakeContextCapture(Self.email)
+        let mode = modeID == "terminal" ? Mode.terminal : Mode.standard
+        let controller = await makeController(
+            modeResolver: FakeModeResolver(mode: mode), polisher: FakePolisher(availability: availability),
+            contextCapture: capture, settings: optionsOn ? Self.contextOn : DictationSettings())
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(capture.options.isEmpty)
+    }
+
+    @Test func escapeWhileWritingInsertsNothing() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            inserter: inserter, modeResolver: FakeModeResolver(mode: emailMode()),
+            polisher: FakePolisher(delay: .milliseconds(200)), contextCapture: FakeContextCapture(Self.email),
+            settings: Self.contextOn)
+
+        await controller.start()
+        let stopping = Task { await controller.stop() }
+        try? await Task.sleep(for: .milliseconds(50))
+        await controller.cancel()
+        await stopping.value
+
+        #expect(controller.state == .cancelled)
+        #expect(inserter.inserted.isEmpty)
+        #expect(inserter.leftOnClipboard.isEmpty)
     }
 }

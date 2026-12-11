@@ -5,6 +5,7 @@ import Observation
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let cleanup = CleanupSettings()
+    let contextSettings = ContextSettings()
     let general = GeneralSettings()
     let modes = ModeStore()
     let vocabulary = VocabularyStore()
@@ -27,8 +28,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller = DictationController.live(
             polisher: polisher,
             modeResolver: modeResolver,
-            settings: { [general, vocabulary] in
-                DictationSettings(language: general.language, vocabulary: vocabulary.vocabulary)
+            settings: { [general, vocabulary, contextSettings] in
+                DictationSettings(
+                    language: general.language, vocabulary: vocabulary.vocabulary, context: contextSettings.options)
             }
         )
         super.init()
@@ -75,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .recording:
                 cancelKey.activate { [controller] in await controller.cancel() }
                 menuBarPulse.run(followsVoice: true)
-            case .transcribing, .polishing:
+            case .transcribing, .polishing, .writing:
                 cancelKey.activate { [controller] in await controller.cancel() }
                 menuBarPulse.run(followsVoice: false)
             case .inserting:

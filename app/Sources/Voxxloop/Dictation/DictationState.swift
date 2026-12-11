@@ -6,6 +6,8 @@ enum DictationState: Equatable, Sendable {
     case transcribing
     /// Claude is cleaning up the transcript.
     case polishing
+    /// Claude carries out what was said about the selected text, such as writing a reply.
+    case writing
     case inserting
     case cancelled
     /// A short, user-facing sentence.
@@ -15,7 +17,7 @@ enum DictationState: Equatable, Sendable {
     var isFinished: Bool {
         switch self {
         case .idle, .cancelled, .failed: true
-        case .recording, .transcribing, .polishing, .inserting: false
+        case .recording, .transcribing, .polishing, .writing, .inserting: false
         }
     }
 }

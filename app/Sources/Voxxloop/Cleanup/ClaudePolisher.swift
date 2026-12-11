@@ -26,14 +26,15 @@ final class ClaudePolisher: Polisher {
         return keyStore.read() == nil ? .noAPIKey : .ready
     }
 
-    func polish(_ text: String, mode: Mode, vocabulary: [String]) async throws -> String {
+    func polish(_ polishRequest: PolishRequest) async throws -> String {
         guard let key = keyStore.read() else { throw PolisherError.noAPIKey }
         let model = await MainActor.run { settings.effectiveModel }
         let request = try Self.request(
             key: key,
             model: model,
-            system: CleanupPrompt.system(mode: mode, vocabulary: vocabulary),
-            user: CleanupPrompt.user(transcript: text)
+            system: CleanupPrompt.system(for: polishRequest),
+            user: CleanupPrompt.user(for: polishRequest),
+            effort: polishRequest.isWriting ? "medium" : "low"
         )
 
         let start = ContinuousClock.now
@@ -82,7 +83,7 @@ final class ClaudePolisher: Polisher {
     /// Returns `nil` if it worked, otherwise a sentence for the user.
     func check() async -> String? {
         do {
-            _ = try await polish("um so this is a test", mode: .standard, vocabulary: [])
+            _ = try await polish(PolishRequest(transcript: "um so this is a test", mode: .standard))
             return nil
         } catch {
             return (error as? PolisherError)?.errorDescription ?? PolisherError.unusableResponse.errorDescription
@@ -120,7 +121,11 @@ final class ClaudePolisher: Polisher {
         }
     }
 
-    static func request(key: String, model: String, system: String, user: String) throws -> URLRequest {
+    /// - Parameter effort: `low` for cleanup, where the user is waiting; `medium` for
+    ///   writing a reply from context, where the result is worth a little more time.
+    static func request(key: String, model: String, system: String, user: String, effort: String = "low") throws
+        -> URLRequest
+    {
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.timeoutInterval = 30
@@ -135,8 +140,7 @@ final class ClaudePolisher: Polisher {
             stream: true,
             system: system,
             messages: [.init(role: "user", content: user)],
-            // Cleanup is a light task and the user is waiting.
-            outputConfig: .init(effort: "low"),
+            outputConfig: .init(effort: effort),
             thinking: thinkingType(for: model).map { .init(type: $0) }
         )
         request.httpBody = try JSONEncoder().encode(body)
@@ -144,7 +148,8 @@ final class ClaudePolisher: Polisher {
     }
 
     /// Thinking delays the first token and adds nothing to cleanup. Haiku accepts
-    /// switching it off at low effort; other models may not, so they get the default.
+    /// switching it off at low and medium effort; other models may not, so they get the
+    /// default.
     static func thinkingType(for model: String) -> String? {
         model.hasPrefix("claude-haiku") ? "disabled" : nil
     }

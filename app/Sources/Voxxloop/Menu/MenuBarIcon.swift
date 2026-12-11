@@ -30,7 +30,7 @@ struct MenuBarIcon: View {
         switch state {
         case .idle, .cancelled:
             return MenuBarLoopImage.make(color: BrandColor.blue)
-        case .recording, .transcribing, .polishing, .inserting:
+        case .recording, .transcribing, .polishing, .writing, .inserting:
             let intensity = CGFloat(pulse.intensity)
             let color = BrandColor.blue.blended(withFraction: intensity, of: BrandColor.brightBlue) ?? BrandColor.blue
             return MenuBarLoopImage.make(color: color, glow: intensity)

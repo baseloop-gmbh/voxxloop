@@ -18,7 +18,8 @@ struct OnboardingSnapshotTests {
             transcriber: FakeTranscriber(),
             inserter: FakeTextInserter(),
             modeResolver: FakeModeResolver(),
-            polisher: FakePolisher(availability: .disabled)
+            polisher: FakePolisher(availability: .disabled),
+            contextCapture: FakeContextCapture()
         )
         await controller.prepare()
         let defaults = UserDefaults(suiteName: "OnboardingSnapshotTests") ?? .standard

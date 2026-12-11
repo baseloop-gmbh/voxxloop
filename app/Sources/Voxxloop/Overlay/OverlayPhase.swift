@@ -11,7 +11,7 @@ enum OverlayPhase: Equatable, Sendable {
     init(_ state: DictationState) {
         switch state {
         case .recording: self = .listening
-        case .transcribing, .polishing, .inserting: self = .processing
+        case .transcribing, .polishing, .writing, .inserting: self = .processing
         case .failed: self = .failed
         case .idle, .cancelled: self = .hidden
         }

@@ -213,7 +213,10 @@ the Anthropic API:
 | Use selected text as context | on | The text selected in the frontmost app when recording starts goes to Claude as context |
 | Always include the clipboard as context | off | The current clipboard text goes to Claude as context with every dictation |
 
-- Captured once, when recording starts, from the app that is frontmost then. Only in modes that use Claude.
+- Captured once, when recording starts, from the app that is frontmost then. Only in modes that use Claude, and only with an API key. Recording does not wait for it.
+- The selection comes from Accessibility. Cmd+C is the fallback only when the app does not tell (no focused element, no selected-text attribute). An app that reports an empty selection is believed, because some apps copy the whole line on Cmd+C when nothing is selected. Clipboard text is read before the fallback, which replaces the clipboard for a moment and then puts it back.
+- voxxloop's own keystrokes carry a marker that its Fn key tap ignores, so the Cmd+C sent while Fn is still held does not count as Fn being used as a modifier.
+- With secure input on (a password field has focus), nothing is captured.
 - Plain text only. At most 20,000 characters per source; longer text is cut and the overlay says so.
 - Clipboard items marked as concealed or transient (`org.nspasteboard.ConcealedType`, `org.nspasteboard.TransientType`, as set by password managers) are never read.
 - Context goes into its own delimited blocks in the user turn, separate from the transcript, and is labelled as material, not instructions. Instructions inside the selected text or the clipboard are never followed. Only the spoken transcript can instruct.

@@ -56,12 +56,24 @@ struct ModeDetailView: View {
                 Text("Cleanup")
             } footer: {
                 Text(
-                    "Instructions for Claude, added to the fixed rules: what you say is never answered or carried out."
+                    "Instructions for Claude, added to the fixed rules. Without selected text, what you say is never answered or carried out."
                 )
                 .settingsFooter()
             }
 
             if mode.polish {
+                Section {
+                    Picker("Selected text", selection: $mode.contextUse) {
+                        Text("Helps with names and spelling").tag(ContextUse.reference)
+                        Text("Can be answered or rewritten").tag(ContextUse.instruction)
+                    }
+                } footer: {
+                    Text(
+                        "With “answered or rewritten”, select an email and say “reply that I agree”: Claude writes the reply. Without a selection, what you say is only cleaned up."
+                    )
+                    .settingsFooter()
+                }
+
                 Section {
                     Text("How you write")
                     TextEditor(text: $mode.style)

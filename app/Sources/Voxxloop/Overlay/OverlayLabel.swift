@@ -1,11 +1,21 @@
-/// The short text shown above the glow: the mode, if it is not the default one, or a
-/// notice about what went wrong or was left out.
+/// The short text shown above the glow: the mode, if it is not the default one, and the
+/// attached context; or a notice about what went wrong or was left out.
 enum OverlayLabel {
-    static func text(for state: DictationState, mode: Mode?, notice: String? = nil) -> String? {
+    static func text(
+        for state: DictationState, mode: Mode?, notice: String? = nil, context: CapturedContext? = nil
+    ) -> String? {
         switch state {
         case .recording, .transcribing, .polishing, .inserting:
-            guard let mode, mode.id != Mode.standard.id else { return nil }
-            return mode.name
+            var parts: [String] = []
+            if let mode, mode.id != Mode.standard.id {
+                parts.append(mode.name)
+            }
+            if let context, !context.isEmpty {
+                parts.append(contextText(context))
+            }
+            return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        case .writing:
+            return String(localized: "Writing…")
         case .failed(let message):
             return message
         case .cancelled:
@@ -13,5 +23,13 @@ enum OverlayLabel {
         case .idle:
             return notice
         }
+    }
+
+    /// "Context: 1,234 characters", and whether it had to be shortened.
+    static func contextText(_ context: CapturedContext) -> String {
+        let count = context.characterCount.formatted()
+        return context.wasShortened
+            ? String(localized: "Context: \(count) characters, shortened")
+            : String(localized: "Context: \(count) characters")
     }
 }

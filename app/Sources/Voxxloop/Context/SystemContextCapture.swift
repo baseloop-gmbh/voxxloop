@@ -1,0 +1,38 @@
+import AppKit
+
+/// Reads the clipboard and the selection of the frontmost app. The clipboard is read
+/// first, because the Cmd+C fallback for the selection replaces it for a moment.
+@MainActor
+final class SystemContextCapture: ContextCapture {
+    private let pasteboard: NSPasteboard
+
+    init(pasteboard: NSPasteboard = .general) {
+        self.pasteboard = pasteboard
+    }
+
+    func capture(_ options: ContextOptions) async -> CapturedContext {
+        // A password field has focus: its content must not leave the app.
+        guard !options.isOff, !SecureInput.isEnabled else { return .empty }
+        let start = ContinuousClock.now
+
+        let clipboard = options.useClipboard ? ClipboardReader.text(on: pasteboard) : nil
+        var selection: String?
+        if options.useSelection {
+            switch SelectionReader.selectedText() {
+            case .text(let text):
+                selection = text
+            case .unknown:
+                // Only when Accessibility cannot tell. An app that reports an empty
+                // selection is believed: some copy the whole line on Cmd+C instead.
+                selection = await CopiedSelection.read(from: pasteboard)
+            }
+        }
+
+        let context = CapturedContext.make(selection: selection, clipboard: clipboard)
+        Log.timing("context capture", since: start)
+        Log.dictation.info(
+            "Context: selection \(context.selection?.count ?? 0, privacy: .public), clipboard \(context.clipboard?.count ?? 0, privacy: .public) characters"
+        )
+        return context
+    }
+}

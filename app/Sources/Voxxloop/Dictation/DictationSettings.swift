@@ -3,4 +3,5 @@ struct DictationSettings: Equatable, Sendable {
     /// `nil` lets the speech model detect the language.
     var language: Language?
     var vocabulary = Vocabulary(hints: [], replacements: [])
+    var context = ContextOptions.off
 }

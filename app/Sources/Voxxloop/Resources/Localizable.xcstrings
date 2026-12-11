@@ -1104,16 +1104,6 @@
         }
       }
     },
-    "Instructions for Claude, added to the fixed rules: what you say is never answered or carried out.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anweisungen für Claude, ergänzend zu den festen Regeln: Was du sagst, wird nie beantwortet oder ausgeführt."
-          }
-        }
-      }
-    },
     "Mode": {
       "localizations": {
         "de": {
@@ -1480,6 +1470,156 @@
           "stringUnit": {
             "state": "translated",
             "value": "Optional. Anrede und Grußformel, du oder Sie, Emojis, wie förmlich. Das Beispiel ist ein Text, den du selbst geschrieben hast: Claude übernimmt den Ton, nicht den Inhalt."
+          }
+        }
+      }
+    },
+    "Use selected text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierten Text verwenden"
+          }
+        }
+      }
+    },
+    "What is selected when you start dictating is sent to the Anthropic API with what you say.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was beim Start des Diktats markiert ist, wird zusammen mit dem Gesprochenen an die Anthropic API gesendet."
+          }
+        }
+      }
+    },
+    "Include the clipboard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischenablage einbeziehen"
+          }
+        }
+      }
+    },
+    "The text on the clipboard is sent to the Anthropic API with every dictation.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text in der Zwischenablage wird bei jedem Diktat an die Anthropic API gesendet."
+          }
+        }
+      }
+    },
+    "Context": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontext"
+          }
+        }
+      }
+    },
+    "Only in modes that use Claude, never in Terminal or Raw. Passwords copied from a password manager are never read. Context is not stored.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur in Modi mit Claude, nie in Terminal oder Roh. Aus einem Passwortmanager kopierte Passwörter werden nie gelesen. Kontext wird nicht gespeichert."
+          }
+        }
+      }
+    },
+    "Selected text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierter Text"
+          }
+        }
+      }
+    },
+    "Helps with names and spelling": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilft bei Namen und Schreibweisen"
+          }
+        }
+      }
+    },
+    "Can be answered or rewritten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kann beantwortet oder umgeschrieben werden"
+          }
+        }
+      }
+    },
+    "With “answered or rewritten”, select an email and say “reply that I agree”: Claude writes the reply. Without a selection, what you say is only cleaned up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „beantwortet oder umgeschrieben“ markierst du eine Mail und sagst „antworte, dass ich zustimme“: Claude schreibt die Antwort. Ohne Markierung wird das Gesprochene nur aufgeräumt."
+          }
+        }
+      }
+    },
+    "Writing…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreibt …"
+          }
+        }
+      }
+    },
+    "Context: %@ characters": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontext: %@ Zeichen"
+          }
+        }
+      }
+    },
+    "Context: %@ characters, shortened": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontext: %@ Zeichen, gekürzt"
+          }
+        }
+      }
+    },
+    "Claude could not write the text. What you said is on the clipboard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude konnte den Text nicht schreiben. Was du gesagt hast, liegt in der Zwischenablage."
+          }
+        }
+      }
+    },
+    "Instructions for Claude, added to the fixed rules. Without selected text, what you say is never answered or carried out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anweisungen für Claude, ergänzend zu den festen Regeln. Ohne markierten Text wird das Gesprochene nie beantwortet oder ausgeführt."
           }
         }
       }

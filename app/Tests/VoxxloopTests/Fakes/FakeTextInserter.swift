@@ -6,6 +6,7 @@ final class FakeTextInserter: TextInserter {
     private(set) var inserted: [String] = []
     private(set) var methods: [InsertionMethod] = []
     private(set) var preparedCount = 0
+    private(set) var leftOnClipboard: [String] = []
 
     init(error: (any Error)? = nil) {
         self.error = error
@@ -13,6 +14,10 @@ final class FakeTextInserter: TextInserter {
 
     func prepareTarget() {
         preparedCount += 1
+    }
+
+    func leaveOnClipboard(_ text: String) {
+        leftOnClipboard.append(text)
     }
 
     func insert(_ text: String, method: InsertionMethod) async throws {

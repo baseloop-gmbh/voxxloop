@@ -38,6 +38,10 @@ final class SystemTextInserter: TextInserter {
         wakeTarget()
     }
 
+    func leaveOnClipboard(_ text: String) {
+        ClipboardFallback.leave(text, on: pasteboard)
+    }
+
     func insert(_ text: String, method: InsertionMethod) async throws {
         guard !isSecureInputEnabled() else {
             ClipboardFallback.leave(text, on: pasteboard)

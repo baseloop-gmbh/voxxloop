@@ -12,6 +12,7 @@ struct SettingsView: View {
     let cleanup: CleanupSettings
     let apiKeys: any APIKeyStore
     let polisher: ClaudePolisher
+    let context: ContextSettings
     let history: DictationHistory
 
     var body: some View {
@@ -22,7 +23,7 @@ struct SettingsView: View {
                 .tabItem { Label("Modes", systemImage: "rectangle.stack") }
             VocabularySettingsTab(store: vocabulary)
                 .tabItem { Label("Vocabulary", systemImage: "character.book.closed") }
-            ClaudeSettingsTab(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher)
+            ClaudeSettingsTab(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher, context: context)
                 .tabItem { Label("Claude", systemImage: "text.badge.checkmark") }
             PrivacySettingsTab(history: history)
                 .tabItem { Label("Privacy", systemImage: "hand.raised") }

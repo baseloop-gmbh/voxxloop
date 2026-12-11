@@ -34,6 +34,7 @@ struct VoxxloopApp: App {
                 cleanup: appDelegate.cleanup,
                 apiKeys: appDelegate.apiKeys,
                 polisher: appDelegate.polisher,
+                context: appDelegate.contextSettings,
                 history: appDelegate.history
             )
         }

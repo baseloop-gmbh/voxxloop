@@ -16,7 +16,7 @@ final class PasteboardTextInserter {
         pasteboard: NSPasteboard = .general,
         restoreDelay: Duration = .milliseconds(500),
         isAccessibilityGranted: @escaping @MainActor () -> Bool = { AccessibilityPermission.isGranted },
-        postPaste: @escaping @MainActor () -> Bool = { PasteKeystroke.post() }
+        postPaste: @escaping @MainActor () -> Bool = { CommandKeystroke.post("v") }
     ) {
         self.pasteboard = pasteboard
         self.restoreDelay = restoreDelay

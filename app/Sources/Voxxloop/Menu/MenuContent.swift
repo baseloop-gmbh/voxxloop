@@ -25,7 +25,7 @@ struct MenuContent: View {
             }
             .globalKeyboardShortcut(.dictation)
             .disabled(
-                controller.state == .transcribing || controller.state == .polishing || controller.state == .inserting)
+                !controller.state.isFinished && controller.state != .recording)
         }
 
         if controller.transcriberStatus == .ready {
@@ -106,6 +106,8 @@ struct MenuContent: View {
             return String(localized: "Transcribing…")
         case .polishing:
             return String(localized: "Cleaning up…")
+        case .writing:
+            return String(localized: "Writing…")
         case .inserting:
             return String(localized: "Inserting…")
         case .failed(let message):

@@ -94,6 +94,12 @@ final class FnKeyTap: @unchecked Sendable {
     }
 
     fileprivate func handle(_ type: CGEventType, _ event: CGEvent) {
+        // voxxloop's own keystrokes, such as the Cmd+C that reads the selection.
+        if type == .keyDown || type == .flagsChanged,
+            event.getIntegerValueField(.eventSourceUserData) == CommandKeystroke.marker
+        {
+            return
+        }
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let port {
