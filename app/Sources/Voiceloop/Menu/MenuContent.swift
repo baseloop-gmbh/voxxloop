@@ -10,6 +10,10 @@ struct MenuContent: View {
     var body: some View {
         Text(statusText)
 
+        if controller.transcriberStatus == .loading {
+            Text("The first start optimizes the model for this Mac and can take a few minutes.")
+        }
+
         if controller.transcriberStatus == .ready {
             Button(controller.state == .recording ? "Stop Dictation" : "Start Dictation") {
                 Task { await controller.toggle() }

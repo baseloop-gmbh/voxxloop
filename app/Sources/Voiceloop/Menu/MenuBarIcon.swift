@@ -6,14 +6,22 @@ struct MenuBarIcon: View {
     let transcriberStatus: TranscriberStatus
 
     var body: some View {
-        Image(systemName: symbolName)
-            .accessibilityLabel(Text("voiceloop"))
+        icon.accessibilityLabel(Text("voiceloop"))
+    }
+
+    @ViewBuilder
+    private var icon: some View {
+        if case .downloading(let fraction) = transcriberStatus {
+            Image(nsImage: ProgressRingImage.make(fraction: fraction))
+        } else {
+            Image(systemName: symbolName)
+        }
     }
 
     private var symbolName: String {
         switch transcriberStatus {
         case .notPrepared, .downloading, .loading:
-            return "arrow.down.circle"
+            return "hourglass"
         case .failed:
             return "exclamationmark.triangle"
         case .ready:

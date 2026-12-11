@@ -161,6 +161,16 @@
         }
       }
     },
+    "The first start optimizes the model for this Mac and can take a few minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim ersten Start wird das Modell für diesen Mac optimiert. Das kann einige Minuten dauern."
+          }
+        }
+      }
+    },
     "The microphone could not be started.": {
       "localizations": {
         "de": {

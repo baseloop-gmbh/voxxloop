@@ -173,7 +173,16 @@ final class DictationController {
         // Progress may arrive after prepare() has finished; never step back from that.
         switch transcriberStatus {
         case .ready, .failed: return
-        case .notPrepared, .downloading, .loading: transcriberStatus = status
+        case .notPrepared, .downloading, .loading: break
+        }
+        // Download progress arrives many times a second. Whole percents are enough for
+        // the menu bar and keep it from redrawing constantly.
+        if case .downloading(let fraction) = status {
+            let percent = (fraction * 100).rounded(.down) / 100
+            guard transcriberStatus != .downloading(percent) else { return }
+            transcriberStatus = .downloading(percent)
+        } else {
+            transcriberStatus = status
         }
     }
 
