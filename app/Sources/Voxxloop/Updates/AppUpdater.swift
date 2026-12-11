@@ -46,8 +46,8 @@ final class AppUpdater {
         guard let controller else { return }
         controller.startUpdater()
         observation = controller.updater.observe(\.canCheckForUpdates, options: [.initial, .new]) {
-            [weak self] updater, _ in
-            let value = updater.canCheckForUpdates
+            [weak self] _, change in
+            let value = change.newValue ?? false
             Task { @MainActor in self?.canCheckForUpdates = value }
         }
         Log.settings.info("Updater started")
