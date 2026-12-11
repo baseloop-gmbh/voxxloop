@@ -27,9 +27,9 @@ change to hotkeys, recording or insertion.
 - Work milestone by milestone as listed in `SPEC.md` section 10. Do not start a later milestone before the current one builds, passes tests and is committed.
 - Before using any third-party or Apple API, check its current documentation. Do not rely on remembered signatures for WhisperKit, Sparkle, event taps or the Anthropic API.
 - Do not copy code from other dictation apps. Several are GPL-licensed and this project is MIT. Reading them to understand an approach is fine, reusing their code is not.
-- Keep the pipeline units (`AudioRecorder`, `Transcriber`, `Polisher`, `TextInserter`, `ModeResolver`) behind protocols with fakes for tests. Only `DictationController` knows the whole pipeline.
+- Keep the pipeline units (`AudioRecorder`, `Transcriber`, `ContextCapture`, `Polisher`, `TextInserter`, `ModeResolver`) behind protocols with fakes for tests. Only `DictationController` knows the whole pipeline.
 - No new dependency without a reason written in the commit message. Current allowed set: WhisperKit, a hotkey library, Sparkle.
-- Never log transcript text or the API key. Log states and timings.
+- Never log transcript text, captured context (selection, clipboard) or the API key. Log states and timings.
 - The API key lives in the Keychain only.
 - The model ID for cleanup comes from settings. No hardcoded model IDs outside the settings default.
 - Swift 6 strict concurrency. UI on the main actor, audio and inference off it.
