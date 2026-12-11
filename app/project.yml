@@ -1,0 +1,60 @@
+name: Voiceloop
+
+options:
+  bundleIdPrefix: de.baseloop
+  developmentLanguage: en
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: YES
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    # Ad-hoc signing until M6 (Developer ID, notarization).
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  Voiceloop:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/Voiceloop
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voiceloop
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: voiceloop
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 baseloop GmbH. MIT License."
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+    scheme:
+      testTargets:
+        - VoiceloopTests
+      gatherCoverageData: true
+
+  VoiceloopTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/VoiceloopTests
+    dependencies:
+      - target: Voiceloop
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voiceloop.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Voiceloop.app/Contents/MacOS/Voiceloop"
+        BUNDLE_LOADER: "$(TEST_HOST)"
