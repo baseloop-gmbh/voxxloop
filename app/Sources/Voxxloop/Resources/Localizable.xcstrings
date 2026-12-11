@@ -1443,6 +1443,46 @@
           }
         }
       }
+    },
+    "How you write": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie du schreibst"
+          }
+        }
+      }
+    },
+    "Example": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beispiel"
+          }
+        }
+      }
+    },
+    "Your Style": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Stil"
+          }
+        }
+      }
+    },
+    "Optional. Greeting and sign-off, du or Sie, emojis, how formal. The example is something you wrote yourself: Claude takes its tone, not its content.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Anrede und Grußformel, du oder Sie, Emojis, wie förmlich. Das Beispiel ist ein Text, den du selbst geschrieben hast: Claude übernimmt den Ton, nicht den Inhalt."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -20,11 +20,40 @@ enum CleanupPrompt {
         if !mode.instructions.isEmpty {
             parts.append("How to clean up:\n\(mode.instructions)")
         }
+        parts.append(contentsOf: style(of: mode))
         let terms = vocabulary.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if !terms.isEmpty {
             parts.append("Spell these terms exactly like this: \(terms.joined(separator: ", "))")
         }
         return parts.joined(separator: "\n\n")
+    }
+
+    /// The user's personal style and example, if the mode has them (SPEC section 4).
+    static func style(of mode: Mode) -> [String] {
+        var parts: [String] = []
+        let style = mode.style.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !style.isEmpty {
+            parts.append(
+                """
+                The user's personal style for this kind of text. Follow it; where it differs from the \
+                instructions above, it wins. It may add fixed parts such as a greeting or a sign-off: \
+                add those, but nothing else.
+                <style>
+                \(style)
+                </style>
+                """)
+        }
+        let example = mode.example.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !example.isEmpty {
+            parts.append(
+                """
+                A text the user wrote in this style. Match its tone and form, never its content.
+                <example>
+                \(example)
+                </example>
+                """)
+        }
+        return parts
     }
 
     static func user(transcript: String) -> String {

@@ -234,7 +234,7 @@ final class DictationController {
             let polished = try await Deadline.run(within: polishTimeout) {
                 try await polisher.polish(transcript, mode: mode, vocabulary: vocabulary)
             }
-            guard PolishGuard.accepts(polished, for: transcript) else {
+            guard PolishGuard.accepts(polished, for: transcript, hasStyle: mode.hasStyle) else {
                 // Most likely an answer to a dictated question: insert what was said.
                 Log.cleanup.info("Cleanup output rejected by the length guard")
                 return transcript

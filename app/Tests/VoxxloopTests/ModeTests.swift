@@ -93,4 +93,24 @@ struct ModeTests {
         #expect(OverlayLabel.text(for: .failed("Nope."), mode: .terminal) == "Nope.")
         #expect(OverlayLabel.text(for: .cancelled, mode: nil) != nil)
     }
+
+    @Test func modesSavedBeforeStylesExistedStillLoad() throws {
+        let old =
+            #"[{"id":"default","name":"Default","bundleIDs":[],"insertion":"paste","polish":true,"instructions":"Tidy.","contextUse":"instruction"}]"#
+        let modes = try JSONDecoder().decode([Mode].self, from: Data(old.utf8))
+        #expect(modes.first?.instructions == "Tidy.")
+        #expect(modes.first?.style == "")
+        #expect(modes.first?.example == "")
+    }
+
+    @Test func styleSurvivesARestart() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "modes-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = ModeStore(file: JSONFile(url: url))
+        var email = try #require(store.mode(id: Mode.email.id))
+        email.style = "Viele Grüße, Lars"
+        store.update(email)
+
+        #expect(ModeStore(file: JSONFile(url: url)).mode(id: Mode.email.id)?.style == "Viele Grüße, Lars")
+    }
 }

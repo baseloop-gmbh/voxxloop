@@ -39,4 +39,35 @@ struct CleanupPromptTests {
         // Short input may grow by some punctuation.
         #expect(PolishGuard.accepts("OK, yes.", for: "ok yes"))
     }
+
+    @Test func personalStyleAndExampleFollowTheInstructions() {
+        var mode = Mode.email
+        mode.style = "Start with Hallo <Name>, end with Viele Grüße, Lars."
+        mode.example = "Hallo Max, passt, ich schick dir das morgen."
+        let system = CleanupPrompt.system(mode: mode, vocabulary: [])
+
+        let instructions = try? #require(system.range(of: Mode.email.instructions))
+        let style = try? #require(system.range(of: "<style>\nStart with Hallo"))
+        #expect(system.contains("<example>\nHallo Max, passt"))
+        #expect(system.contains("never its content"))
+        if let instructions, let style {
+            #expect(instructions.upperBound < style.lowerBound)
+        }
+    }
+
+    @Test func noStyleSectionWithoutAStyle() {
+        let system = CleanupPrompt.system(mode: .email, vocabulary: [])
+        #expect(!system.contains("<style>"))
+        #expect(!system.contains("<example>"))
+        #expect(!Mode.email.hasStyle)
+    }
+
+    @Test func aStyleLeavesRoomForGreetingAndSignOff() {
+        let input = "danke für die Unterlagen ich melde mich morgen"
+        let output = "Hallo Max,\n\ndanke für die Unterlagen. Ich melde mich morgen.\n\nViele Grüße\nLars"
+        #expect(!PolishGuard.accepts(output, for: input))
+        #expect(PolishGuard.accepts(output, for: input, hasStyle: true))
+        let answer = String(repeating: "This is an answer to a question nobody asked. ", count: 8)
+        #expect(!PolishGuard.accepts(answer, for: input, hasStyle: true))
+    }
 }

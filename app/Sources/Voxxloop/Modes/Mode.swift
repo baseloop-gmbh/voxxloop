@@ -14,6 +14,11 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// How to clean up, added to the fixed rules.
     var instructions: String
     var contextUse: ContextUse
+    /// How the user writes in these apps, in their own words (SPEC section 4,
+    /// Personal style).
+    var style = ""
+    /// A text the user wrote in that style, for tone and form only.
+    var example = ""
 
     var isDefault: Bool { id == Self.defaultID }
 
@@ -115,6 +120,33 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
         contextUse: .reference
     )
 
+    /// Whether the user described a personal style for this mode.
+    var hasStyle: Bool {
+        !style.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || !example.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     /// The modes a new user starts with, in the order the settings list them.
     static let builtIn: [Mode] = [.standard, .terminal, .agentPrompt, .message, .email, .raw]
+}
+
+extension Mode {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, bundleIDs, insertion, polish, instructions, contextUse, style, example
+    }
+
+    /// Fields added after the first release are optional, so modes saved by an older
+    /// version still load instead of falling back to the built-in modes.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        bundleIDs = try container.decodeIfPresent([String].self, forKey: .bundleIDs) ?? []
+        insertion = try container.decodeIfPresent(InsertionMethod.self, forKey: .insertion) ?? .paste
+        polish = try container.decodeIfPresent(Bool.self, forKey: .polish) ?? true
+        instructions = try container.decodeIfPresent(String.self, forKey: .instructions) ?? ""
+        contextUse = try container.decodeIfPresent(ContextUse.self, forKey: .contextUse) ?? .reference
+        style = try container.decodeIfPresent(String.self, forKey: .style) ?? ""
+        example = try container.decodeIfPresent(String.self, forKey: .example) ?? ""
+    }
 }

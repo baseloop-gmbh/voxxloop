@@ -60,6 +60,28 @@ struct ModeDetailView: View {
                 )
                 .settingsFooter()
             }
+
+            if mode.polish {
+                Section {
+                    Text("How you write")
+                    TextEditor(text: $mode.style)
+                        .font(.body)
+                        .frame(height: 70)
+                        .scrollContentBackground(.hidden)
+                    Text("Example")
+                    TextEditor(text: $mode.example)
+                        .font(.body)
+                        .frame(height: 90)
+                        .scrollContentBackground(.hidden)
+                } header: {
+                    Text("Your Style")
+                } footer: {
+                    Text(
+                        "Optional. Greeting and sign-off, du or Sie, emojis, how formal. The example is something you wrote yourself: Claude takes its tone, not its content."
+                    )
+                    .settingsFooter()
+                }
+            }
         }
         .formStyle(.grouped)
     }
