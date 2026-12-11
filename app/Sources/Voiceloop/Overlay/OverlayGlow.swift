@@ -9,15 +9,20 @@ struct OverlayGlow: View {
     /// Seconds since some fixed point, for the slow drift of the colour blobs.
     let time: Double
 
+    /// The height the glow itself is sized for. The window is taller, so the glow can
+    /// fade out well before the window's top edge.
+    static let glowHeight: CGFloat = 160
+
     var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
             let height = geometry.size.height
+            let glowHeight = min(height, Self.glowHeight)
             ZStack {
                 ForEach(Array(blobs.enumerated()), id: \.offset) { index, blob in
                     Ellipse()
                         .fill(blob.color)
-                        .frame(width: width * blob.width, height: height * blobHeight(index))
+                        .frame(width: width * blob.width, height: glowHeight * blobHeight(index))
                         .position(
                             x: width * blobX(blob, index),
                             y: height  // centred on the bottom edge, so half is off screen
@@ -25,23 +30,29 @@ struct OverlayGlow: View {
                         .opacity(blobOpacity(index))
                 }
             }
-            .blur(radius: height * 0.32)
+            .blur(radius: glowHeight * 0.32)
             .frame(width: width, height: height)
-            // The blur reaches the top of the window; without this fade the window edge
-            // shows as a hard line.
+            // Fades the glow out towards the top. A smooth curve: a gradient with corners
+            // in it shows its corners as faint lines.
             .mask {
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black.opacity(0.35), location: 0.3),
-                        .init(color: .black, location: 0.65),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                LinearGradient(stops: Self.fadeStops, startPoint: .top, endPoint: .bottom)
             }
         }
         .allowsHitTesting(false)
+    }
+
+    // MARK: Fade
+
+    /// Opacity from the top of the window (0) to the bottom (1): zero for the top tenth,
+    /// then a smoothstep, which starts and ends without a corner.
+    static func fade(at position: Double) -> Double {
+        let t = min(max((position - 0.1) / 0.9, 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
+    private static let fadeStops: [Gradient.Stop] = (0...24).map { step in
+        let position = Double(step) / 24
+        return Gradient.Stop(color: .black.opacity(fade(at: position)), location: position)
     }
 
     // MARK: Look

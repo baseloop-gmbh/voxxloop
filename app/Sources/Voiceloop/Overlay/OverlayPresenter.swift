@@ -6,8 +6,9 @@ import SwiftUI
 /// afterwards. Follows `DictationController.state` and `mode`.
 @MainActor
 final class OverlayPresenter {
-    /// Height of the band the glow is drawn in; the glow itself is softer and lower.
-    static let height: CGFloat = 160
+    /// Height of the band the glow is drawn in. Taller than the glow itself, so it has
+    /// room to fade out.
+    static let height: CGFloat = 240
     /// Long enough to read a one-sentence notice.
     static let failureDuration: Duration = .milliseconds(2_500)
     static let cancelledDuration: Duration = .milliseconds(700)
