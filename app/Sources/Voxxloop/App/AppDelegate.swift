@@ -53,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 case .startWriting: await controller.start(writing: true)
                 case .insertLast: await controller.insertLast()
                 case .stop: await controller.stop()
+                case .endHold: await controller.endHold()
                 case .discard: await controller.discard()
                 }
             }
@@ -81,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// pulses only while a dictation runs.
     private func observeState() {
         withObservationTracking {
-            sounds.follow(controller.state)
+            sounds.follow(controller.state, microphoneLive: controller.isMicrophoneLive)
             switch controller.state {
             case .recording:
                 cancelKey.activate { [controller] in await controller.cancel() }

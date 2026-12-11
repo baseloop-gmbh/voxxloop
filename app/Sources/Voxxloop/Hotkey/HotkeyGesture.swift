@@ -1,7 +1,7 @@
 /// Turns presses and releases of the dictation key into actions.
 ///
 /// - A tap starts a dictation, the next tap stops it.
-/// - Holding the key longer than `holdThreshold` is push-to-talk: release stops it.
+/// - Holding the key longer than `holdThreshold` is push-to-talk: release ends it.
 /// - Recording starts on the press, not the release, so no words are lost.
 /// - Another key pressed while the key is down (Fn+arrow) means it was a modifier.
 struct HotkeyGesture {
@@ -33,7 +33,7 @@ struct HotkeyGesture {
             return .stop
         }
         if startedRecording, instant - pressedAt >= Self.holdThreshold {
-            return .stop
+            return .endHold
         }
         return nil
     }

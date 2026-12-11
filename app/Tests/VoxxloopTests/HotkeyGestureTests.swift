@@ -20,7 +20,7 @@ struct HotkeyGestureTests {
     @Test func holdingIsPushToTalk() {
         var gesture = HotkeyGesture()
         #expect(gesture.press(at: at(0), isRecording: false) == .start)
-        #expect(gesture.release(at: at(2_000)) == .stop)
+        #expect(gesture.release(at: at(2_000)) == .endHold)
     }
 
     @Test func holdThresholdIsTheBoundary() {
@@ -32,7 +32,7 @@ struct HotkeyGestureTests {
         _ = gesture.release(at: at(1_050))
 
         _ = gesture.press(at: at(2_000), isRecording: false)
-        #expect(gesture.release(at: at(2_300)) == .stop)
+        #expect(gesture.release(at: at(2_300)) == .endHold)
     }
 
     @Test func keyRepeatIsIgnored() {
@@ -40,7 +40,7 @@ struct HotkeyGestureTests {
         #expect(gesture.press(at: at(0), isRecording: false) == .start)
         #expect(gesture.press(at: at(500), isRecording: true) == nil)
         #expect(gesture.press(at: at(550), isRecording: true) == nil)
-        #expect(gesture.release(at: at(1_000)) == .stop)
+        #expect(gesture.release(at: at(1_000)) == .endHold)
     }
 
     @Test func anotherKeyWhileHeldDiscardsTheRecordingItStarted() {

@@ -772,4 +772,31 @@ struct DictationControllerTests {
         #expect(inserter.inserted == ["Hello world.", "Hello world."])
         #expect(controller.state == .idle)
     }
+
+    // MARK: Push-to-talk on a slow microphone
+
+    @Test func releasingBeforeTheMicrophoneStartedKeepsRecording() async throws {
+        let recorder = FakeAudioRecorder(startDelay: .milliseconds(300))
+        let controller = await makeController(recorder: recorder)
+        let starting = Task { await controller.start() }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(controller.state == .recording)
+        #expect(!controller.isMicrophoneLive)
+
+        await controller.endHold()
+        await starting.value
+
+        #expect(controller.state == .recording)
+        #expect(controller.isMicrophoneLive)
+        #expect(await recorder.stopCount == 0)
+    }
+
+    @Test func releasingAfterTheMicrophoneStartedStops() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(inserter: inserter)
+        await controller.start()
+        await controller.endHold()
+        #expect(inserter.inserted == ["Hello world."])
+        #expect(!controller.isMicrophoneLive)
+    }
 }

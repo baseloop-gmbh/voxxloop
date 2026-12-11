@@ -6,6 +6,9 @@ enum HotkeyAction: Equatable, Sendable {
     /// Insert the last dictated text again.
     case insertLast
     case stop
+    /// The key was held for push-to-talk and let go. Stops, unless the microphone was not
+    /// recording yet: then the press was a slow tap and recording goes on.
+    case endHold
     /// The key was used as a modifier (Fn+arrow), not for dictation: drop the recording
     /// it started without a trace.
     case discard

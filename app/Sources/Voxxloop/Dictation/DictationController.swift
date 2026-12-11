@@ -19,7 +19,14 @@ final class DictationController {
     /// How long writing from context, such as a reply, may take (SPEC section 5).
     static let writeTimeout: Duration = .seconds(15)
 
-    private(set) var state: DictationState = .idle
+    private(set) var state: DictationState = .idle {
+        didSet {
+            if state != .recording { isMicrophoneLive = false }
+        }
+    }
+    /// Whether the microphone delivers audio. Some microphones take half a second to
+    /// start, so the state is `.recording` a while before this is true.
+    private(set) var isMicrophoneLive = false
     private(set) var transcriberStatus: TranscriberStatus = .notPrepared
     /// The mode of the current or last dictation, chosen when recording starts.
     private(set) var mode: Mode?
@@ -172,8 +179,21 @@ final class DictationController {
             await recorder.cancel()
             return
         }
+        isMicrophoneLive = true
         Log.timing("key to recording", since: start)
         scheduleAutoStop()
+    }
+
+    /// The end of push-to-talk. Released before the microphone was live, the press was
+    /// a tap on a slow microphone: nothing was recorded yet, so recording goes on until
+    /// the next tap.
+    func endHold() async {
+        guard state == .recording else { return }
+        guard isMicrophoneLive else {
+            Log.dictation.info("Key released before the microphone started, recording goes on")
+            return
+        }
+        await stop()
     }
 
     func stop() async {

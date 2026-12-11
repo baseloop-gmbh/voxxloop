@@ -4,6 +4,8 @@ actor FakeAudioRecorder: AudioRecorder {
     nonisolated let levelMeter = AudioLevelMeter()
     private let samples: [Float]
     private let startError: (any Error)?
+    /// How long the microphone takes to start; some take half a second.
+    private let startDelay: Duration
     private var interruptionHandler: (@Sendable () -> Void)?
 
     private(set) var startCount = 0
@@ -13,9 +15,13 @@ actor FakeAudioRecorder: AudioRecorder {
     private(set) var startDevices: [String?] = []
 
     /// One second of quiet noise by default, long enough to be transcribed.
-    init(samples: [Float] = Array(repeating: 0.01, count: 16_000), startError: (any Error)? = nil) {
+    init(
+        samples: [Float] = Array(repeating: 0.01, count: 16_000), startError: (any Error)? = nil,
+        startDelay: Duration = .zero
+    ) {
         self.samples = samples
         self.startError = startError
+        self.startDelay = startDelay
     }
 
     func warmUp(device: String?) async {
@@ -34,6 +40,7 @@ actor FakeAudioRecorder: AudioRecorder {
     func start(device: String?) async throws {
         startCount += 1
         startDevices.append(device)
+        if startDelay > .zero { try await Task.sleep(for: startDelay) }
         if let startError { throw startError }
     }
 
