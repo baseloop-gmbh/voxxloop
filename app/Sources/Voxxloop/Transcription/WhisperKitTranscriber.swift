@@ -56,10 +56,10 @@ actor WhisperKitTranscriber: Transcriber {
         onStatus(.ready)
     }
 
-    func transcribe(_ audio: [Float], language: Language?) async throws -> String {
+    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> String {
         guard let whisperKit else { throw TranscriberError.notLoaded }
 
-        let options = DecodingOptions(
+        var options = DecodingOptions(
             task: .transcribe,
             language: language?.rawValue,
             usePrefillPrompt: true,
@@ -68,6 +68,7 @@ actor WhisperKitTranscriber: Transcriber {
             withoutTimestamps: true,
             chunkingStrategy: .vad
         )
+        options.promptTokens = Self.promptTokens(for: hints, tokenizer: whisperKit.tokenizer)
 
         let signpostID = Log.signposter.makeSignpostID()
         let interval = Log.signposter.beginInterval("transcribe", id: signpostID)
@@ -108,6 +109,16 @@ actor WhisperKitTranscriber: Transcriber {
     }
 
     /// The folder of a fully downloaded copy of `model`, if there is one.
+    /// The hints as a conditioning prompt, encoded the way WhisperKit's own CLI does:
+    /// a leading space, special tokens removed. The decoder keeps only the last part of
+    /// a long prompt.
+    private static func promptTokens(for hints: [String], tokenizer: (any WhisperTokenizer)?) -> [Int]? {
+        guard !hints.isEmpty, let tokenizer else { return nil }
+        let tokens = tokenizer.encode(text: " " + hints.joined(separator: ", "))
+            .filter { $0 < tokenizer.specialTokens.specialTokenBegin }
+        return tokens.isEmpty ? nil : tokens
+    }
+
     private func completedModelFolder() -> URL? {
         let fileManager = FileManager.default
         guard

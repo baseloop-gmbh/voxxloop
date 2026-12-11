@@ -6,6 +6,7 @@ final class FakePolisher: Polisher {
     private let result: Result<String, any Error>
     private let delay: Duration
     private(set) var polished: [String] = []
+    private(set) var vocabularies: [[String]] = []
 
     init(
         availability: PolisherAvailability = .ready,
@@ -19,6 +20,7 @@ final class FakePolisher: Polisher {
 
     func polish(_ text: String, mode: Mode, vocabulary: [String]) async throws -> String {
         polished.append(text)
+        vocabularies.append(vocabulary)
         if delay > .zero {
             try await Task.sleep(for: delay)
         }

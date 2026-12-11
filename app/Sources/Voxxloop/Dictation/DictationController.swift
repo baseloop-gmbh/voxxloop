@@ -24,6 +24,8 @@ final class DictationController {
     /// A sentence about the last dictation that worked with a compromise, such as
     /// "Cleanup took too long. The text is unedited." Cleared when the next one starts.
     private(set) var notice: String?
+    /// Called with the text of every dictation that was inserted, for the history.
+    @ObservationIgnored var onInserted: (@MainActor (String) -> Void)?
 
     /// The microphone loudness while recording, for the overlay.
     var levelMeter: AudioLevelMeter { recorder.levelMeter }
@@ -36,7 +38,9 @@ final class DictationController {
     @ObservationIgnored private let polishTimeout: Duration
     /// The missing API key is mentioned once per launch, not after every dictation.
     @ObservationIgnored private var hasMentionedMissingKey = false
-    @ObservationIgnored private let language: Language?
+    @ObservationIgnored private let settings: @MainActor () -> DictationSettings
+    /// The settings of the current dictation, read when it starts.
+    @ObservationIgnored private var active = DictationSettings()
     @ObservationIgnored private let maxRecordingDuration: Duration
 
     /// Increases with every new dictation and every cancel, so that late results of an
@@ -50,7 +54,7 @@ final class DictationController {
         inserter: any TextInserter,
         modeResolver: any ModeResolver,
         polisher: any Polisher,
-        language: Language? = nil,
+        settings: @escaping @MainActor () -> DictationSettings = { DictationSettings() },
         maxRecordingDuration: Duration = DictationController.maxRecordingDuration,
         polishTimeout: Duration = DictationController.polishTimeout
     ) {
@@ -60,7 +64,7 @@ final class DictationController {
         self.modeResolver = modeResolver
         self.polisher = polisher
         self.polishTimeout = polishTimeout
-        self.language = language
+        self.settings = settings
         self.maxRecordingDuration = maxRecordingDuration
     }
 
@@ -102,6 +106,7 @@ final class DictationController {
         let current = session
         let start = ContinuousClock.now
         mode = modeResolver.currentMode()
+        active = settings()
         inserter.prepareTarget()
         notice = nil
         state = .recording
@@ -142,7 +147,8 @@ final class DictationController {
 
         let raw: String
         do {
-            raw = try await transcriber.transcribe(audio, language: language)
+            raw = try await transcriber.transcribe(
+                audio, language: active.language, hints: active.vocabulary.cleanHints)
         } catch {
             guard current == session else { return }
             fail(with: error)
@@ -150,7 +156,8 @@ final class DictationController {
         }
         guard current == session else { return }
 
-        let transcript = TranscriptNormalizer.normalize(raw)
+        let transcript = ReplacementApplier.apply(
+            active.vocabulary.replacements, to: TranscriptNormalizer.normalize(raw))
         guard !transcript.isEmpty else {
             fail(with: DictationError.nothingRecognized)
             return
@@ -169,6 +176,7 @@ final class DictationController {
         }
         state = .idle
         Log.dictation.info("State: idle")
+        onInserted?(text)
     }
 
     /// Drops a recording without a trace, for a key press that turned out not to be
@@ -221,9 +229,10 @@ final class DictationController {
         state = .polishing
         Log.dictation.info("State: polishing")
         let polisher = polisher
+        let vocabulary = active.vocabulary.cleanHints
         do {
             let polished = try await Deadline.run(within: polishTimeout) {
-                try await polisher.polish(transcript, mode: mode, vocabulary: [])
+                try await polisher.polish(transcript, mode: mode, vocabulary: vocabulary)
             }
             guard PolishGuard.accepts(polished, for: transcript) else {
                 // Most likely an answer to a dictated question: insert what was said.

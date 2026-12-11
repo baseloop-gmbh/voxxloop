@@ -1,0 +1,6 @@
+/// What the user has set that changes a dictation, read when it starts.
+struct DictationSettings: Equatable, Sendable {
+    /// `nil` lets the speech model detect the language.
+    var language: Language?
+    var vocabulary = Vocabulary(hints: [], replacements: [])
+}

@@ -1,20 +1,88 @@
+import Foundation
 import Testing
 
 @testable import Voxxloop
 
+@MainActor
 struct ModeTests {
     @Test(arguments: ["com.mitchellh.ghostty", "com.superlogical.rex", "com.apple.Terminal", "com.googlecode.iterm2"])
     func terminalsUseTheTerminalMode(_ bundleID: String) {
-        let mode = FrontmostAppModeResolver.mode(forBundleID: bundleID, in: Mode.builtIn, fallback: .standard)
-        #expect(mode == .terminal)
+        let mode = ModeStore(file: nil).mode(forBundleID: bundleID)
+        #expect(mode.id == Mode.terminal.id)
         #expect(mode.insertion == .type)
+        #expect(!mode.polish)
+    }
+
+    @Test(arguments: [
+        ("com.microsoft.Outlook", "email"), ("com.apple.mail", "email"), ("com.tinyspeck.slackmacgap", "message"),
+        ("dev.zed.Zed", "agent-prompt"),
+    ])
+    func builtInModesCoverTheirApps(_ bundleID: String, _ modeID: String) {
+        #expect(ModeStore(file: nil).mode(forBundleID: bundleID).id == modeID)
     }
 
     @Test(arguments: ["com.apple.TextEdit", nil] as [String?])
     func everythingElseUsesTheDefaultMode(_ bundleID: String?) {
-        let mode = FrontmostAppModeResolver.mode(forBundleID: bundleID, in: Mode.builtIn, fallback: .standard)
-        #expect(mode == .standard)
+        let mode = ModeStore(file: nil).mode(forBundleID: bundleID)
+        #expect(mode.isDefault)
         #expect(mode.insertion == .paste)
+    }
+
+    @Test func builtInModesHaveUniqueIDsAndApps() {
+        #expect(Set(Mode.builtIn.map(\.id)).count == Mode.builtIn.count)
+        let apps = Mode.builtIn.flatMap(\.bundleIDs)
+        #expect(Set(apps).count == apps.count)
+    }
+
+    @Test func modesSurviveARestart() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "modes-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let store = ModeStore(file: JSONFile(url: url))
+        var added = store.add()
+        added.name = "Notes"
+        added.bundleIDs = ["com.apple.Notes"]
+        store.update(added)
+
+        let reloaded = ModeStore(file: JSONFile(url: url))
+        #expect(reloaded.modes.count == Mode.builtIn.count + 1)
+        #expect(reloaded.mode(forBundleID: "com.apple.Notes").name == "Notes")
+    }
+
+    @Test func anAppBelongsToOneModeOnly() throws {
+        let store = ModeStore(file: nil)
+        var raw = try #require(store.mode(id: Mode.raw.id))
+        raw.bundleIDs = ["com.mitchellh.ghostty"]
+        store.update(raw)
+
+        #expect(store.mode(forBundleID: "com.mitchellh.ghostty").id == Mode.raw.id)
+        #expect(store.mode(id: Mode.terminal.id)?.bundleIDs.contains("com.mitchellh.ghostty") == false)
+    }
+
+    @Test func theDefaultModeStaysAndHasNoApps() {
+        let store = ModeStore(file: nil)
+        store.delete(id: Mode.defaultID)
+        var standard = store.defaultMode
+        standard.bundleIDs = ["com.apple.TextEdit"]
+        store.update(standard)
+
+        #expect(store.mode(id: Mode.defaultID) != nil)
+        #expect(store.defaultMode.bundleIDs.isEmpty)
+    }
+
+    @Test func deletingAModeHandsItsAppsToTheDefault() {
+        let store = ModeStore(file: nil)
+        store.delete(id: Mode.email.id)
+        #expect(store.mode(forBundleID: "com.apple.mail").isDefault)
+    }
+
+    @Test func aMenuChoiceAppliesToTheNextDictationOnly() {
+        let resolver = FrontmostAppModeResolver(store: ModeStore(file: nil), frontmostBundleID: { "com.apple.mail" })
+        #expect(resolver.automaticMode().id == Mode.email.id)
+
+        resolver.overrideID = Mode.raw.id
+        #expect(resolver.currentMode().id == Mode.raw.id)
+        #expect(resolver.currentMode().id == Mode.email.id)
     }
 
     @Test func overlayNamesOnlyModesOtherThanTheDefault() {

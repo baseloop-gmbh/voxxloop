@@ -4,6 +4,7 @@ protocol Transcriber: Sendable {
     /// which may be called from any thread.
     func prepare(onStatus: @escaping @Sendable (TranscriberStatus) -> Void) async throws
 
-    /// Transcribes 16 kHz mono float samples.
-    func transcribe(_ audio: [Float], language: Language?) async throws -> String
+    /// Transcribes 16 kHz mono float samples. `hints` are terms the model should
+    /// expect, passed as a prompt where the engine supports it.
+    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> String
 }

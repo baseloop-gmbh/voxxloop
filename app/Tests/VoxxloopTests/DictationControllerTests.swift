@@ -11,7 +11,7 @@ struct DictationControllerTests {
         inserter: FakeTextInserter = FakeTextInserter(),
         modeResolver: FakeModeResolver = FakeModeResolver(),
         polisher: FakePolisher = FakePolisher(availability: .disabled),
-        language: Language? = nil,
+        settings: DictationSettings = DictationSettings(),
         maxRecordingDuration: Duration = .seconds(600),
         polishTimeout: Duration = .seconds(4)
     ) async -> DictationController {
@@ -21,7 +21,7 @@ struct DictationControllerTests {
             inserter: inserter,
             modeResolver: modeResolver,
             polisher: polisher,
-            language: language,
+            settings: { settings },
             maxRecordingDuration: maxRecordingDuration,
             polishTimeout: polishTimeout
         )
@@ -71,7 +71,8 @@ struct DictationControllerTests {
         let transcriber = FakeTranscriber(result: .success(" Hello world.\n"))
         let inserter = FakeTextInserter()
         let controller = await makeController(
-            recorder: recorder, transcriber: transcriber, inserter: inserter, language: .german)
+            recorder: recorder, transcriber: transcriber, inserter: inserter,
+            settings: DictationSettings(language: .german))
 
         await controller.toggle()
         #expect(controller.state == .recording)
@@ -396,5 +397,48 @@ struct DictationControllerTests {
 
         #expect(controller.state == .cancelled)
         #expect(inserter.inserted.isEmpty)
+    }
+
+    // MARK: Vocabulary and history
+
+    @Test func vocabularyReachesTheSpeechModelAndClaude() async {
+        let transcriber = FakeTranscriber(result: .success("we use sharepoint and pnpm"))
+        let polisher = FakePolisher(result: .success("We use SharePoint and pnpm."))
+        let vocabulary = Vocabulary(hints: ["SharePoint", " ", "pnpm"], replacements: [])
+        let controller = await makeController(
+            transcriber: transcriber, polisher: polisher, settings: DictationSettings(vocabulary: vocabulary))
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(await transcriber.lastHints == ["SharePoint", "pnpm"])
+        #expect(polisher.vocabularies == [["SharePoint", "pnpm"]])
+    }
+
+    @Test func replacementsApplyBeforeCleanupAndWithoutIt() async {
+        let replacements = [Replacement(spoken: "base loop", written: "baseloop")]
+        let settings = DictationSettings(vocabulary: Vocabulary(hints: [], replacements: replacements))
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            transcriber: FakeTranscriber(result: .success("Base Loop is live.")),
+            inserter: inserter,
+            modeResolver: FakeModeResolver(mode: .terminal),
+            settings: settings)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["baseloop is live."])
+    }
+
+    @Test func insertedTextIsReportedForTheHistory() async {
+        let controller = await makeController()
+        var reported: [String] = []
+        controller.onInserted = { reported.append($0) }
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(reported == ["Hello world."])
     }
 }

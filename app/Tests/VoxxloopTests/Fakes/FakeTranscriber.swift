@@ -7,6 +7,7 @@ actor FakeTranscriber: Transcriber {
 
     private(set) var transcribeCount = 0
     private(set) var lastLanguage: Language?
+    private(set) var lastHints: [String] = []
 
     /// - Parameter gate: If set, `transcribe` waits until the gate is opened.
     init(
@@ -24,9 +25,10 @@ actor FakeTranscriber: Transcriber {
         onStatus(.ready)
     }
 
-    func transcribe(_ audio: [Float], language: Language?) async throws -> String {
+    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> String {
         transcribeCount += 1
         lastLanguage = language
+        lastHints = hints
         await gate?.wait()
         return try result.get()
     }

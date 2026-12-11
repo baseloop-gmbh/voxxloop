@@ -1,14 +1,36 @@
-/// A named profile for how dictated text is handled. Only the built-in modes exist so
-/// far; M4 makes them editable.
-struct Mode: Equatable, Sendable, Identifiable {
-    let id: String
-    let name: String
-    let bundleIDs: Set<String>
-    let insertion: InsertionMethod
+/// A named profile for how dictated text is handled (SPEC section 4). The user can edit
+/// the built-in modes and add their own; `ModeStore` keeps them.
+struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
+    /// The id of the mode used for every app without a mode of its own.
+    static let defaultID = "default"
+
+    var id: String
+    var name: String
+    /// Apps this mode applies to. Each app belongs to at most one mode.
+    var bundleIDs: [String]
+    var insertion: InsertionMethod
     /// Whether Claude cleans up the transcript.
-    let polish: Bool
+    var polish: Bool
     /// How to clean up, added to the fixed rules.
-    let instructions: String
+    var instructions: String
+    var contextUse: ContextUse
+
+    var isDefault: Bool { id == Self.defaultID }
+
+    /// Everything else.
+    static let standard = Mode(
+        id: defaultID,
+        name: String(localized: "Default"),
+        bundleIDs: [],
+        insertion: .paste,
+        polish: true,
+        instructions: """
+            Remove filler words (such as um, uh, äh, ähm), false starts, stutters and accidental \
+            repetitions. Fix punctuation, capitalisation and obvious recognition errors. Keep the \
+            wording, tone and meaning; do not rephrase, summarise or shorten beyond that.
+            """,
+        contextUse: .instruction
+    )
 
     /// Terminals and coding agents in them: text is typed, so it can be read before
     /// pressing Enter.
@@ -24,22 +46,75 @@ struct Mode: Equatable, Sendable, Identifiable {
         insertion: .type,
         // Fast and local: the speech model's punctuation is enough at a prompt.
         polish: false,
-        instructions: ""
+        instructions: "",
+        contextUse: .reference
     )
 
-    /// Everything else.
-    static let standard = Mode(
-        id: "default",
-        name: String(localized: "Default"),
-        bundleIDs: [],
+    /// Prompts for coding agents outside the terminal.
+    static let agentPrompt = Mode(
+        id: "agent-prompt",
+        name: String(localized: "Agent prompt"),
+        bundleIDs: [
+            "dev.zed.Zed",
+            "com.anthropic.claudefordesktop",
+            "com.todesktop.230313mzl4w4u92",  // Cursor
+        ],
         insertion: .paste,
         polish: true,
         instructions: """
-            Remove filler words (such as um, uh, äh, ähm), false starts, stutters and accidental \
-            repetitions. Fix punctuation, capitalisation and obvious recognition errors. Keep the \
-            wording, tone and meaning; do not rephrase, summarise or shorten beyond that.
-            """
+            Remove filler words and false starts. Clean up into a clear instruction for a coding \
+            agent. Keep code identifiers, file paths, commands and English technical terms exactly \
+            as spoken. No greeting, no sign-off.
+            """,
+        // The agent should do the work, not the cleanup model.
+        contextUse: .reference
     )
 
-    static let builtIn: [Mode] = [.terminal]
+    static let message = Mode(
+        id: "message",
+        name: String(localized: "Message"),
+        bundleIDs: [
+            "com.microsoft.teams2",
+            "com.tinyspeck.slackmacgap",
+            "net.whatsapp.WhatsApp",
+            "com.apple.MobileSMS",
+            "org.whispersystems.signal-desktop",
+        ],
+        insertion: .paste,
+        polish: true,
+        instructions: """
+            Remove filler words and false starts and fix punctuation. Keep it short and \
+            conversational, like a chat message. No formal structure, and no greeting or sign-off \
+            unless it was spoken.
+            """,
+        contextUse: .instruction
+    )
+
+    static let email = Mode(
+        id: "email",
+        name: String(localized: "Email"),
+        bundleIDs: ["com.microsoft.Outlook", "com.apple.mail"],
+        insertion: .paste,
+        polish: true,
+        instructions: """
+            Remove filler words and false starts. Write full sentences with correct punctuation, \
+            and start a new paragraph where the topic changes. Use a polite, professional register. \
+            Do not add a greeting, a closing or a signature that was not spoken.
+            """,
+        contextUse: .instruction
+    )
+
+    /// The transcript exactly as recognised.
+    static let raw = Mode(
+        id: "raw",
+        name: String(localized: "Raw"),
+        bundleIDs: [],
+        insertion: .paste,
+        polish: false,
+        instructions: "",
+        contextUse: .reference
+    )
+
+    /// The modes a new user starts with, in the order the settings list them.
+    static let builtIn: [Mode] = [.standard, .terminal, .agentPrompt, .message, .email, .raw]
 }

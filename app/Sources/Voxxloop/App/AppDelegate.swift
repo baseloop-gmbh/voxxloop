@@ -5,8 +5,14 @@ import Observation
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let cleanup = CleanupSettings()
+    let general = GeneralSettings()
+    let modes = ModeStore()
+    let vocabulary = VocabularyStore()
+    let history = DictationHistory()
+    let loginItem = LoginItem()
     let apiKeys = KeychainAPIKeyStore()
     let polisher: ClaudePolisher
+    let modeResolver: FrontmostAppModeResolver
     let controller: DictationController
     let permissions = PermissionMonitor()
     let hotkey = HotkeyMonitor()
@@ -16,8 +22,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     override init() {
         polisher = ClaudePolisher(keyStore: apiKeys, settings: cleanup)
-        controller = DictationController.live(polisher: polisher)
+        modeResolver = FrontmostAppModeResolver(store: modes)
+        controller = DictationController.live(
+            polisher: polisher,
+            modeResolver: modeResolver,
+            settings: { [general, vocabulary] in
+                DictationSettings(language: general.language, vocabulary: vocabulary.vocabulary)
+            }
+        )
         super.init()
+        controller.onInserted = { [history] text in history.record(text) }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
