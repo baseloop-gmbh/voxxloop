@@ -703,4 +703,57 @@ struct DictationControllerTests {
         #expect(controller.state == .idle)
         #expect(await recorder.stopCount == 0)
     }
+
+    // MARK: Writing from an instruction
+
+    @Test func theWriteShortcutWritesEvenInAModeWithoutCleanup() async {
+        let polisher = FakePolisher(result: .success("Hallo Anna, ich komme am Donnerstag."))
+        let inserter = FakeTextInserter()
+        let controller = await makeController(
+            transcriber: FakeTranscriber(result: .success("schreib Anna, dass ich Donnerstag komme")),
+            inserter: inserter, modeResolver: FakeModeResolver(mode: .terminal), polisher: polisher)
+
+        await controller.start(writing: true)
+        await controller.stop()
+
+        #expect(polisher.requests.first?.fromInstruction == true)
+        #expect(polisher.requests.first?.isWriting == true)
+        #expect(inserter.inserted == ["Hallo Anna, ich komme am Donnerstag."])
+    }
+
+    @Test func writingWithoutClaudeRecordsNothing() async {
+        let recorder = FakeAudioRecorder()
+        let controller = await makeController(recorder: recorder, polisher: FakePolisher(availability: .noAPIKey))
+
+        await controller.start(writing: true)
+
+        #expect(controller.state == .failed(DictationError.writingNeedsClaude.errorDescription ?? ""))
+        #expect(await recorder.startCount == 0)
+    }
+
+    @Test func writingUsesTheSelectionAlsoInReferenceModes() async {
+        let polisher = FakePolisher(result: .success("Kurzfassung."))
+        let capture = FakeContextCapture(Self.email)
+        let controller = await makeController(
+            modeResolver: FakeModeResolver(mode: .agentPrompt), polisher: polisher, contextCapture: capture,
+            settings: Self.contextOn)
+
+        await controller.start(writing: true)
+        await controller.stop()
+
+        #expect(polisher.requests.first?.context == Self.email)
+        #expect(polisher.requests.first?.fromInstruction == true)
+    }
+
+    @Test func aNormalDictationAfterWritingIsNotWriting() async {
+        let polisher = FakePolisher()
+        let controller = await makeController(polisher: polisher)
+
+        await controller.start(writing: true)
+        await controller.stop()
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.requests.map(\.fromInstruction) == [true, false])
+    }
 }

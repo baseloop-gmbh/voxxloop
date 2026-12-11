@@ -6,6 +6,8 @@ enum DictationError: Error, Equatable, LocalizedError {
     case nothingRecognized
     /// Writing from context failed; what was said is on the clipboard.
     case writingFailed
+    /// Writing from an instruction was asked for, but Claude is off or has no key.
+    case writingNeedsClaude
 
     var errorDescription: String? {
         switch self {
@@ -15,6 +17,8 @@ enum DictationError: Error, Equatable, LocalizedError {
             String(localized: "No speech was recognized.")
         case .writingFailed:
             String(localized: "Claude could not write the text. What you said is on the clipboard.")
+        case .writingNeedsClaude:
+            String(localized: "Writing needs Claude. Turn it on and add an API key in Settings > Claude.")
         }
     }
 }

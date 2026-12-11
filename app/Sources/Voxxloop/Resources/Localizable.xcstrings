@@ -1793,6 +1793,56 @@
           }
         }
       }
+    },
+    "Writing needs Claude. Turn it on and add an API key in Settings > Claude.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben braucht Claude. Schalte es ein und hinterlege einen API-Schlüssel unter Einstellungen > Claude."
+          }
+        }
+      }
+    },
+    "Write": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben"
+          }
+        }
+      }
+    },
+    "Write from Instruction": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Anweisung schreiben"
+          }
+        }
+      }
+    },
+    "Write from instruction": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Anweisung schreiben"
+          }
+        }
+      }
+    },
+    "Tap to start and stop. Hold to talk and release to insert. Esc cancels. With the write shortcut, what you say is an instruction and Claude writes the text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen zum Starten und Stoppen. Halten zum Sprechen, Loslassen fügt ein. Esc bricht ab. Mit dem Schreib-Kürzel ist das Gesagte eine Anweisung, und Claude schreibt den Text."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -12,6 +12,8 @@ final class HotkeyMonitor {
 
     /// The shortcut as shown to the user, for example "⌥Space", or `nil` if none is set.
     private(set) var shortcutDescription: String?
+    /// The shortcut for writing from an instruction, for example "⌥⇧Space".
+    private(set) var writeShortcutDescription: String?
     private(set) var fnKeyStatus: FnKeyStatus = .off
 
     var isFnKeyEnabled: Bool {
@@ -24,6 +26,8 @@ final class HotkeyMonitor {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var shortcutTask: Task<Void, Never>?
+    @ObservationIgnored private var writeShortcutTask: Task<Void, Never>?
+    @ObservationIgnored private var writeGesture = HotkeyGesture()
     @ObservationIgnored private var fnTap: FnKeyTap?
     @ObservationIgnored private var fnRetryTask: Task<Void, Never>?
     @ObservationIgnored private var shortcutGesture = HotkeyGesture()
@@ -50,12 +54,32 @@ final class HotkeyMonitor {
                 self?.handleShortcut(event)
             }
         }
+        writeShortcutTask?.cancel()
+        writeShortcutTask = Task { [weak self] in
+            for await event in KeyboardShortcuts.events(for: .write) {
+                self?.handleWriteShortcut(event)
+            }
+        }
         updateFnKey(requestPermission: false)
     }
 
-    /// Re-reads the shortcut after the user changed it.
+    /// Re-reads the shortcuts after the user changed them.
     func refresh() {
         shortcutDescription = KeyboardShortcuts.getShortcut(for: .dictation)?.description
+        writeShortcutDescription = KeyboardShortcuts.getShortcut(for: .write)?.description
+    }
+
+    /// Like the dictation shortcut, but the dictation it starts writes from an
+    /// instruction. Stopping works with either key.
+    private func handleWriteShortcut(_ event: KeyboardShortcuts.EventType) {
+        let action =
+            switch event {
+            case .keyDown: writeGesture.press(at: .now, isRecording: isRecording())
+            case .keyUp: writeGesture.release(at: .now)
+            }
+        if let action {
+            onAction?(action == .start ? .startWriting : action)
+        }
     }
 
     private func handleShortcut(_ event: KeyboardShortcuts.EventType) {

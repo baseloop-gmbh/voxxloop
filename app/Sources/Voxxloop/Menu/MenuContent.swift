@@ -26,6 +26,12 @@ struct MenuContent: View {
             .globalKeyboardShortcut(.dictation)
             .disabled(
                 !controller.state.isFinished && controller.state != .recording)
+            if controller.state.isFinished {
+                Button("Write from Instruction") {
+                    Task { await controller.start(writing: true) }
+                }
+                .globalKeyboardShortcut(.write)
+            }
         }
 
         if controller.transcriberStatus == .ready {

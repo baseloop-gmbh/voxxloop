@@ -26,6 +26,9 @@ final class DictationController {
     /// A sentence about the last dictation that worked with a compromise, such as
     /// "Cleanup took too long. The text is unedited." Cleared when the next one starts.
     private(set) var notice: String?
+    /// Whether the current or last dictation is an instruction to write a text, started
+    /// with the write shortcut.
+    private(set) var isWritingFromInstruction = false
     /// What the user had selected or copied when the current dictation started, once
     /// read. Never logged or stored.
     private(set) var context: CapturedContext?
@@ -126,10 +129,17 @@ final class DictationController {
         }
     }
 
-    func start() async {
+    /// - Parameter writing: What is said is an instruction to write a text (SPEC
+    ///   section 2, Writing from an instruction), not text to be inserted.
+    func start(writing: Bool = false) async {
         guard state.isFinished else { return }
         guard transcriberStatus == .ready else {
             state = .failed(Self.message(for: DictationError.modelNotReady))
+            return
+        }
+        // Nothing is recorded that could not be used.
+        guard !writing || polisher.availability == .ready else {
+            fail(with: DictationError.writingNeedsClaude)
             return
         }
 
@@ -141,6 +151,7 @@ final class DictationController {
         inserter.prepareTarget()
         notice = nil
         context = nil
+        isWritingFromInstruction = writing
         contextTask = startContextCapture(for: current)
         state = .recording
         Log.dictation.info("State: recording (mode \(self.mode?.id ?? "", privacy: .public))")
@@ -278,7 +289,9 @@ final class DictationController {
     /// Reads selection and clipboard while the microphone starts, only in modes whose
     /// text goes to Claude anyway. Recording does not wait for it.
     private func startContextCapture(for current: Int) -> Task<CapturedContext, Never>? {
-        guard let mode, mode.polish, !active.context.isOff, polisher.availability == .ready else { return nil }
+        guard let mode, mode.polish || isWritingFromInstruction, !active.context.isOff,
+            polisher.availability == .ready
+        else { return nil }
         let capture = contextCapture
         let options = active.context
         return Task { [weak self] in
@@ -292,7 +305,7 @@ final class DictationController {
 
     private func polishIfWanted(_ transcript: String, context: CapturedContext) async -> PolishResult? {
         let unchanged = PolishResult(text: transcript)
-        guard let mode, mode.polish else { return unchanged }
+        guard let mode, mode.polish || isWritingFromInstruction else { return unchanged }
         switch polisher.availability {
         case .disabled:
             return unchanged
@@ -307,7 +320,8 @@ final class DictationController {
         }
 
         let request = PolishRequest(
-            transcript: transcript, mode: mode, vocabulary: active.vocabulary.cleanHints, context: context)
+            transcript: transcript, mode: mode, vocabulary: active.vocabulary.cleanHints, context: context,
+            fromInstruction: isWritingFromInstruction)
         let writing = request.isWriting
         state = writing ? .writing : .polishing
         Log.dictation.info("State: \(writing ? "writing" : "polishing", privacy: .public)")

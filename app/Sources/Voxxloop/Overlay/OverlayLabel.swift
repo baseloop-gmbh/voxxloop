@@ -1,12 +1,17 @@
 /// The short text shown above the glow: the mode, if it is not the default one, and the
 /// attached context; or a notice about what went wrong or was left out.
 enum OverlayLabel {
+    /// - Parameter writing: The dictation was started with the write shortcut.
     static func text(
-        for state: DictationState, mode: Mode?, notice: String? = nil, context: CapturedContext? = nil
+        for state: DictationState, mode: Mode?, notice: String? = nil, context: CapturedContext? = nil,
+        writing: Bool = false
     ) -> String? {
         switch state {
         case .recording, .transcribing, .polishing, .inserting:
             var parts: [String] = []
+            if writing {
+                parts.append(String(localized: "Write"))
+            }
             if let mode, mode.id != Mode.standard.id {
                 parts.append(mode.name)
             }

@@ -5,4 +5,8 @@ extension KeyboardShortcuts.Name {
     /// Control-Space it does not collide with input source switching or IDE completion.
     /// The user can change it in Settings.
     static let dictation = Self("dictation", initial: .init(.space, modifiers: [.option]))
+
+    /// Starts a dictation whose transcript is an instruction to write a text (SPEC
+    /// section 2, Writing from an instruction).
+    static let write = Self("write", initial: .init(.space, modifiers: [.option, .shift]))
 }

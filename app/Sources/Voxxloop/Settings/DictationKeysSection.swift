@@ -20,6 +20,11 @@ struct DictationKeysSection: View {
                 }
             }
             Toggle("Globe key (fn)", isOn: $hotkey.isFnKeyEnabled)
+            LabeledContent("Write from instruction") {
+                KeyboardShortcuts.Recorder(for: .write) { _ in
+                    hotkey.refresh()
+                }
+            }
             if hotkey.isFnKeyEnabled, hotkey.fnKeyStatus == .needsPermission {
                 SettingsHint(
                     "Allow voxxloop in Input Monitoring.",
@@ -37,8 +42,10 @@ struct DictationKeysSection: View {
         } header: {
             Text("Dictation")
         } footer: {
-            Text("Tap to start and stop. Hold to talk and release to insert. Esc cancels.")
-                .settingsFooter()
+            Text(
+                "Tap to start and stop. Hold to talk and release to insert. Esc cancels. With the write shortcut, what you say is an instruction and Claude writes the text."
+            )
+            .settingsFooter()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             globeKeyHasSystemAction = GlobeKeySetting.hasSystemAction

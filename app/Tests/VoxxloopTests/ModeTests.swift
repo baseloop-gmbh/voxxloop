@@ -94,6 +94,11 @@ struct ModeTests {
         #expect(OverlayLabel.text(for: .cancelled, mode: nil) != nil)
     }
 
+    @Test func overlaySaysWhenADictationWrites() {
+        #expect(OverlayLabel.text(for: .recording, mode: .standard, writing: true) == "Write")
+        #expect(OverlayLabel.text(for: .recording, mode: .email, writing: true) == "Write · " + Mode.email.name)
+    }
+
     @Test func modesSavedBeforeStylesExistedStillLoad() throws {
         let old =
             #"[{"id":"default","name":"Default","bundleIDs":[],"insertion":"paste","polish":true,"instructions":"Tidy.","contextUse":"instruction"}]"#

@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task {
                 switch action {
                 case .start: await controller.start()
+                case .startWriting: await controller.start(writing: true)
                 case .stop: await controller.stop()
                 case .discard: await controller.discard()
                 }
