@@ -1,38 +1,48 @@
+import AppKit
 import SwiftUI
 
-/// The menu bar icon. It is the only feedback until the overlay arrives in M2.
+/// The menu bar icon: the voiceloop loop in blue. It pulses with the voice while
+/// recording and breathes while transcribing.
 struct MenuBarIcon: View {
     let state: DictationState
     let transcriberStatus: TranscriberStatus
+    let pulse: MenuBarPulse
 
     var body: some View {
-        icon.accessibilityLabel(Text("voiceloop"))
+        Image(nsImage: image)
+            .renderingMode(image.isTemplate ? .template : .original)
+            .accessibilityLabel(Text("voiceloop"))
     }
 
-    @ViewBuilder
-    private var icon: some View {
-        if case .downloading(let fraction) = transcriberStatus {
-            Image(nsImage: ProgressRingImage.make(fraction: fraction))
-        } else {
-            Image(systemName: symbolName)
-        }
-    }
-
-    private var symbolName: String {
+    private var image: NSImage {
         switch transcriberStatus {
-        case .notPrepared, .downloading, .loading:
-            return "hourglass"
+        case .downloading(let fraction):
+            return ProgressRingImage.make(fraction: fraction)
+        case .notPrepared, .loading:
+            // Not usable yet: the plain loop, dimmed.
+            return MenuBarLoopImage.make(color: nil, opacity: 0.45)
         case .failed:
-            return "exclamationmark.triangle"
+            return Self.warning
         case .ready:
             break
         }
 
         switch state {
-        case .idle, .cancelled: return "waveform"
-        case .recording: return "record.circle.fill"
-        case .transcribing, .inserting: return "ellipsis.circle"
-        case .failed: return "exclamationmark.triangle"
+        case .idle, .cancelled:
+            return MenuBarLoopImage.make(color: BrandColor.blue)
+        case .recording, .transcribing, .inserting:
+            let intensity = CGFloat(pulse.intensity)
+            let color = BrandColor.blue.blended(withFraction: intensity, of: BrandColor.brightBlue) ?? BrandColor.blue
+            return MenuBarLoopImage.make(color: color, glow: intensity)
+        case .failed:
+            return Self.warning
         }
     }
+
+    private static let warning: NSImage = {
+        let image =
+            NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil) ?? NSImage()
+        image.isTemplate = true
+        return image
+    }()
 }

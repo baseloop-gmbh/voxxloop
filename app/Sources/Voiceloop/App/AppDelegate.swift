@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let controller = DictationController.live()
     let permissions = PermissionMonitor()
     let hotkey = HotkeyMonitor()
+    lazy var menuBarPulse = MenuBarPulse(levelMeter: controller.levelMeter)
     private let cancelKey = CancelKeyMonitor()
     private var overlay: OverlayPresenter?
 
@@ -26,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         permissions.startMonitoring()
-        observeStateForEscape()
+        observeState()
 
         let overlay = OverlayPresenter(controller: controller)
         overlay.start()
@@ -37,17 +38,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Escape cancels only while there is something to cancel.
-    private func observeStateForEscape() {
+    /// Escape cancels only while there is something to cancel, and the menu bar loop
+    /// pulses only while a dictation runs.
+    private func observeState() {
         withObservationTracking {
             switch controller.state {
-            case .recording, .transcribing:
+            case .recording:
                 cancelKey.activate { [controller] in await controller.cancel() }
-            case .idle, .inserting, .cancelled, .failed:
+                menuBarPulse.run(followsVoice: true)
+            case .transcribing:
+                cancelKey.activate { [controller] in await controller.cancel() }
+                menuBarPulse.run(followsVoice: false)
+            case .inserting:
                 cancelKey.deactivate()
+            case .idle, .cancelled, .failed:
+                cancelKey.deactivate()
+                menuBarPulse.stop()
             }
         } onChange: { [weak self] in
-            Task { @MainActor in self?.observeStateForEscape() }
+            Task { @MainActor in self?.observeState() }
         }
     }
 

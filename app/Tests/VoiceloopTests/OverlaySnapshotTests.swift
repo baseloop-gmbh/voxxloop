@@ -44,4 +44,46 @@ struct OverlaySnapshotTests {
             try png.write(to: URL(filePath: directory).appending(path: name))
         }
     }
+
+    /// The menu bar loop in its states, enlarged, on a light and a dark menu bar.
+    @Test(.enabled(if: directory != nil))
+    func rendersMenuBarLoop() throws {
+        let directory = try #require(Self.directory)
+        let states: [NSImage] = [
+            MenuBarLoopImage.make(color: nil, opacity: 0.45),
+            MenuBarLoopImage.make(color: BrandColor.blue),
+            MenuBarLoopImage.make(
+                color: BrandColor.blue.blended(withFraction: 0.5, of: BrandColor.brightBlue), glow: 0.5),
+            MenuBarLoopImage.make(color: BrandColor.brightBlue, glow: 1),
+        ]
+        let scale: CGFloat = 8
+        let cell = NSSize(width: MenuBarLoopImage.size.width * scale, height: MenuBarLoopImage.size.height * scale)
+        let sheet = NSImage(size: NSSize(width: cell.width * 4, height: cell.height * 2), flipped: false) { _ in
+            for (row, background) in [NSColor(white: 0.93, alpha: 1), NSColor(white: 0.16, alpha: 1)].enumerated() {
+                background.setFill()
+                NSRect(x: 0, y: CGFloat(row) * cell.height, width: cell.width * 4, height: cell.height).fill()
+                for (column, image) in states.enumerated() {
+                    let rect = NSRect(
+                        x: CGFloat(column) * cell.width, y: CGFloat(row) * cell.height,
+                        width: cell.width, height: cell.height)
+                    if image.isTemplate {
+                        // What the menu bar does with a template image.
+                        let tinted = NSImage(size: image.size, flipped: false) { bounds in
+                            image.draw(in: bounds)
+                            (row == 0 ? NSColor.black : NSColor.white).set()
+                            bounds.fill(using: .sourceAtop)
+                            return true
+                        }
+                        tinted.draw(in: rect)
+                    } else {
+                        image.draw(in: rect)
+                    }
+                }
+            }
+            return true
+        }
+        let tiff = try #require(sheet.tiffRepresentation)
+        let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
+        try png.write(to: URL(filePath: directory).appending(path: "menubar-loop.png"))
+    }
 }

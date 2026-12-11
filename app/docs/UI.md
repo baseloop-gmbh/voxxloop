@@ -11,7 +11,8 @@ only one settings pane exists, the window shows it without a tab bar.
 - Follow the macOS Human Interface Guidelines: a `Settings` scene with toolbar tabs, each tab a grouped `Form` (`.formStyle(.grouped)`), the same look as System Settings.
 - Labels are short nouns ("Shortcut", "Language"). Explanations go into a section footer, one sentence, secondary color.
 - Every setting that sends data to the Anthropic API has its one-sentence privacy note directly below it (SPEC section 5 and 7).
-- SF Symbols only, no custom icons in the menu. State shows in two places: the menu bar icon and the glow along the bottom edge of the screen while a dictation runs.
+- SF Symbols inside the menu. The menu bar icon is the voiceloop loop in brand blue: dimmed while the model loads, a progress ring while it downloads, pulsing with the voice while recording and breathing while transcribing. State shows there and in the glow along the bottom edge of the screen while a dictation runs.
+- The brand name is always written lowercase: voiceloop.
 - No confirmation dialogs except for deleting things (modes, history, a downloaded model).
 - Opening Settings activates the app so the window comes to the front. Closing it hands focus back to the previously active app.
 

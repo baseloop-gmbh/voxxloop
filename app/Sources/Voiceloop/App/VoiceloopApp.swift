@@ -14,7 +14,8 @@ struct VoiceloopApp: App {
         } label: {
             MenuBarIcon(
                 state: appDelegate.controller.state,
-                transcriberStatus: appDelegate.controller.transcriberStatus
+                transcriberStatus: appDelegate.controller.transcriberStatus,
+                pulse: appDelegate.menuBarPulse
             )
         }
         .menuBarExtraStyle(.menu)
