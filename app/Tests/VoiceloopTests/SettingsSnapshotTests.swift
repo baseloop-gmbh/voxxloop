@@ -17,11 +17,19 @@ struct SettingsSnapshotTests {
             recorder: FakeAudioRecorder(),
             transcriber: FakeTranscriber(),
             inserter: FakeTextInserter(),
-            modeResolver: FakeModeResolver()
+            modeResolver: FakeModeResolver(),
+            polisher: FakePolisher(availability: .disabled)
         )
         await controller.prepare()
 
-        let hosting = NSHostingView(rootView: SettingsView(hotkey: HotkeyMonitor(), controller: controller))
+        let hosting = NSHostingView(
+            rootView: SettingsView(
+                hotkey: HotkeyMonitor(),
+                controller: controller,
+                cleanup: CleanupSettings(defaults: UserDefaults(suiteName: "SettingsSnapshotTests") ?? .standard),
+                apiKeys: FakeAPIKeyStore(),
+                polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings())
+            ))
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 480, height: 300),
             styleMask: [.titled],

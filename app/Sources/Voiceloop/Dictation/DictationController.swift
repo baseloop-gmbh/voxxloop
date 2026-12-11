@@ -2,8 +2,9 @@ import Foundation
 import Observation
 
 /// Runs one dictation at a time through the pipeline:
-/// `idle → recording → transcribing → inserting → idle`, with `cancelled` and `failed`
-/// reachable from every active state. The only type that knows the whole pipeline.
+/// `idle → recording → transcribing → polishing → inserting → idle`, with `cancelled`
+/// and `failed` reachable from every active state. The only type that knows the whole
+/// pipeline.
 @MainActor
 @Observable
 final class DictationController {
@@ -13,10 +14,16 @@ final class DictationController {
     /// Shorter recordings are not transcribed: Whisper tends to invent text for them.
     static let minimumSampleCount = 4_000  // 0.25 s at 16 kHz
 
+    /// How long cleanup may take before the raw transcript is inserted (SPEC section 5).
+    static let polishTimeout: Duration = .seconds(4)
+
     private(set) var state: DictationState = .idle
     private(set) var transcriberStatus: TranscriberStatus = .notPrepared
     /// The mode of the current or last dictation, chosen when recording starts.
     private(set) var mode: Mode?
+    /// A sentence about the last dictation that worked with a compromise, such as
+    /// "Cleanup took too long. The text is unedited." Cleared when the next one starts.
+    private(set) var notice: String?
 
     /// The microphone loudness while recording, for the overlay.
     var levelMeter: AudioLevelMeter { recorder.levelMeter }
@@ -25,6 +32,10 @@ final class DictationController {
     @ObservationIgnored private let transcriber: any Transcriber
     @ObservationIgnored private let inserter: any TextInserter
     @ObservationIgnored private let modeResolver: any ModeResolver
+    @ObservationIgnored private let polisher: any Polisher
+    @ObservationIgnored private let polishTimeout: Duration
+    /// The missing API key is mentioned once per launch, not after every dictation.
+    @ObservationIgnored private var hasMentionedMissingKey = false
     @ObservationIgnored private let language: Language?
     @ObservationIgnored private let maxRecordingDuration: Duration
 
@@ -38,13 +49,17 @@ final class DictationController {
         transcriber: any Transcriber,
         inserter: any TextInserter,
         modeResolver: any ModeResolver,
+        polisher: any Polisher,
         language: Language? = nil,
-        maxRecordingDuration: Duration = DictationController.maxRecordingDuration
+        maxRecordingDuration: Duration = DictationController.maxRecordingDuration,
+        polishTimeout: Duration = DictationController.polishTimeout
     ) {
         self.recorder = recorder
         self.transcriber = transcriber
         self.inserter = inserter
         self.modeResolver = modeResolver
+        self.polisher = polisher
+        self.polishTimeout = polishTimeout
         self.language = language
         self.maxRecordingDuration = maxRecordingDuration
     }
@@ -71,7 +86,7 @@ final class DictationController {
             await start()
         case .recording:
             await stop()
-        case .transcribing, .inserting:
+        case .transcribing, .polishing, .inserting:
             break
         }
     }
@@ -87,6 +102,7 @@ final class DictationController {
         let current = session
         let start = ContinuousClock.now
         mode = modeResolver.currentMode()
+        notice = nil
         state = .recording
         Log.dictation.info("State: recording (mode \(self.mode?.id ?? "", privacy: .public))")
 
@@ -133,11 +149,14 @@ final class DictationController {
         }
         guard current == session else { return }
 
-        let text = TranscriptNormalizer.normalize(raw)
-        guard !text.isEmpty else {
+        let transcript = TranscriptNormalizer.normalize(raw)
+        guard !transcript.isEmpty else {
             fail(with: DictationError.nothingRecognized)
             return
         }
+
+        let text = await polishIfWanted(transcript)
+        guard current == session else { return }
 
         state = .inserting
         Log.dictation.info("State: inserting \(text.count, privacy: .public) characters")
@@ -172,13 +191,53 @@ final class DictationController {
             session += 1
             state = .cancelled
             await recorder.cancel()
-        case .transcribing:
+        case .transcribing, .polishing:
             session += 1
             state = .cancelled
         case .idle, .inserting, .cancelled, .failed:
             return
         }
         Log.dictation.info("State: cancelled")
+    }
+
+    /// Cleans up the transcript if the mode asks for it and cleanup can run. Whatever
+    /// goes wrong, the raw transcript comes back, with a notice saying why.
+    private func polishIfWanted(_ transcript: String) async -> String {
+        guard let mode, mode.polish else { return transcript }
+        switch polisher.availability {
+        case .disabled:
+            return transcript
+        case .noAPIKey:
+            if !hasMentionedMissingKey {
+                hasMentionedMissingKey = true
+                notice = PolisherError.noAPIKey.errorDescription
+            }
+            return transcript
+        case .ready:
+            break
+        }
+
+        state = .polishing
+        Log.dictation.info("State: polishing")
+        let polisher = polisher
+        do {
+            let polished = try await Deadline.run(within: polishTimeout) {
+                try await polisher.polish(transcript, mode: mode, vocabulary: [])
+            }
+            guard PolishGuard.accepts(polished, for: transcript) else {
+                // Most likely an answer to a dictated question: insert what was said.
+                Log.cleanup.info("Cleanup output rejected by the length guard")
+                return transcript
+            }
+            return polished
+        } catch {
+            // Cancelled with Escape meanwhile: nothing is inserted, so nothing to explain.
+            guard state == .polishing else { return transcript }
+            let reason = error is Deadline.Exceeded ? .timedOut : error as? PolisherError ?? .unusableResponse
+            Log.cleanup.info("Cleanup fell back to the transcript: \(String(describing: reason), privacy: .public)")
+            notice = reason.errorDescription
+            return transcript
+        }
     }
 
     private func scheduleAutoStop() {

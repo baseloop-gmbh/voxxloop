@@ -433,6 +433,206 @@
     },
     "voiceloop": {
       "shouldTranslate": false
+    },
+    "Add an Anthropic API key in Settings to clean up dictated text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinterlege in den Einstellungen einen Anthropic-API-Schlüssel, damit diktierter Text bereinigt wird."
+          }
+        }
+      }
+    },
+    "Claude rejected the API key. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude hat den API-Schlüssel abgelehnt. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "The cleanup model was not found. Check it in Settings. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell für die Bereinigung wurde nicht gefunden. Prüfe es in den Einstellungen. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Claude is limiting requests right now. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude begrenzt gerade die Anfragen. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Claude is busy right now. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ist gerade ausgelastet. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "No connection to Claude. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zu Claude. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Cleanup took too long. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung hat zu lange gedauert. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Cleanup failed. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung ist fehlgeschlagen. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "The API key could not be saved in the Keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der API-Schlüssel konnte nicht im Schlüsselbund gesichert werden."
+          }
+        }
+      }
+    },
+    "Cleaning up…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird bereinigt …"
+          }
+        }
+      }
+    },
+    "Clean up with Claude": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Claude bereinigen"
+          }
+        }
+      }
+    },
+    "API Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-Schlüssel"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        }
+      }
+    },
+    "Test": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testen"
+          }
+        }
+      }
+    },
+    "Cleanup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereinigung"
+          }
+        }
+      }
+    },
+    "Removes filler words and fixes punctuation. The transcript is sent to the Anthropic API and billed to your API key. The key is stored in your Keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt Füllwörter und korrigiert die Zeichensetzung. Das Transkript wird an die Anthropic-API gesendet und über deinen API-Schlüssel abgerechnet. Der Schlüssel liegt in deinem Schlüsselbund."
+          }
+        }
+      }
+    },
+    "Check the key and model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel und Modell prüfen"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geprüft …"
+          }
+        }
+      }
+    },
+    "Cleanup works": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung funktioniert"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -21,7 +21,13 @@ struct VoiceloopApp: App {
         .menuBarExtraStyle(.menu)
 
         Settings {
-            SettingsView(hotkey: appDelegate.hotkey, controller: appDelegate.controller)
+            SettingsView(
+                hotkey: appDelegate.hotkey,
+                controller: appDelegate.controller,
+                cleanup: appDelegate.cleanup,
+                apiKeys: appDelegate.apiKeys,
+                polisher: appDelegate.polisher
+            )
         }
     }
 }

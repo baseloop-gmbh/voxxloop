@@ -10,16 +10,20 @@ struct DictationControllerTests {
         transcriber: FakeTranscriber = FakeTranscriber(),
         inserter: FakeTextInserter = FakeTextInserter(),
         modeResolver: FakeModeResolver = FakeModeResolver(),
+        polisher: FakePolisher = FakePolisher(availability: .disabled),
         language: Language? = nil,
-        maxRecordingDuration: Duration = .seconds(600)
+        maxRecordingDuration: Duration = .seconds(600),
+        polishTimeout: Duration = .seconds(4)
     ) async -> DictationController {
         let controller = DictationController(
             recorder: recorder,
             transcriber: transcriber,
             inserter: inserter,
             modeResolver: modeResolver,
+            polisher: polisher,
             language: language,
-            maxRecordingDuration: maxRecordingDuration
+            maxRecordingDuration: maxRecordingDuration,
+            polishTimeout: polishTimeout
         )
         await controller.prepare()
         return controller
@@ -37,7 +41,8 @@ struct DictationControllerTests {
             recorder: FakeAudioRecorder(),
             transcriber: FakeTranscriber(prepareError: TranscriberError.downloadFailed),
             inserter: FakeTextInserter(),
-            modeResolver: FakeModeResolver()
+            modeResolver: FakeModeResolver(),
+            polisher: FakePolisher(availability: .disabled)
         )
         await controller.prepare()
         #expect(controller.transcriberStatus == .failed(TranscriberError.downloadFailed.errorDescription ?? ""))
@@ -49,7 +54,8 @@ struct DictationControllerTests {
             recorder: recorder,
             transcriber: FakeTranscriber(),
             inserter: FakeTextInserter(),
-            modeResolver: FakeModeResolver()
+            modeResolver: FakeModeResolver(),
+            polisher: FakePolisher(availability: .disabled)
         )
 
         await controller.toggle()
@@ -276,5 +282,112 @@ struct DictationControllerTests {
         await gate.open()
         await stopping.value
         #expect(controller.state == .idle)
+    }
+
+    // MARK: Cleanup
+
+    @Test func cleansUpInTheDefaultMode() async {
+        let inserter = FakeTextInserter()
+        let polisher = FakePolisher(result: .success("Hello, world. Cleaned."))
+        let controller = await makeController(inserter: inserter, polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.polished == ["Hello world."])
+        #expect(inserter.inserted == ["Hello, world. Cleaned."])
+        #expect(controller.notice == nil)
+        #expect(controller.state == .idle)
+    }
+
+    @Test func terminalModeIsNeverCleanedUp() async {
+        let inserter = FakeTextInserter()
+        let polisher = FakePolisher()
+        let controller = await makeController(
+            inserter: inserter, modeResolver: FakeModeResolver(mode: .terminal), polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.polished.isEmpty)
+        #expect(inserter.inserted == ["Hello world."])
+    }
+
+    @Test func switchedOffCleanupInsertsTheTranscript() async {
+        let inserter = FakeTextInserter()
+        let polisher = FakePolisher(availability: .disabled)
+        let controller = await makeController(inserter: inserter, polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.polished.isEmpty)
+        #expect(inserter.inserted == ["Hello world."])
+        #expect(controller.notice == nil)
+    }
+
+    @Test func missingKeyIsMentionedOnce() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(inserter: inserter, polisher: FakePolisher(availability: .noAPIKey))
+
+        await controller.start()
+        await controller.stop()
+        #expect(controller.notice == PolisherError.noAPIKey.errorDescription)
+
+        await controller.start()
+        await controller.stop()
+        #expect(controller.notice == nil)
+        #expect(inserter.inserted == ["Hello world.", "Hello world."])
+    }
+
+    @Test func answerInsteadOfCleanupIsDiscarded() async {
+        let inserter = FakeTextInserter()
+        let answer = String(repeating: "This is a long answer to the question. ", count: 5)
+        let controller = await makeController(inserter: inserter, polisher: FakePolisher(result: .success(answer)))
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["Hello world."])
+    }
+
+    @Test func slowCleanupFallsBackToTheTranscript() async {
+        let inserter = FakeTextInserter()
+        let polisher = FakePolisher(delay: .seconds(5))
+        let controller = await makeController(
+            inserter: inserter, polisher: polisher, polishTimeout: .milliseconds(50))
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["Hello world."])
+        #expect(controller.notice == PolisherError.timedOut.errorDescription)
+    }
+
+    @Test func failedCleanupFallsBackWithTheReason() async {
+        let inserter = FakeTextInserter()
+        let polisher = FakePolisher(result: .failure(PolisherError.invalidAPIKey))
+        let controller = await makeController(inserter: inserter, polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["Hello world."])
+        #expect(controller.notice == PolisherError.invalidAPIKey.errorDescription)
+    }
+
+    @Test func escapeDuringCleanupInsertsNothing() async {
+        let inserter = FakeTextInserter()
+        let polisher = FakePolisher(delay: .seconds(1))
+        let controller = await makeController(inserter: inserter, polisher: polisher)
+
+        await controller.start()
+        let stopping = Task { await controller.stop() }
+        #expect(await eventually { controller.state == .polishing })
+        await controller.cancel()
+        await stopping.value
+
+        #expect(controller.state == .cancelled)
+        #expect(inserter.inserted.isEmpty)
     }
 }

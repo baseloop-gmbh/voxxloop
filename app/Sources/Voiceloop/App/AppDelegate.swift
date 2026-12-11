@@ -4,12 +4,21 @@ import Observation
 /// Owns the long-lived objects and starts them once the app has launched.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let controller = DictationController.live()
+    let cleanup = CleanupSettings()
+    let apiKeys = KeychainAPIKeyStore()
+    let polisher: ClaudePolisher
+    let controller: DictationController
     let permissions = PermissionMonitor()
     let hotkey = HotkeyMonitor()
     lazy var menuBarPulse = MenuBarPulse(levelMeter: controller.levelMeter)
     private let cancelKey = CancelKeyMonitor()
     private var overlay: OverlayPresenter?
+
+    override init() {
+        polisher = ClaudePolisher(keyStore: apiKeys, settings: cleanup)
+        controller = DictationController.live(polisher: polisher)
+        super.init()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Unit tests run inside the app. They must not download the model, listen for
@@ -46,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .recording:
                 cancelKey.activate { [controller] in await controller.cancel() }
                 menuBarPulse.run(followsVoice: true)
-            case .transcribing:
+            case .transcribing, .polishing:
                 cancelKey.activate { [controller] in await controller.cancel() }
                 menuBarPulse.run(followsVoice: false)
             case .inserting:

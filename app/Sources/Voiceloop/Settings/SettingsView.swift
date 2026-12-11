@@ -7,6 +7,9 @@ import SwiftUI
 struct SettingsView: View {
     let hotkey: HotkeyMonitor
     let controller: DictationController
+    let cleanup: CleanupSettings
+    let apiKeys: any APIKeyStore
+    let polisher: ClaudePolisher
 
     /// Re-read when the app becomes active, for example after a visit to System Settings.
     @State private var globeKeyHasSystemAction = GlobeKeySetting.hasSystemAction
@@ -42,6 +45,8 @@ struct SettingsView: View {
                 Text("Tap to start and stop. Hold to talk and release to insert. Esc cancels.")
                     .settingsFooter()
             }
+
+            CleanupSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher)
 
             Section {
                 LabeledContent("Model", value: WhisperKitTranscriber.defaultModelDisplayName)

@@ -1,0 +1,171 @@
+import Foundation
+
+/// Cleans up transcripts with the Anthropic Messages API, streamed over plain
+/// `URLSession` (no SDK dependency, SPEC section 3).
+final class ClaudePolisher: Polisher {
+    static let apiVersion = "2026-10-21"
+    static let endpoint: URL = {
+        guard let url = URL(string: "https://api.anthropic.com/v1/messages") else {
+            preconditionFailure("Invalid Messages API URL")
+        }
+        return url
+    }()
+
+    private let keyStore: any APIKeyStore
+    private let settings: CleanupSettings
+    private let session: URLSession
+
+    init(keyStore: any APIKeyStore, settings: CleanupSettings, session: URLSession = .shared) {
+        self.keyStore = keyStore
+        self.settings = settings
+        self.session = session
+    }
+
+    @MainActor var availability: PolisherAvailability {
+        guard settings.isEnabled else { return .disabled }
+        return keyStore.read() == nil ? .noAPIKey : .ready
+    }
+
+    func polish(_ text: String, mode: Mode, vocabulary: [String]) async throws -> String {
+        guard let key = keyStore.read() else { throw PolisherError.noAPIKey }
+        let model = await MainActor.run { settings.effectiveModel }
+        let request = try Self.request(
+            key: key,
+            model: model,
+            system: CleanupPrompt.system(mode: mode, vocabulary: vocabulary),
+            user: CleanupPrompt.user(transcript: text)
+        )
+
+        let start = ContinuousClock.now
+        let (bytes, response): (URLSession.AsyncBytes, URLResponse)
+        do {
+            (bytes, response) = try await session.bytes(for: request)
+        } catch {
+            throw Self.map(error)
+        }
+        guard let http = response as? HTTPURLResponse else { throw PolisherError.unusableResponse }
+        guard http.statusCode == 200 else {
+            Log.cleanup.error("Cleanup request failed with HTTP \(http.statusCode, privacy: .public)")
+            throw Self.error(forStatus: http.statusCode)
+        }
+
+        var parser = MessageStreamParser()
+        do {
+            for try await line in bytes.lines {
+                let hadText = parser.hasText
+                parser.consume(line: line)
+                if !hadText, parser.hasText {
+                    Log.timing("cleanup first token", since: start, logger: Log.cleanup)
+                }
+                if parser.isFinished { break }
+            }
+        } catch {
+            throw Self.map(error)
+        }
+        Log.timing("cleanup complete", since: start, logger: Log.cleanup)
+
+        if let errorType = parser.errorType {
+            Log.cleanup.error("Cleanup stream error: \(errorType, privacy: .public)")
+            throw errorType == "overloaded_error" ? PolisherError.overloaded : PolisherError.unusableResponse
+        }
+        // A refusal or a reply cut off at the token limit is not usable text.
+        guard parser.stopReason == "end_turn" || parser.stopReason == "stop_sequence" else {
+            Log.cleanup.error("Cleanup stopped: \(parser.stopReason ?? "unknown", privacy: .public)")
+            throw PolisherError.unusableResponse
+        }
+        let cleaned = CleanupPrompt.clean(parser.text)
+        guard !cleaned.isEmpty else { throw PolisherError.unusableResponse }
+        return cleaned
+    }
+
+    /// Sends a short sample to check the key and the model, for the Settings window.
+    /// Returns `nil` if it worked, otherwise a sentence for the user.
+    func check() async -> String? {
+        do {
+            _ = try await polish("um so this is a test", mode: .standard, vocabulary: [])
+            return nil
+        } catch {
+            return (error as? PolisherError)?.errorDescription ?? PolisherError.unusableResponse.errorDescription
+        }
+    }
+
+    // MARK: Request
+
+    private struct Body: Encodable {
+        struct Message: Encodable {
+            let role: String
+            let content: String
+        }
+
+        struct OutputConfig: Encodable {
+            let effort: String
+        }
+
+        struct Thinking: Encodable {
+            let type: String
+        }
+
+        let model: String
+        let maxTokens: Int
+        let stream: Bool
+        let system: String
+        let messages: [Message]
+        let outputConfig: OutputConfig
+        let thinking: Thinking?
+
+        enum CodingKeys: String, CodingKey {
+            case model, stream, system, messages, thinking
+            case maxTokens = "max_tokens"
+            case outputConfig = "output_config"
+        }
+    }
+
+    static func request(key: String, model: String, system: String, user: String) throws -> URLRequest {
+        var request = URLRequest(url: endpoint)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 30
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.setValue(key, forHTTPHeaderField: "x-api-key")
+        request.setValue(apiVersion, forHTTPHeaderField: "anthropic-version")
+
+        let body = Body(
+            model: model,
+            // A 10-minute dictation is a few thousand tokens; the cleaned text is no longer.
+            maxTokens: 8_192,
+            stream: true,
+            system: system,
+            messages: [.init(role: "user", content: user)],
+            // Cleanup is a light task and the user is waiting.
+            outputConfig: .init(effort: "low"),
+            thinking: thinkingType(for: model).map { .init(type: $0) }
+        )
+        request.httpBody = try JSONEncoder().encode(body)
+        return request
+    }
+
+    /// Thinking delays the first token and adds nothing to cleanup. Haiku accepts
+    /// switching it off at low effort; other models may not, so they get the default.
+    static func thinkingType(for model: String) -> String? {
+        model.hasPrefix("claude-haiku") ? "disabled" : nil
+    }
+
+    // MARK: Errors
+
+    static func error(forStatus status: Int) -> PolisherError {
+        switch status {
+        case 401, 403: .invalidAPIKey
+        case 404: .modelNotFound
+        case 429: .rateLimited
+        case 500...599: .overloaded
+        default: .unusableResponse
+        }
+    }
+
+    private static func map(_ error: any Error) -> PolisherError {
+        if error is CancellationError { return .timedOut }
+        if let urlError = error as? URLError {
+            return urlError.code == .cancelled || urlError.code == .timedOut ? .timedOut : .network
+        }
+        return .unusableResponse
+    }
+}

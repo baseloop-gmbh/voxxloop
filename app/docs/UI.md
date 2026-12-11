@@ -59,4 +59,5 @@ Updates (automatic checks on/off) go into General once Sparkle arrives in M7.
 Until M4 there is one pane, laid out like the future General tab:
 
 - **Dictation:** Shortcut, Globe key (fn), and a hint row with a button when Input Monitoring is missing or the 🌐 key also has a macOS action
+- **Cleanup (M3):** Clean up with Claude, API key (entered once, then shown masked with Remove), model ID with the default as placeholder, Test button with the result in the row, and the note that the transcript goes to the Anthropic API
 - **Speech model:** model name and status, with the note that audio stays on the Mac

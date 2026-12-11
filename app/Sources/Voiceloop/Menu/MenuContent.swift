@@ -21,7 +21,8 @@ struct MenuContent: View {
                 Task { await controller.toggle() }
             }
             .globalKeyboardShortcut(.dictation)
-            .disabled(controller.state == .transcribing || controller.state == .inserting)
+            .disabled(
+                controller.state == .transcribing || controller.state == .polishing || controller.state == .inserting)
         }
 
         if !permissions.isAccessibilityGranted {
@@ -65,6 +66,8 @@ struct MenuContent: View {
             return String(localized: "Recording…")
         case .transcribing:
             return String(localized: "Transcribing…")
+        case .polishing:
+            return String(localized: "Cleaning up…")
         case .inserting:
             return String(localized: "Inserting…")
         case .failed(let message):

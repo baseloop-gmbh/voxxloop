@@ -33,18 +33,21 @@ final class OverlayPresenter {
 
     private func observe() {
         withObservationTracking {
-            apply(controller.state, mode: controller.mode)
+            apply(controller.state, mode: controller.mode, notice: controller.notice)
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }
     }
 
-    private func apply(_ state: DictationState, mode: Mode?) {
+    private func apply(_ state: DictationState, mode: Mode?, notice: String?) {
         hideTask?.cancel()
         hideTask = nil
-        model.label = OverlayLabel.text(for: state, mode: mode)
+        model.label = OverlayLabel.text(for: state, mode: mode, notice: notice)
 
         switch state {
+        case .idle where notice != nil && panel.isVisible:
+            // Inserted, but with a compromise worth a sentence.
+            hide(after: Self.failureDuration)
         case .idle:
             fadeOut()
         case .cancelled:
@@ -53,7 +56,7 @@ final class OverlayPresenter {
         case .failed:
             show(.failed)
             hide(after: Self.failureDuration)
-        case .recording, .transcribing, .inserting:
+        case .recording, .transcribing, .polishing, .inserting:
             show(OverlayPhase(state))
         }
     }
