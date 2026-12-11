@@ -41,9 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Unit tests run inside the app. They must not download the model, listen for
-        // the hotkey or show the overlay.
-        guard !Self.isRunningTests else { return }
+        guard !TestEnvironment.isActive else { return }
 
         hotkey.start(isRecording: { [controller] in controller.state == .recording }) { [controller] action in
             // Not awaited, so later key presses still arrive while a dictation runs.
@@ -94,10 +92,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } onChange: { [weak self] in
             Task { @MainActor in self?.observeState() }
         }
-    }
-
-    private static var isRunningTests: Bool {
-        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
     /// The first-launch guide; also opened from the menu.

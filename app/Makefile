@@ -29,7 +29,7 @@ XCODEBUILD := xcodebuild \
 	-derivedDataPath $(DERIVED) \
 	-onlyUsePackageVersionsFromResolvedFile
 
-.PHONY: gen resolve build test snapshots run lint format clean
+.PHONY: gen resolve build test snapshots run lint format clean timings
 
 gen:
 	xcodegen generate --quiet
@@ -68,3 +68,8 @@ format:
 
 clean:
 	rm -rf build $(PROJECT)
+
+# Step timings of the last hour against the targets in SPEC.md section 9.
+# `make timings SINCE=30m` for another period.
+timings:
+	@scripts/timings.sh $(or $(SINCE),1h)

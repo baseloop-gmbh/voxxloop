@@ -92,7 +92,7 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 | Component | Responsibility | Notes |
 |---|---|---|
 | `HotkeyMonitor` | Detects tap (toggle), hold (push-to-talk) and Escape globally | Fn/Globe needs a `CGEventTap` on `flagsChanged`; regular shortcuts can use a hotkey library |
-| `AudioRecorder` | Captures the selected input device into a 16 kHz mono float buffer | `AVAudioEngine`; must survive device changes mid-session |
+| `AudioRecorder` | Captures the selected input device into a 16 kHz mono float buffer | `AVAudioEngine`; the system default or a fixed device chosen in Settings (a disconnected one falls back to the default). After a device change mid-recording, recording continues on the device that is there now; only when no input is left does it end, and what was recorded is still inserted |
 | `Transcriber` | `func transcribe(_ audio: [Float], language: Language?) async throws -> String` | Model stays loaded in memory between dictations |
 | `ModeResolver` | Maps frontmost app bundle ID to a `Mode` | Falls back to the default mode |
 | `ContextCapture` | Reads the selected text of the frontmost app and, if enabled, the clipboard, at the moment recording starts | Accessibility API (`kAXSelectedTextAttribute`) first, synthetic Cmd+C with pasteboard restore as fallback; never delays the start of recording |
@@ -241,7 +241,8 @@ before sending. For apps in the Terminal mode, insert via synthetic key events
 (`CGEventKeyboardSetUnicodeString`, in chunks of at most 20 UTF-16 units, split at character
 boundaries) so the text appears as if typed. Line breaks and tabs are typed as spaces, so
 nothing is submitted and no completion is triggered. Transcripts longer than 2,000
-characters are pasted instead (a first guess, to be measured in M6).
+characters are pasted instead, also with line breaks and tabs turned into spaces: a shell
+without bracketed paste runs every pasted line.
 
 A space is added before the dictated text when the character before the cursor is a
 letter, digit or punctuation, read through the Accessibility API. Terminals do not report
@@ -260,9 +261,12 @@ inserting, the focused element is checked through the Accessibility API:
 When recording starts, the frontmost app is asked to build its accessibility tree
 (`AXManualAccessibility`), so that Electron apps report their text fields.
 
-Known problem cases to test and handle: terminals with bracketed paste, Electron
-apps that read the pasteboard late, secure input fields (insertion must be skipped
-and the text left on the pasteboard with a notice), apps running as another user.
+Known problem cases, all in the test matrix in `docs/TESTING.md`:
+
+- Terminals with or without bracketed paste: text is typed on one line; long text is pasted on one line.
+- Electron apps that read the pasteboard late: the previous pasteboard is restored after 500 ms, and only if nothing else has written to it meanwhile.
+- Secure input fields: insertion is skipped, the text is left on the pasteboard and the overlay says so.
+- Apps running as another user: not handled specially; synthetic events go to whatever has focus.
 
 ## 7. Privacy and security
 
@@ -299,6 +303,8 @@ Each permission screen explains the reason in one sentence and detects when it h
 | Idle CPU | 0% |
 
 Measure with signposts from the first milestone on and print timings in debug builds.
+Timings are also logged (never text), and `make timings` summarises them against these
+targets.
 
 ## 10. Milestones
 

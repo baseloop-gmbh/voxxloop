@@ -66,6 +66,14 @@ struct SystemTextInserterTests {
         }
     }
 
+    @Test func longTextPastedIntoATerminalHasNoLineBreaks() async throws {
+        try await withInserter { inserter, recorder, _ in
+            let line = String(repeating: "a", count: SystemTextInserter.maxTypedLength)
+            try await inserter.insert(line + "\nrm -rf build\tx", method: .type)
+            #expect(recorder.pasted == [line + " rm -rf build x"])
+        }
+    }
+
     @Test func pastesVeryLongTextEvenInTheTerminalMode() async throws {
         try await withInserter { inserter, recorder, _ in
             let text = String(repeating: "a", count: SystemTextInserter.maxTypedLength + 1)

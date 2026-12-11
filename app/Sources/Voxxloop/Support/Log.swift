@@ -18,9 +18,11 @@ enum Log {
 
     /// Logs how long a step took. Debug builds also print it to stdout.
     static func timing(_ step: StaticString, since start: ContinuousClock.Instant, logger: Logger = dictation) {
+        guard !TestEnvironment.isActive else { return }
         let elapsed = ContinuousClock.now - start
         let milliseconds = Int(elapsed / .milliseconds(1))
-        logger.info("\(step, privacy: .public): \(milliseconds) ms")
+        // Notice level, so the timings stay in the log for `make timings`.
+        logger.notice("\(step, privacy: .public): \(milliseconds) ms")
         #if DEBUG
             print("[timing] \(step): \(milliseconds) ms")
         #endif

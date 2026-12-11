@@ -4,14 +4,12 @@ enum TypingChunks {
     static let maxLength = 20
 
     /// Splits at character boundaries, so emoji and accented letters stay whole.
-    /// Line breaks and tabs become spaces: typed into a terminal they would submit the
-    /// prompt or trigger completion.
+    /// Line breaks and tabs become spaces (`SingleLine`).
     static func split(_ text: String, maxLength: Int = maxLength) -> [String] {
         var chunks: [String] = []
         var current = ""
         var currentLength = 0
-        for character in text {
-            let character: Character = character.isNewline || character == "\t" ? " " : character
+        for character in SingleLine.make(text) {
             let length = character.utf16.count
             if currentLength + length > maxLength, !current.isEmpty {
                 chunks.append(current)

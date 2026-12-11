@@ -1,0 +1,93 @@
+# Test matrix
+
+Microphone, hotkeys, the overlay and insertion into other apps can only be checked by
+hand. Run this matrix before tagging a milestone and after any change to hotkeys,
+recording, context capture or insertion. M6 is done when every row is ✅.
+
+Mark each row ✅ or ❌, and for ❌ write one line about what happened instead.
+
+## Before you start
+
+1. `make run`. Microphone, Accessibility and Input Monitoring are granted, the Globe key
+   (fn) is on in Settings > General, the menu says Ready.
+2. Cleanup is on with a working API key (Settings > Claude), Use selected text is on.
+3. Copy the word `CLIPBOARD-CHECK` somewhere, so you can see whether the clipboard is
+   restored.
+
+"Dictate" below means: tap Fn, say one sentence, tap Fn.
+
+## 1. Insertion
+
+| # | App and place | Do | Expected | Result |
+|---|---|---|---|---|
+| 1.1 | Ghostty, Claude Code prompt, with an error pasted into it | Dictate | The spoken text appears after the pasted text, typed (not a "pasted text" placeholder), and nothing is submitted | |
+| 1.2 | Ghostty, plain zsh prompt | Dictate two sentences | Typed on one line, nothing runs | |
+| 1.3 | Rex, shell prompt | Dictate | As 1.2 | |
+| 1.4 | Zed, editor | Dictate | Pasted at the cursor; ⌘V afterwards gives `CLIPBOARD-CHECK` | |
+| 1.5 | Claude desktop, prompt field | Dictate | Pasted, not sent; clipboard restored | |
+| 1.6 | Safari, any text field (e.g. a search box) | Dictate | Pasted; clipboard restored | |
+| 1.7 | Chrome, a multi-line field (e.g. Gmail or GitHub comment) | Dictate | Pasted; clipboard restored | |
+| 1.8 | Edge, a text field | Dictate | Pasted; clipboard restored | |
+| 1.9 | Teams, chat message box | Dictate | Pasted as cleaned-up chat text, not sent | |
+| 1.10 | WhatsApp, message box | Dictate | Pasted, not sent | |
+| 1.11 | Outlook, new mail body | Dictate | Pasted as cleaned-up mail text | |
+| 1.12 | Notes or TextEdit | Dictate right after a word, no space typed | A space is added before the text | |
+| 1.13 | voxxloop's own Setup Guide, practice field | Dictate | Inserted | |
+
+## 2. Edge cases
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 2.1 | Password field (e.g. a login page in Safari) | Click into it, dictate | Nothing typed into the field; the overlay says the text is on the clipboard | |
+| 2.2 | Nothing focused | Click on the desktop, dictate | Overlay says the text is on the clipboard; ⌘V in Notes gives it | |
+| 2.3 | Read-only text (Outlook reading pane) | Click into the mail text, dictate | Text stays on the clipboard (not restored to `CLIPBOARD-CHECK`) | |
+| 2.4 | Electron apps that read the clipboard late (Teams, WhatsApp) | Dictate 5 times quickly in a row | Every time the dictation is inserted, never `CLIPBOARD-CHECK` | |
+| 2.5 | Hold to talk | Hold Fn, speak, release | Inserted on release | |
+| 2.6 | ⌥Space | Tap ⌥Space, speak, tap ⌥Space | Inserted, no space character typed by the shortcut itself | |
+| 2.7 | Cancel | Start, speak, press Esc | Nothing inserted, overlay disappears | |
+| 2.8 | Fn after logging out and in | Log out and in (or restart), dictate with Fn without touching settings | Works on the first try | |
+
+App running as another user: no common app does this. Skip unless you have one.
+
+Transcripts over 2,000 characters are pasted instead of typed in terminals, also on one
+line. That takes about five minutes of speech, so the unit tests cover it.
+
+## 3. Selected text (M5)
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 3.1 | Outlook, received mail, reply window open, quoted text selected | Dictate "sag, dass ich komme" | Selection stays; the reply is on the clipboard and the overlay says to click and press ⌘V | |
+| 3.2 | Same, then click into the empty reply area | Dictate "sag, dass ich komme" | The reply is inserted at the cursor | |
+| 3.3 | Your own draft selected | Dictate "schreib das kürzer und fass es zusammen" | The selection is replaced by the short version, with no intro sentence such as "Here is" | |
+| 3.4 | Teams or WhatsApp, a message selected | Dictate "übersetze das ins Englische" | Replaced by the translation (the selection is read via ⌘C here) | |
+| 3.5 | Ghostty, text selected | Dictate | Context is not used (Terminal mode); the text is typed at the prompt | |
+| 3.6 | Any app, nothing selected | Dictate "antworte mit ja" | Cleaned up as dictated, never answered | |
+
+## 4. Microphone
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 4.1 | Settings > General > Microphone | Choose a fixed microphone, dictate | Recorded from that microphone (speak into it, the overlay level moves) | |
+| 4.2 | During a recording | Connect AirPods (or plug in a USB mic) while speaking, keep speaking, stop | The recording goes on; everything said, before and after, is inserted | |
+| 4.3 | During a recording | Disconnect the device in use while speaking, stop | The recording goes on with the next device; the text is inserted | |
+| 4.4 | The fixed microphone from 4.1 is disconnected | Dictate | Settings show it as "(not connected)"; recording uses the system default | |
+| 4.5 | After 4.2 or 4.3 | Dictate again | Works normally | |
+
+## 5. Speech model
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 5.1 | Settings > Speech Model, Download next to Whisper base | Progress in the row and the menu; then In Use; dictation works | |
+| 5.2 | Use next to Whisper large-v3 turbo | No download; loads, then In Use | |
+| 5.3 | Delete next to Whisper base | Row shows Download again; the folder is gone (Show in Finder) | |
+| 5.4 | Quit and relaunch | The model chosen last is used | |
+
+## 6. Speed
+
+Dictate about ten times, a few of them ten seconds long, some with cleanup and one reply
+from selected text. Then run `make timings` and paste the table here. Each median should
+be within its target (SPEC.md section 9).
+
+```
+(paste the output of make timings)
+```
