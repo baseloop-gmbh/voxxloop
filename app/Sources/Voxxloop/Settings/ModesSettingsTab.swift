@@ -49,7 +49,7 @@ struct ModesSettingsTab: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(width: 720, height: 520)
+        .settingsPage()
         .confirmationDialog(
             "Delete “\(selectedMode?.name ?? "")”?", isPresented: $isConfirmingDelete
         ) {

@@ -50,7 +50,7 @@ struct VocabularySettingsTab: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 500, height: 520)
+        .settingsPage()
     }
 
     /// One hint per line. Empty lines stay while typing and are ignored when used.

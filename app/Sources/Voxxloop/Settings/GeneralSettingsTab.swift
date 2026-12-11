@@ -63,7 +63,7 @@ struct GeneralSettingsTab: View {
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
-        .frame(width: 500)
+        .settingsPage()
         .fixedSize(horizontal: false, vertical: true)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             loginItem.refresh()

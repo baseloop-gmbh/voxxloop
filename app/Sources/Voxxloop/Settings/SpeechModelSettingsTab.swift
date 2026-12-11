@@ -45,7 +45,7 @@ struct SpeechModelSettingsTab: View {
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
-        .frame(width: 560)
+        .settingsPage()
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { models.refresh() }
     }

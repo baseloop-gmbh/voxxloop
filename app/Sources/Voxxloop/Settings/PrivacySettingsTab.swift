@@ -25,7 +25,7 @@ struct PrivacySettingsTab: View {
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
-        .frame(width: 500)
+        .settingsPage()
         .fixedSize(horizontal: false, vertical: true)
         .confirmationDialog("Clear the history?", isPresented: $isConfirmingClear) {
             Button("Clear History", role: .destructive) { history.clear() }

@@ -45,6 +45,9 @@ frontmost app, and lets the user override it for the next dictation.
 
 ## Settings window
 
+Every tab has the same fixed size (`SettingsPage`, 680 × 560 points), so the window does not
+change size when switching tabs; longer tabs scroll.
+
 | Tab | Symbol | Sections and items | Milestone |
 |---|---|---|---|
 | General | `gearshape` | **Dictation:** shortcut recorder (M1), Globe key (fn) on/off in addition to the shortcut, with hints for Input Monitoring and the macOS 🌐 key setting (M2). Write-from-instruction shortcut, default ⌥⇧Space, and Insert Last Dictation, default ⌃⌥V (M7). Sound at start and stop on/off (M7). Tap and hold both work for either key, so there is no push-to-talk switch. **Speech:** language Automatic / Deutsch / English (M4), microphone (M6). **Startup:** open at login (M4) | M1 |

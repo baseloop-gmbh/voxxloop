@@ -43,5 +43,7 @@ struct VoxxloopApp: App {
                 history: appDelegate.history
             )
         }
+        // Every tab has the same fixed size, so the window keeps its size too.
+        .windowResizability(.contentSize)
     }
 }

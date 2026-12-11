@@ -13,7 +13,7 @@ struct ClaudeSettingsTab: View {
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
-        .frame(width: 500)
+        .settingsPage()
         .fixedSize(horizontal: false, vertical: true)
     }
 }
