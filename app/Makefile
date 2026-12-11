@@ -23,7 +23,7 @@ test: gen
 	$(XCODEBUILD) test
 
 run: build
-	-pkill -x Voiceloop
+	@pkill -x Voiceloop || true
 	open $(APP)
 
 lint:
