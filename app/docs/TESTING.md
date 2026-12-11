@@ -82,7 +82,24 @@ line. That takes about five minutes of speech, so the unit tests cover it.
 | 5.3 | Delete next to Whisper base | Row shows Download again; the folder is gone (Show in Finder) | |
 | 5.4 | Quit and relaunch | The model chosen last is used | |
 
-## 6. Speed
+## 6. Writing, websites, insert again, sounds (M7)
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 6.1 | Mail, new message, cursor in the body | ⌥⇧Space, say "schreib Anna, dass ich Donnerstag komme", ⌥⇧Space | The overlay says Write; a finished short email is inserted, not the instruction | |
+| 6.2 | Claude cleanup off (Settings > Claude) | ⌥⇧Space | Nothing is recorded; the overlay says that writing needs Claude | |
+| 6.3 | Mail, a received mail selected, cursor in the reply | ⌥⇧Space, "antworte, dass ich zusage" | A reply to the selected mail is written | |
+| 6.4 | Settings > Modes > Email, Model for writing set to a larger model | Repeat 6.1 | Works; noticeably slower is fine, more than 15 seconds is a problem | |
+| 6.5 | Chrome on claude.ai, cursor in the prompt | Dictate with Fn | The overlay shows Agent prompt (not Default) | |
+| 6.6 | Safari on outlook.office.com, new mail | Dictate | The overlay shows Email | |
+| 6.7 | Chrome on another site, e.g. github.com | Dictate | The overlay shows the browser's own mode (Default) | |
+| 6.8 | Settings > Modes > Message, add `github.com` | Repeat 6.7 | The overlay shows Message | |
+| 6.9 | After any dictation, click into another text field | ⌃⌥V (or menu > Insert Last Dictation) | The same text is inserted again | |
+| 6.10 | Right after launch, nothing dictated yet | Open the menu | Insert Last Dictation is greyed out | |
+| 6.11 | Any app | Start and stop a dictation; then start one and press Escape | A quiet sound at start and at stop; no stop sound on Escape | |
+| 6.12 | Settings > General, turn Sound at start and stop off | Dictate | No sounds | |
+
+## 7. Speed
 
 Dictate about ten times, a few of them ten seconds long, some with cleanup and one reply
 from selected text. Then run `make timings` and paste the table here. Each median should
