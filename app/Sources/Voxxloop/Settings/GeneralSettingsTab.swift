@@ -3,7 +3,6 @@ import SwiftUI
 
 struct GeneralSettingsTab: View {
     let hotkey: HotkeyMonitor
-    let controller: DictationController
     let general: GeneralSettings
     let loginItem: LoginItem
     let microphone: MicrophoneSettings
@@ -32,8 +31,6 @@ struct GeneralSettingsTab: View {
                     Text(verbatim: "Deutsch").tag(Language?.some(.german))
                     Text(verbatim: "English").tag(Language?.some(.english))
                 }
-                LabeledContent("Model", value: WhisperKitTranscriber.defaultModelDisplayName)
-                LabeledContent("Status", value: controller.transcriberStatus.localizedDescription)
             } header: {
                 Text("Speech")
             } footer: {

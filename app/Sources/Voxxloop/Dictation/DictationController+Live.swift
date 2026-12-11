@@ -7,12 +7,9 @@ extension DictationController {
         modeResolver: any ModeResolver,
         settings: @escaping @MainActor () -> DictationSettings
     ) -> DictationController {
-        let models = URL.applicationSupportDirectory
-            .appending(path: "voxxloop", directoryHint: .isDirectory)
-            .appending(path: "Models", directoryHint: .isDirectory)
-        return DictationController(
+        DictationController(
             recorder: AVAudioEngineRecorder(maxDuration: maxRecordingDuration),
-            transcriber: WhisperKitTranscriber(storageDirectory: models),
+            transcriber: WhisperKitTranscriber(storageDirectory: SpeechModel.storageDirectory),
             inserter: SystemTextInserter(),
             modeResolver: modeResolver,
             polisher: polisher,

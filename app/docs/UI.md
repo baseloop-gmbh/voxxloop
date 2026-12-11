@@ -49,15 +49,16 @@ frontmost app, and lets the user override it for the next dictation.
 | Modes | `rectangle.stack` | List of modes on the left, detail on the right: name, apps (picker of installed apps), insert by pasting or typing, cleanup on/off, instructions, context use reference / instruction | M4, M5 |
 | Vocabulary | `character.book.closed` | **Hints:** one term per line, with a note that short lists work best. **Replacements:** two-column table, spoken form → written form | M4 |
 | Claude | `text.badge.checkmark` | **Cleanup:** on/off with privacy note, API key (stored in the Keychain, shown masked, with a test button), model ID. **Context:** use selected text, always include the clipboard, each with its privacy note | M3, M5 |
-| Speech Model | `waveform` | Installed and available models with size and status, download / delete, which one is active, storage location | M6 |
+| Speech Model | `waveform` | Four Whisper models (large-v3 turbo, its compressed version, small, base) with download size and a one-line trade-off; Download / Use / Delete, which one is in use, storage location with Show in Finder | M6 |
 | Privacy | `hand.raised` | Dictation history on/off (off by default) and Clear History | M4 |
 
 Updates (automatic checks on/off) go into General once Sparkle arrives in M7.
 
-## Until the Speech Model tab exists
+## Notes
 
-Until M6 the General tab also shows the speech model's name and status in its Speech
-section.
+Choosing a model in the Speech Model tab downloads it if needed and loads it in place of
+the current one; only one model is kept in memory, and dictation waits while it loads.
+The chosen model cannot be deleted.
 
 The Privacy tab has no debug logging switch: the project rule is that transcript text
 is never logged (CLAUDE.md), so there is nothing such a switch could turn on.

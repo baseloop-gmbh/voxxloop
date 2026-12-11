@@ -642,6 +642,30 @@ struct DictationControllerTests {
         #expect(inserter.inserted == ["Hi, I will come."])
     }
 
+    // MARK: Speech model
+
+    @Test func theChosenSpeechModelIsLoaded() async {
+        let transcriber = FakeTranscriber()
+        _ = await makeController(transcriber: transcriber, settings: DictationSettings(speechModel: "small"))
+        #expect(await transcriber.preparedModels == ["small"])
+    }
+
+    @Test func choosingAnotherModelLoadsIt() async {
+        let transcriber = FakeTranscriber()
+        var settings = DictationSettings()
+        let controller = DictationController(
+            recorder: FakeAudioRecorder(), transcriber: transcriber, inserter: FakeTextInserter(),
+            modeResolver: FakeModeResolver(), polisher: FakePolisher(availability: .disabled),
+            contextCapture: FakeContextCapture(), settings: { settings })
+        await controller.prepare()
+
+        settings.speechModel = SpeechModel.base.id
+        await controller.loadSpeechModel()
+
+        #expect(await transcriber.preparedModels == [SpeechModel.default.id, SpeechModel.base.id])
+        #expect(controller.transcriberStatus == .ready)
+    }
+
     // MARK: Microphone
 
     @Test func theChosenMicrophoneIsUsed() async {

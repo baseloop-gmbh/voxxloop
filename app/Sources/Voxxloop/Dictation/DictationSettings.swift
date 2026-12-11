@@ -6,4 +6,6 @@ struct DictationSettings: Equatable, Sendable {
     var context = ContextOptions.off
     /// The UID of the microphone to record from; `nil` for the system default.
     var microphone: String?
+    /// The `SpeechModel` ID to transcribe with.
+    var speechModel = SpeechModel.default.id
 }

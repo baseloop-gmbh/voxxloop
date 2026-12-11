@@ -8,6 +8,7 @@ actor FakeTranscriber: Transcriber {
     private(set) var transcribeCount = 0
     private(set) var lastLanguage: Language?
     private(set) var lastHints: [String] = []
+    private(set) var preparedModels: [String] = []
 
     /// - Parameter gate: If set, `transcribe` waits until the gate is opened.
     init(
@@ -19,7 +20,8 @@ actor FakeTranscriber: Transcriber {
         self.gate = gate
     }
 
-    func prepare(onStatus: @escaping @Sendable (TranscriberStatus) -> Void) async throws {
+    func prepare(model: String, onStatus: @escaping @Sendable (TranscriberStatus) -> Void) async throws {
+        preparedModels.append(model)
         onStatus(.downloading(0.5))
         if let prepareError { throw prepareError }
         onStatus(.ready)

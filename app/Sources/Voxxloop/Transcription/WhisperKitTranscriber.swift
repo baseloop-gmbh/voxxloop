@@ -1,41 +1,44 @@
 import Foundation
 import WhisperKit
 
-/// Transcribes with WhisperKit. The model is downloaded once into Application Support
-/// and stays loaded between dictations.
+/// Transcribes with WhisperKit. Models are downloaded once into Application Support,
+/// and the chosen one stays loaded between dictations.
 actor WhisperKitTranscriber: Transcriber {
-    /// Multilingual large-v3 turbo, recommended by WhisperKit for macOS. A model picker
-    /// follows in M6; until then this is the only place the model is named.
-    static let defaultModel = "large-v3-v20240930_turbo"
-    static let defaultModelDisplayName = "Whisper large-v3 turbo"
-
     /// Written into a model folder once its download has completed.
     private static let completeMarker = ".voxxloop-download-complete"
 
-    private let model: String
     private let storageDirectory: URL
     private var whisperKit: WhisperKit?
+    private var loadedModel: String?
+    /// The model of the latest `prepare` call. An earlier call that finishes later
+    /// does not replace it.
+    private var requestedModel: String?
 
-    init(model: String = WhisperKitTranscriber.defaultModel, storageDirectory: URL) {
-        self.model = model
+    init(storageDirectory: URL) {
         self.storageDirectory = storageDirectory
     }
 
-    func prepare(onStatus: @escaping @Sendable (TranscriberStatus) -> Void) async throws {
-        guard whisperKit == nil else {
+    func prepare(model: String, onStatus: @escaping @Sendable (TranscriberStatus) -> Void) async throws {
+        requestedModel = model
+        if whisperKit != nil, loadedModel == model {
             onStatus(.ready)
             return
         }
 
         let folder: URL
-        if let existing = completedModelFolder() {
+        if let existing = Self.completedModelFolder(model: model, in: storageDirectory) {
             folder = existing
         } else {
-            folder = try await download(onStatus: onStatus)
+            folder = try await download(model, onStatus: onStatus)
         }
+        guard requestedModel == model else { return }
 
+        // Only one model is kept in memory: the large one alone takes over a gigabyte.
+        whisperKit = nil
+        loadedModel = nil
         onStatus(.loading)
         let start = ContinuousClock.now
+        let loaded: WhisperKit
         do {
             let config = WhisperKitConfig(
                 modelFolder: folder.path,
@@ -47,12 +50,16 @@ actor WhisperKitTranscriber: Transcriber {
                 load: true,
                 download: false
             )
-            whisperKit = try await WhisperKit(config)
+            loaded = try await WhisperKit(config)
         } catch {
             Log.transcription.error("Model load failed: \(error.localizedDescription, privacy: .public)")
             throw TranscriberError.loadFailed
         }
+        guard requestedModel == model else { return }
+        whisperKit = loaded
+        loadedModel = model
         Log.timing("model load", since: start, logger: Log.transcription)
+        Log.transcription.info("Speech model \(model, privacy: .public) ready")
         onStatus(.ready)
     }
 
@@ -87,7 +94,9 @@ actor WhisperKitTranscriber: Transcriber {
         }
     }
 
-    private func download(onStatus: @escaping @Sendable (TranscriberStatus) -> Void) async throws -> URL {
+    private func download(_ model: String, onStatus: @escaping @Sendable (TranscriberStatus) -> Void) async throws
+        -> URL
+    {
         onStatus(.downloading(0))
         let start = ContinuousClock.now
         do {
@@ -118,19 +127,24 @@ actor WhisperKitTranscriber: Transcriber {
         return tokens.isEmpty ? nil : tokens
     }
 
-    /// The folder of a fully downloaded copy of `model`, if there is one.
-    private func completedModelFolder() -> URL? {
+    /// The folder of a fully downloaded copy of `model`, if there is one. Folders are
+    /// named `<source>_whisper-<model>` four levels below the storage directory.
+    nonisolated static func completedModelFolder(model: String, in storageDirectory: URL) -> URL? {
         let fileManager = FileManager.default
         guard
             let enumerator = fileManager.enumerator(
                 at: storageDirectory,
                 includingPropertiesForKeys: [.isDirectoryKey],
-                options: [.skipsPackageDescendants]
+                options: [.skipsPackageDescendants, .skipsHiddenFiles]
             )
         else { return nil }
 
-        for case let url as URL in enumerator where url.lastPathComponent.hasSuffix("-\(model)") {
-            if fileManager.fileExists(atPath: url.appending(path: Self.completeMarker).path) {
+        for case let url as URL in enumerator {
+            if enumerator.level >= 4 {
+                enumerator.skipDescendants()
+            }
+            guard url.lastPathComponent.hasSuffix("-\(model)") else { continue }
+            if fileManager.fileExists(atPath: url.appending(path: completeMarker).path) {
                 return url
             }
         }

@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let cleanup = CleanupSettings()
     let contextSettings = ContextSettings()
     let microphone = MicrophoneSettings()
+    let speechModels = SpeechModelSettings()
     let general = GeneralSettings()
     let modes = ModeStore()
     let vocabulary = VocabularyStore()
@@ -29,10 +30,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller = DictationController.live(
             polisher: polisher,
             modeResolver: modeResolver,
-            settings: { [general, vocabulary, contextSettings, microphone] in
+            settings: { [general, vocabulary, contextSettings, microphone, speechModels] in
                 DictationSettings(
                     language: general.language, vocabulary: vocabulary.vocabulary, context: contextSettings.options,
-                    microphone: microphone.preferredUID)
+                    microphone: microphone.preferredUID, speechModel: speechModels.selectedID)
             }
         )
         super.init()
@@ -67,8 +68,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             showOnboarding()
         }
 
-        Task { [controller] in
+        Task { [controller, speechModels] in
             await controller.prepare()
+            speechModels.refresh()
         }
     }
 

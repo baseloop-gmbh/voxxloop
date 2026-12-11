@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// The settings window: toolbar tabs as planned in docs/UI.md. The Speech Model tab
-/// follows in M6; until then the model status sits in General.
+/// The settings window: toolbar tabs as planned in docs/UI.md.
 struct SettingsView: View {
     let hotkey: HotkeyMonitor
     let controller: DictationController
     let general: GeneralSettings
     let loginItem: LoginItem
     let microphone: MicrophoneSettings
+    let speechModels: SpeechModelSettings
     let modes: ModeStore
     let vocabulary: VocabularyStore
     let cleanup: CleanupSettings
@@ -19,7 +19,7 @@ struct SettingsView: View {
     var body: some View {
         TabView {
             GeneralSettingsTab(
-                hotkey: hotkey, controller: controller, general: general, loginItem: loginItem, microphone: microphone
+                hotkey: hotkey, general: general, loginItem: loginItem, microphone: microphone
             )
             .tabItem { Label("General", systemImage: "gearshape") }
             ModesSettingsTab(store: modes)
@@ -28,6 +28,8 @@ struct SettingsView: View {
                 .tabItem { Label("Vocabulary", systemImage: "character.book.closed") }
             ClaudeSettingsTab(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher, context: context)
                 .tabItem { Label("Claude", systemImage: "text.badge.checkmark") }
+            SpeechModelSettingsTab(models: speechModels, controller: controller)
+                .tabItem { Label("Speech Model", systemImage: "waveform") }
             PrivacySettingsTab(history: history)
                 .tabItem { Label("Privacy", systemImage: "hand.raised") }
         }

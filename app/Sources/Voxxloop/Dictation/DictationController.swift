@@ -55,6 +55,8 @@ final class DictationController {
     /// abandoned dictation are dropped.
     @ObservationIgnored private var session = 0
     @ObservationIgnored private var autoStopTask: Task<Void, Never>?
+    /// Increases with every model load, so that an earlier one finishing late is ignored.
+    @ObservationIgnored private var modelLoad = 0
 
     init(
         recorder: any AudioRecorder,
@@ -80,19 +82,33 @@ final class DictationController {
         self.maxRecordingDuration = maxRecordingDuration
     }
 
-    /// Downloads and loads the speech model.
+    /// Warms up the microphone and downloads and loads the speech model.
     func prepare() async {
         await recorder.warmUp(device: settings().microphone)
         await recorder.setInterruptionHandler { [weak self] in
             Task { @MainActor in await self?.microphoneLost() }
         }
+        await loadSpeechModel()
+    }
+
+    /// Loads the speech model chosen in the settings, downloading it first if needed.
+    /// Dictation waits until it is ready.
+    func loadSpeechModel() async {
+        modelLoad += 1
+        let current = modelLoad
+        let model = settings().speechModel
         transcriberStatus = .loading
         do {
-            try await transcriber.prepare { [weak self] status in
-                Task { @MainActor in self?.applyProgress(status) }
+            try await transcriber.prepare(model: model) { [weak self] status in
+                Task { @MainActor in
+                    guard self?.modelLoad == current else { return }
+                    self?.applyProgress(status)
+                }
             }
+            guard current == modelLoad else { return }
             transcriberStatus = .ready
         } catch {
+            guard current == modelLoad else { return }
             transcriberStatus = .failed(Self.message(for: error))
         }
     }
