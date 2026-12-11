@@ -1,3 +1,4 @@
+import ApplicationServices
 import Carbon.HIToolbox
 import CoreGraphics
 import Foundation
@@ -19,16 +20,25 @@ final class FnKeyTap: @unchecked Sendable {
         self.onEvent = onEvent
     }
 
-    /// Returns `false` if macOS refused the tap because a permission is missing.
+    /// The kinds of tap to try, given the permissions the app has. An active tap needs
+    /// Accessibility, which voxxloop has anyway; a listening tap needs Input Monitoring.
+    /// macOS creates a listening tap even without Input Monitoring but never delivers
+    /// key events to it, so it is tried only when the permission is there. Otherwise the
+    /// tap would look ready and stay deaf after the user grants Accessibility.
+    static func tapOptions(accessibility: Bool, inputMonitoring: Bool) -> [CGEventTapOptions] {
+        (accessibility ? [.defaultTap] : []) + (inputMonitoring ? [.listenOnly] : [])
+    }
+
+    /// Returns `false` if a permission is missing or macOS refused the tap.
     func start() -> Bool {
         guard port == nil else { return true }
         let mask = CGEventMask(1 << CGEventType.flagsChanged.rawValue) | CGEventMask(1 << CGEventType.keyDown.rawValue)
         let info = Unmanaged.passUnretained(self).toOpaque()
 
-        // An active tap needs Accessibility, which voxxloop has anyway. A listening tap
-        // needs Input Monitoring. Try the one that asks the user for nothing new first.
         var created: CFMachPort?
-        for options in [CGEventTapOptions.defaultTap, .listenOnly] {
+        let options = Self.tapOptions(
+            accessibility: AXIsProcessTrusted(), inputMonitoring: InputMonitoringPermission.isGranted)
+        for options in options {
             created = CGEvent.tapCreate(
                 tap: .cgSessionEventTap,
                 place: .headInsertEventTap,
