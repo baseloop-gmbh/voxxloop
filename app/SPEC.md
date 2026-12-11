@@ -1,4 +1,4 @@
-# voiceloop — Specification
+# voxxloop — Specification
 
 Working title. Check name and domain availability before the first public release.
 

@@ -1,8 +1,8 @@
-PROJECT     := Voiceloop.xcodeproj
-SCHEME      := Voiceloop
+PROJECT     := Voxxloop.xcodeproj
+SCHEME      := Voxxloop
 DESTINATION := platform=macOS,arch=arm64
 DERIVED     := build/DerivedData
-APP         := $(DERIVED)/Build/Products/Debug/voiceloop.app
+APP         := $(DERIVED)/Build/Products/Debug/voxxloop.app
 SWIFT_DIRS  := Sources Tests
 
 # The project is generated and not committed, so the pinned package versions live
@@ -53,10 +53,10 @@ test: gen
 snapshots: gen
 	@mkdir -p build/snapshots
 	TEST_RUNNER_SNAPSHOT_DIR=$(CURDIR)/build/snapshots $(XCODEBUILD) $(SIGNING) test \
-		-only-testing:VoiceloopTests/SettingsSnapshotTests -only-testing:VoiceloopTests/OverlaySnapshotTests
+		-only-testing:VoxxloopTests/SettingsSnapshotTests -only-testing:VoxxloopTests/OverlaySnapshotTests
 
 run: build
-	@pkill -x voiceloop && while pgrep -x voiceloop >/dev/null; do sleep 0.1; done || true
+	@pkill -x voxxloop && while pgrep -x voxxloop >/dev/null; do sleep 0.1; done || true
 	open $(APP)
 
 lint:

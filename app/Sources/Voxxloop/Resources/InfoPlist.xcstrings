@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "comment": "Microphone permission prompt",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop records your voice while you dictate. Audio is processed on this Mac and never stored."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop nimmt deine Stimme auf, während du diktierst. Die Aufnahme wird auf diesem Mac verarbeitet und nie gespeichert."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

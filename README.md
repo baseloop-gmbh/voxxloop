@@ -1,4 +1,4 @@
-# voiceloop
+# voxxloop
 
 Local dictation for macOS with per-app cleanup by Claude.
 

@@ -1,4 +1,4 @@
-name: Voiceloop
+name: Voxxloop
 
 options:
   bundleIdPrefix: de.baseloop
@@ -32,51 +32,51 @@ settings:
     DEVELOPMENT_TEAM: ""
 
 targets:
-  Voiceloop:
+  Voxxloop:
     type: application
     platform: macOS
     sources:
-      - path: Sources/Voiceloop
+      - path: Sources/Voxxloop
     dependencies:
       - package: ArgmaxOSS
         product: WhisperKit
       - package: KeyboardShortcuts
     entitlements:
-      path: Sources/Voiceloop/Voiceloop.entitlements
+      path: Sources/Voxxloop/Voxxloop.entitlements
       properties:
         com.apple.security.device.audio-input: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voiceloop
+        PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voxxloop
         # The brand is always lowercase; the Swift module keeps a type-style name.
-        PRODUCT_NAME: voiceloop
-        PRODUCT_MODULE_NAME: Voiceloop
+        PRODUCT_NAME: voxxloop
+        PRODUCT_MODULE_NAME: Voxxloop
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: voiceloop
+        INFOPLIST_KEY_CFBundleDisplayName: voxxloop
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
         INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 baseloop GmbH. MIT License."
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "voiceloop records your voice while you dictate. Audio is processed on this Mac and never stored."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "voxxloop records your voice while you dictate. Audio is processed on this Mac and never stored."
         ENABLE_HARDENED_RUNTIME: YES
         ENABLE_APP_SANDBOX: NO
     scheme:
       testTargets:
-        - VoiceloopTests
+        - VoxxloopTests
       gatherCoverageData: true
 
-  VoiceloopTests:
+  VoxxloopTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - path: Tests/VoiceloopTests
+      - path: Tests/VoxxloopTests
     dependencies:
-      - target: Voiceloop
+      - target: Voxxloop
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voiceloop.tests
+        PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voxxloop.tests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/voiceloop.app/Contents/MacOS/voiceloop"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/voxxloop.app/Contents/MacOS/voxxloop"
         BUNDLE_LOADER: "$(TEST_HOST)"

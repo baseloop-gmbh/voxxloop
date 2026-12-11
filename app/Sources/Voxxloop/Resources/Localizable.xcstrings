@@ -1,0 +1,649 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "About voxxloop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über voxxloop"
+          }
+        }
+      }
+    },
+    "Accessibility access is needed to insert text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Einfügen von Text ist Zugriff auf die Bedienungshilfen nötig."
+          }
+        }
+      }
+    },
+    "Accessibility access is off, so the text is on the clipboard instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Zugriff auf die Bedienungshilfen ist aus, deshalb liegt der Text stattdessen in der Zwischenablage."
+          }
+        }
+      }
+    },
+    "Allow Accessibility Access…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf Bedienungshilfen erlauben …"
+          }
+        }
+      }
+    },
+    "Allow voxxloop in Input Monitoring.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube voxxloop unter „Eingabeüberwachung“."
+          }
+        }
+      }
+    },
+    "Cancelled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgebrochen"
+          }
+        }
+      }
+    },
+    "Default": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        }
+      }
+    },
+    "Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktat"
+          }
+        }
+      }
+    },
+    "Downloading the speech model… %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachmodell wird heruntergeladen … %@"
+          }
+        }
+      }
+    },
+    "Globe key (fn)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globustaste (fn)"
+          }
+        }
+      }
+    },
+    "In Keyboard settings, set the 🌐 key to do nothing, or macOS reacts to it as well.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stell in den Tastatur-Einstellungen ein, dass die 🌐-Taste nichts tut, sonst reagiert auch macOS darauf."
+          }
+        }
+      }
+    },
+    "Inserting…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird eingefügt …"
+          }
+        }
+      }
+    },
+    "Keyboard Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tastatur-Einstellungen …"
+          }
+        }
+      }
+    },
+    "Microphone access is off. Turn it on in System Settings > Privacy & Security.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mikrofonzugriff ist aus. Schalte ihn in Systemeinstellungen > Datenschutz & Sicherheit ein."
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell"
+          }
+        }
+      }
+    },
+    "No dictation shortcut is set. Choose one in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist kein Kurzbefehl zum Diktieren festgelegt. Wähle einen in den Einstellungen."
+          }
+        }
+      }
+    },
+    "No microphone was found.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde kein Mikrofon gefunden."
+          }
+        }
+      }
+    },
+    "No speech was recognized.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde keine Sprache erkannt."
+          }
+        }
+      }
+    },
+    "Open Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen …"
+          }
+        }
+      }
+    },
+    "Preparing the speech model…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachmodell wird vorbereitet …"
+          }
+        }
+      }
+    },
+    "Quit voxxloop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop beenden"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit"
+          }
+        }
+      }
+    },
+    "Ready · Press %@ to dictate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit · Zum Diktieren %@ drücken"
+          }
+        }
+      }
+    },
+    "Recording…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme …"
+          }
+        }
+      }
+    },
+    "Secure input is on, so the text is on the clipboard instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die sichere Eingabe ist aktiv, deshalb liegt der Text stattdessen in der Zwischenablage."
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen …"
+          }
+        }
+      }
+    },
+    "Shortcut": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehl"
+          }
+        }
+      }
+    },
+    "Something went wrong.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas ist schiefgelaufen."
+          }
+        }
+      }
+    },
+    "Speech is transcribed on this Mac. Audio is never stored or sent anywhere.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sprache wird auf diesem Mac transkribiert. Audio wird nie gespeichert oder irgendwohin gesendet."
+          }
+        }
+      }
+    },
+    "Speech Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachmodell"
+          }
+        }
+      }
+    },
+    "Start Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktat starten"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
+    "Stop Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktat beenden"
+          }
+        }
+      }
+    },
+    "Tap to start and stop. Hold to talk and release to insert. Esc cancels.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen startet und stoppt. Halten zum Sprechen, loslassen zum Einfügen. Esc bricht ab."
+          }
+        }
+      }
+    },
+    "Terminal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal"
+          }
+        }
+      }
+    },
+    "The first start optimizes the model for this Mac and can take a few minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim ersten Start wird das Modell für diesen Mac optimiert. Das kann einige Minuten dauern."
+          }
+        }
+      }
+    },
+    "The microphone could not be started.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon konnte nicht gestartet werden."
+          }
+        }
+      }
+    },
+    "The recording could not be transcribed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufnahme konnte nicht transkribiert werden."
+          }
+        }
+      }
+    },
+    "The speech model could not be downloaded. Check the internet connection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Sprachmodell konnte nicht heruntergeladen werden. Prüfe die Internetverbindung."
+          }
+        }
+      }
+    },
+    "The speech model could not be loaded.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Sprachmodell konnte nicht geladen werden."
+          }
+        }
+      }
+    },
+    "The speech model is not ready yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Sprachmodell ist noch nicht bereit."
+          }
+        }
+      }
+    },
+    "The text could not be inserted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text konnte nicht eingefügt werden."
+          }
+        }
+      }
+    },
+    "Transcribing…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird transkribiert …"
+          }
+        }
+      }
+    },
+    "voxxloop": {
+      "shouldTranslate": false
+    },
+    "Add an Anthropic API key in Settings to clean up dictated text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinterlege in den Einstellungen einen Anthropic-API-Schlüssel, damit diktierter Text bereinigt wird."
+          }
+        }
+      }
+    },
+    "Claude rejected the API key. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude hat den API-Schlüssel abgelehnt. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "The cleanup model was not found. Check it in Settings. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell für die Bereinigung wurde nicht gefunden. Prüfe es in den Einstellungen. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Claude is limiting requests right now. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude begrenzt gerade die Anfragen. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Claude is busy right now. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ist gerade ausgelastet. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "No connection to Claude. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zu Claude. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Cleanup took too long. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung hat zu lange gedauert. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Cleanup failed. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung ist fehlgeschlagen. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "The API key could not be saved in the Keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der API-Schlüssel konnte nicht im Schlüsselbund gesichert werden."
+          }
+        }
+      }
+    },
+    "Cleaning up…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird bereinigt …"
+          }
+        }
+      }
+    },
+    "Clean up with Claude": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Claude bereinigen"
+          }
+        }
+      }
+    },
+    "API Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-Schlüssel"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        }
+      }
+    },
+    "Test": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testen"
+          }
+        }
+      }
+    },
+    "Cleanup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereinigung"
+          }
+        }
+      }
+    },
+    "Removes filler words and fixes punctuation. The transcript is sent to the Anthropic API and billed to your API key. The key is stored in your Keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt Füllwörter und korrigiert die Zeichensetzung. Das Transkript wird an die Anthropic-API gesendet und über deinen API-Schlüssel abgerechnet. Der Schlüssel liegt in deinem Schlüsselbund."
+          }
+        }
+      }
+    },
+    "Check the key and model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel und Modell prüfen"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geprüft …"
+          }
+        }
+      }
+    },
+    "Cleanup works": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung funktioniert"
+          }
+        }
+      }
+    },
+    "No text field has focus, so the text is on the clipboard instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Textfeld hat den Fokus, deshalb liegt der Text in der Zwischenablage."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

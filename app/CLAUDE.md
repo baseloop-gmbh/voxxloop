@@ -1,4 +1,4 @@
-# voiceloop
+# voxxloop
 
 macOS menu bar dictation app. Local speech-to-text, optional cleanup by Claude,
 inserts text into the frontmost app. Full specification: `SPEC.md`. Read it before
