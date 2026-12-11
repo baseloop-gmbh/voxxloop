@@ -90,7 +90,7 @@ line. That takes about five minutes of speech, so the unit tests cover it.
 | 6.2 | Claude cleanup off (Settings > Claude) | ⌥⇧Space | Nothing is recorded; the overlay says that writing needs Claude | |
 | 6.3 | Mail, a received mail selected, cursor in the reply | ⌥⇧Space, "antworte, dass ich zusage" | A reply to the selected mail is written | |
 | 6.4 | Settings > Modes > Email, Model for writing set to a larger model | Repeat 6.1 | Works; noticeably slower is fine, more than 15 seconds is a problem | |
-| 6.5 | Chrome on claude.ai, cursor in the prompt | Dictate with Fn | The overlay shows Agent prompt (not Default) | |
+| 6.5 | Chrome on claude.ai, cursor in the prompt | Dictate with Fn | The overlay shows Agents & IDEs (not Default) | |
 | 6.6 | Safari on outlook.office.com, new mail | Dictate | The overlay shows Email | |
 | 6.7 | Chrome on another site, e.g. github.com | Dictate | The overlay shows the browser's own mode (Default) | |
 | 6.8 | Settings > Modes > Message, add `github.com` | Repeat 6.7 | The overlay shows Message | |

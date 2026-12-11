@@ -7,15 +7,17 @@ struct ModeAppRow: View {
 
     var body: some View {
         HStack {
-            if let icon = app.icon {
-                Image(nsImage: icon)
-                    .resizable()
-                    .frame(width: 20, height: 20)
-            } else {
-                Image(systemName: "app.dashed")
-                    .frame(width: 20, height: 20)
+            Image(nsImage: app.icon)
+                .resizable()
+                .frame(width: 20, height: 20)
+                .opacity(app.isInstalled ? 1 : 0.5)
+            Text(verbatim: app.name)
+                .foregroundStyle(app.isInstalled ? .primary : .secondary)
+            if !app.isInstalled {
+                Text("Not installed")
+                    .font(.callout)
+                    .foregroundStyle(.tertiary)
             }
-            Text(app.name)
             Spacer()
             Button(action: remove) {
                 Image(systemName: "minus.circle")

@@ -132,9 +132,9 @@ A mode is a named cleanup profile.
 
 ```json
 {
-  "id": "terminal",
-  "name": "Agent prompt",
-  "bundleIds": ["com.mitchellh.ghostty", "dev.zed.Zed"],
+  "id": "agent-prompt",
+  "name": "Agents & IDEs",
+  "bundleIds": ["com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92"],
   "polish": true,
   "instructions": "Clean up into a clear instruction for a coding agent. Keep code identifiers, file paths and English technical terms exactly as spoken. No greeting, no sign-off.",
   "outputLanguage": "same-as-input",
@@ -158,11 +158,11 @@ Built-in modes shipped with v1:
 | Terminal | Ghostty, Rex, Terminal, iTerm2 | No LLM cleanup (fast). Local transcription only, punctuation from the speech model, vocabulary replacements applied | never captured |
 | Raw | none (manual) | No cleanup, transcript as is | never captured |
 | Default | everything else | Remove fillers and false starts, fix punctuation, keep wording | instruction |
-| Agent prompt | Zed, Langdock, claude.ai in the browser | Clear instruction, identifiers and paths untouched | reference |
+| Agents & IDEs | VS Code, Cursor, Claude, Langdock and claude.ai in the browser | Clear instruction, identifiers and paths untouched | reference |
 | Message | Teams, Slack, WhatsApp | Short, conversational, no formal structure | instruction |
 | Email | Outlook, Mail | Full sentences, paragraphs, polite register | instruction |
 
-Agent prompt uses `reference` on purpose: there the user is writing a prompt for an
+Agents & IDEs uses `reference` on purpose: there the user is writing a prompt for an
 agent, and the agent should do the work, not the cleanup model.
 
 Users can edit, add and delete modes and assign apps to them.
@@ -174,7 +174,7 @@ Safari, Chrome, Edge, Arc and Brave the address of the page the cursor is in is 
 through Accessibility when recording starts; a mode that lists its host (or a parent
 domain) wins over the mode of the browser app. If the address cannot be read (focus in
 the address bar, an app that does not tell), the app's mode applies. Each website belongs
-to at most one mode, like apps. Built-in assignments: Agent prompt `claude.ai`,
+to at most one mode, like apps. Built-in assignments: Agents & IDEs `claude.ai`,
 `langdock.com`; Message `teams.microsoft.com`, `teams.live.com`, `app.slack.com`,
 `web.whatsapp.com`; Email `outlook.office.com`, `outlook.office365.com`,
 `outlook.live.com`, `mail.google.com`. Modes saved before websites existed get the
@@ -365,7 +365,7 @@ Each milestone ends with a working app that is committed and tagged.
 | M4 | Modes per app, vocabulary, settings window, onboarding | A new user gets from download to first dictation without reading docs |
 | M5 | Context from selection and clipboard, `contextUse` per mode, the two settings, personal style per mode (section 4) | In Outlook, selecting an email and saying "answer this with a polite no and say why" inserts a fitting reply; with nothing selected nothing changes; a style with greeting and sign-off in the Email mode shows up in dictated emails; the key scenario still works |
 | M6 | Insertion hardening across the test matrix, device-change handling, model picker | Test matrix in `docs/TESTING.md` is green |
-| M7 | Writing from an instruction (second shortcut), writing model per mode, modes for websites, insert the last dictation again, sounds at start and stop | "Schreib Anna, dass ich Donnerstag komme" with ⌥⇧Space in Mail inserts a finished message in the Email style; a dictation on claude.ai in Chrome uses the Agent prompt mode; the key scenario still works |
+| M7 | Writing from an instruction (second shortcut), writing model per mode, modes for websites, insert the last dictation again, sounds at start and stop | "Schreib Anna, dass ich Donnerstag komme" with ⌥⇧Space in Mail inserts a finished message in the Email style; a dictation on claude.ai in Chrome uses the Agents & IDEs mode; the key scenario still works |
 | M8 | Signing, notarization, auto-update, GitHub Release, Homebrew cask, website page | A stranger can install it with one command |
 
 ## 11. Testing

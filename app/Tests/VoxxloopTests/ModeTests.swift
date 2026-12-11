@@ -15,7 +15,7 @@ struct ModeTests {
 
     @Test(arguments: [
         ("com.microsoft.Outlook", "email"), ("com.apple.mail", "email"), ("com.tinyspeck.slackmacgap", "message"),
-        ("dev.zed.Zed", "agent-prompt"),
+        ("com.microsoft.VSCode", "agent-prompt"), ("com.todesktop.230313mzl4w4u92", "agent-prompt"),
     ])
     func builtInModesCoverTheirApps(_ bundleID: String, _ modeID: String) {
         #expect(ModeStore(file: nil).mode(forBundleID: bundleID).id == modeID)

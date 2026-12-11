@@ -11,7 +11,7 @@ struct SettingsSnapshotTests {
     private nonisolated static let directory = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"]
 
     private enum Tab: String, CaseIterable {
-        case general, modes, emailMode, vocabulary, claude, speechModel, privacy
+        case general, modes, emailMode, agentMode, vocabulary, claude, speechModel, privacy
     }
 
     @Test(.enabled(if: directory != nil), arguments: [NSAppearance.Name.aqua, .darkAqua])
@@ -41,6 +41,8 @@ struct SettingsSnapshotTests {
                 view = AnyView(ModesSettingsTab(store: ModeStore(file: nil)))
             case .emailMode:
                 view = AnyView(ModeDetailView(mode: .constant(.email)).frame(width: 480, height: 1300))
+            case .agentMode:
+                view = AnyView(ModeDetailView(mode: .constant(.agentPrompt)).frame(width: 480, height: 700))
             case .vocabulary:
                 let store = VocabularyStore(file: nil)
                 store.vocabulary.replacements = [Replacement(spoken: "voks loop", written: "voxxloop")]

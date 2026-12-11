@@ -24,7 +24,7 @@ Start Dictation                     ⌥Space                            M1
 Write from Instruction              ⌥⇧Space   only while idle         M7
 Insert Last Dictation               ⌃⌥V       disabled until one      M7
 Mode                                     ▸   Automatic (Email) ✓       M4
-                                             Raw, Default, Agent prompt,
+                                             Raw, Default, Agents & IDEs,
                                              Message, Email
 ────────────────────────────────────────
 Recent                                   ▸   last 5 dictations,       M4, only if

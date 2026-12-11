@@ -644,16 +644,6 @@
         }
       }
     },
-    "Agent prompt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agent-Prompt"
-          }
-        }
-      }
-    },
     "Message": {
       "localizations": {
         "de": {
@@ -2010,6 +2000,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nach Updates suchen …"
+          }
+        }
+      }
+    },
+    "Agents & IDEs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agents & IDEs"
+          }
+        }
+      }
+    },
+    "Not installed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht installiert"
           }
         }
       }

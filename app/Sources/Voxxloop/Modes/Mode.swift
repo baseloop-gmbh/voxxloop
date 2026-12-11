@@ -64,11 +64,11 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// Prompts for coding agents outside the terminal.
     static let agentPrompt = Mode(
         id: "agent-prompt",
-        name: String(localized: "Agent prompt"),
+        name: String(localized: "Agents & IDEs"),
         bundleIDs: [
-            "dev.zed.Zed",
-            "com.anthropic.claudefordesktop",
+            "com.microsoft.VSCode",
             "com.todesktop.230313mzl4w4u92",  // Cursor
+            "com.anthropic.claudefordesktop",
         ],
         websites: ["claude.ai", "langdock.com"],
         insertion: .paste,
