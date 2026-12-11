@@ -7,7 +7,7 @@ transcribed on your Mac. If you add an Anthropic API key, Claude tidies up the
 transcript to fit the app you are in: a clear instruction in the terminal, a short
 message in Teams, a proper email in Outlook.
 
-> Status: in development. Nothing to install yet. See `SPEC.md` for the plan.
+> Status: in development. Nothing to install yet. See [`app/SPEC.md`](app/SPEC.md) for the plan.
 
 ## Why another dictation app
 
@@ -25,8 +25,9 @@ message in Teams, a proper email in Outlook.
 
 ```
 brew install xcodegen
-make gen
+cd app
 make build
+make test
 ```
 
 ## Privacy
