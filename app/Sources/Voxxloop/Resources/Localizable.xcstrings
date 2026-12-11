@@ -1843,6 +1843,56 @@
           }
         }
       }
+    },
+    "Model for writing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell zum Schreiben"
+          }
+        }
+      }
+    },
+    "As in Claude settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie in den Claude-Einstellungen"
+          }
+        }
+      }
+    },
+    "Writing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben"
+          }
+        }
+      }
+    },
+    "Removes filler words and fixes punctuation. Writing (replies, rewrites, texts from an instruction) can use a larger model; a mode can name its own. The transcript is sent to the Anthropic API and billed to your API key. The key is stored in your Keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt Füllwörter und korrigiert die Zeichensetzung. Zum Schreiben (Antworten, Umformulierungen, Texte aus einer Anweisung) kann ein größeres Modell dienen; ein Modus kann ein eigenes festlegen. Das Transkript wird an die Anthropic API gesendet und über deinen API-Schlüssel abgerechnet. Der Schlüssel liegt in deinem Schlüsselbund."
+          }
+        }
+      }
+    },
+    "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails. Empty uses the model from the Claude settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Antworten, Umformulierungen und Texte aus einer Anweisung in diesem Modus, etwa ein größeres Modell für E-Mails. Leer heißt: das Modell aus den Claude-Einstellungen."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

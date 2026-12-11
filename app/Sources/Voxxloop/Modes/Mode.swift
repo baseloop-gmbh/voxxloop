@@ -19,6 +19,9 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
     var style = ""
     /// A text the user wrote in that style, for tone and form only.
     var example = ""
+    /// The model for writing in this mode (SPEC section 4, Writing model); empty for the
+    /// one in the Claude settings.
+    var writingModel = ""
 
     var isDefault: Bool { id == Self.defaultID }
 
@@ -132,7 +135,7 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
 
 extension Mode {
     private enum CodingKeys: String, CodingKey {
-        case id, name, bundleIDs, insertion, polish, instructions, contextUse, style, example
+        case id, name, bundleIDs, insertion, polish, instructions, contextUse, style, example, writingModel
     }
 
     /// Fields added after the first release are optional, so modes saved by an older
@@ -148,5 +151,6 @@ extension Mode {
         contextUse = try container.decodeIfPresent(ContextUse.self, forKey: .contextUse) ?? .reference
         style = try container.decodeIfPresent(String.self, forKey: .style) ?? ""
         example = try container.decodeIfPresent(String.self, forKey: .example) ?? ""
+        writingModel = try container.decodeIfPresent(String.self, forKey: .writingModel) ?? ""
     }
 }

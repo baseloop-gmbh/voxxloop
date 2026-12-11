@@ -47,9 +47,9 @@ frontmost app, and lets the user override it for the next dictation.
 | Tab | Symbol | Sections and items | Milestone |
 |---|---|---|---|
 | General | `gearshape` | **Dictation:** shortcut recorder (M1), Globe key (fn) on/off in addition to the shortcut, with hints for Input Monitoring and the macOS 🌐 key setting (M2). Write-from-instruction shortcut, default ⌥⇧Space (M7). Tap and hold both work for either key, so there is no push-to-talk switch. **Speech:** language Automatic / Deutsch / English (M4), microphone (M6). **Startup:** open at login (M4) | M1 |
-| Modes | `rectangle.stack` | List of modes on the left, detail on the right: name, apps (picker of installed apps), insert by pasting or typing, cleanup on/off, instructions, context use reference / instruction | M4, M5 |
+| Modes | `rectangle.stack` | List of modes on the left, detail on the right: name, apps (picker of installed apps), insert by pasting or typing, cleanup on/off, instructions, context use reference / instruction, writing model (M7), websites (M7) | M4, M5 |
 | Vocabulary | `character.book.closed` | **Hints:** one term per line, with a note that short lists work best. **Replacements:** two-column table, spoken form → written form | M4 |
-| Claude | `text.badge.checkmark` | **Cleanup:** on/off with privacy note, API key (stored in the Keychain, shown masked, with a test button), model ID. **Context:** use selected text, always include the clipboard, each with its privacy note | M3, M5 |
+| Claude | `text.badge.checkmark` | **Cleanup:** on/off with privacy note, API key (stored in the Keychain, shown masked, with a test button), model ID for cleanup and for writing (M7). **Context:** use selected text, always include the clipboard, each with its privacy note | M3, M5 |
 | Speech Model | `waveform` | Four Whisper models (large-v3 turbo, its compressed version, small, base) with download size and a one-line trade-off; Download / Use / Delete, which one is in use, storage location with Show in Finder | M6 |
 | Privacy | `hand.raised` | Dictation history on/off (off by default) and Clear History | M4 |
 

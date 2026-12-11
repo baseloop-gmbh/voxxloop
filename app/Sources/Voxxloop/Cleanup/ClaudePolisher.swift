@@ -28,7 +28,11 @@ final class ClaudePolisher: Polisher {
 
     func polish(_ polishRequest: PolishRequest) async throws -> PolishResult {
         guard let key = keyStore.read() else { throw PolisherError.noAPIKey }
-        let model = await MainActor.run { settings.effectiveModel }
+        let model = await MainActor.run {
+            Self.model(
+                for: polishRequest, cleanupModel: settings.effectiveModel,
+                writingModel: settings.effectiveWritingModel)
+        }
         let request = try Self.request(
             key: key,
             model: model,
@@ -101,6 +105,14 @@ final class ClaudePolisher: Polisher {
     }
 
     // MARK: Request
+
+    /// Cleanup uses the cleanup model. Writing uses the mode's writing model, or the
+    /// writing model from the settings.
+    static func model(for request: PolishRequest, cleanupModel: String, writingModel: String) -> String {
+        guard request.isWriting else { return cleanupModel }
+        let own = request.mode.writingModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        return own.isEmpty ? writingModel : own
+    }
 
     private struct Body: Encodable {
         struct Message: Encodable {

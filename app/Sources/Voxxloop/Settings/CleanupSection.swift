@@ -50,6 +50,14 @@ struct CleanupSection: View {
                     .labelsHidden()
                     .multilineTextAlignment(.trailing)
             }
+            LabeledContent("Model for writing") {
+                TextField(
+                    "Model for writing", text: $cleanup.writingModel,
+                    prompt: Text(verbatim: CleanupSettings.defaultModel)
+                )
+                .labelsHidden()
+                .multilineTextAlignment(.trailing)
+            }
 
             if storedKey != nil {
                 LabeledContent {
@@ -66,7 +74,7 @@ struct CleanupSection: View {
             Text("Cleanup")
         } footer: {
             Text(
-                "Removes filler words and fixes punctuation. The transcript is sent to the Anthropic API and billed to your API key. The key is stored in your Keychain."
+                "Removes filler words and fixes punctuation. Writing (replies, rewrites, texts from an instruction) can use a larger model; a mode can name its own. The transcript is sent to the Anthropic API and billed to your API key. The key is stored in your Keychain."
             )
             .settingsFooter()
         }

@@ -61,6 +61,17 @@ struct ModeDetailView: View {
                 .settingsFooter()
             }
 
+            Section {
+                TextField("Model for writing", text: $mode.writingModel, prompt: Text("As in Claude settings"))
+            } header: {
+                Text("Writing")
+            } footer: {
+                Text(
+                    "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails. Empty uses the model from the Claude settings."
+                )
+                .settingsFooter()
+            }
+
             if mode.polish {
                 Section {
                     Picker("Selected text", selection: $mode.contextUse) {

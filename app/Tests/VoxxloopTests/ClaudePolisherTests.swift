@@ -171,4 +171,20 @@ struct ClaudePolisherTests {
             try await makePolisher().polish(PolishRequest(transcript: "shorten this", mode: mode, context: context))
         }
     }
+
+    @Test func writingUsesTheWritingModelAndTheModesOwnFirst() {
+        let context = CapturedContext.make(selection: "Can you come?", clipboard: nil)
+        var mode = Mode.email
+        mode.contextUse = .instruction
+        let cleanup = PolishRequest(transcript: "hi", mode: mode)
+        let reply = PolishRequest(transcript: "say yes", mode: mode, context: context)
+        #expect(ClaudePolisher.model(for: cleanup, cleanupModel: "small", writingModel: "large") == "small")
+        #expect(ClaudePolisher.model(for: reply, cleanupModel: "small", writingModel: "large") == "large")
+
+        mode.writingModel = " own "
+        let ownReply = PolishRequest(transcript: "say yes", mode: mode, context: context)
+        #expect(ClaudePolisher.model(for: ownReply, cleanupModel: "small", writingModel: "large") == "own")
+        let instruction = PolishRequest(transcript: "write Anna", mode: mode, fromInstruction: true)
+        #expect(ClaudePolisher.model(for: instruction, cleanupModel: "small", writingModel: "large") == "own")
+    }
 }
