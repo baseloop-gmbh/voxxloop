@@ -98,6 +98,11 @@ line. That takes about five minutes of speech, so the unit tests cover it.
 | 6.10 | Right after launch, nothing dictated yet | Open the menu | Insert Last Dictation is greyed out | |
 | 6.11 | Any app | Start and stop a dictation; then start one and press Escape | A quiet sound at start and at stop; no stop sound on Escape | |
 | 6.12 | Settings > General, turn Sound at start and stop off | Dictate | No sounds | |
+| 6.13 | Any app | Hold Fn about half a second, release, speak, tap Fn | No "No speech was recognized"; recording goes on after the release and the text is inserted | |
+| 6.14 | Any app | Hold Fn for two seconds while speaking, release | Push-to-talk still works: released means inserted | |
+| 6.15 | Any app, sounds on | Tap Fn and start speaking right at the sound | The first words are in the text | |
+| 6.16 | Settings | Click through all tabs | The window keeps its size; long tabs scroll | |
+| 6.17 | Settings > Modes > Agents & IDEs | Look at the apps | VS Code and Cursor show a generic icon and "Not installed" when missing; no bundle IDs | |
 
 ## 7. Speed
 
