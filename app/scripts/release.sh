@@ -14,7 +14,7 @@ set -eu
 version="${1:-}"
 team="${RELEASE_TEAM_ID:-}"
 profile="${NOTARY_PROFILE:-voxxloop-notary}"
-repo="lnatus/voxxloop"
+repo="baseloop-gmbh/voxxloop"
 feed="https://github.com/$repo/releases/latest/download/appcast.xml"
 
 cd "$(dirname "$0")/.."

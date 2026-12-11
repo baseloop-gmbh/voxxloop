@@ -1,13 +1,13 @@
 # Template for the cask in the Homebrew tap; scripts/release.sh fills in version and
-# checksum. Install: brew install lnatus/tap/voxxloop
+# checksum. Install: brew install baseloop-gmbh/tap/voxxloop
 cask "voxxloop" do
   version "@VERSION@"
   sha256 "@SHA256@"
 
-  url "https://github.com/lnatus/voxxloop/releases/download/v#{version}/voxxloop-#{version}.dmg"
+  url "https://github.com/baseloop-gmbh/voxxloop/releases/download/v#{version}/voxxloop-#{version}.dmg"
   name "voxxloop"
   desc "Local dictation with per-app cleanup by Claude"
-  homepage "https://github.com/lnatus/voxxloop"
+  homepage "https://github.com/baseloop-gmbh/voxxloop"
 
   livecheck do
     url :url

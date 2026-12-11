@@ -62,7 +62,7 @@ targets:
         # Merged with the generated keys: the Sparkle keys Xcode does not know.
         INFOPLIST_FILE: Info.plist
         # The appcast is attached to every GitHub release, so "latest" always has it.
-        SPARKLE_FEED_URL: https://github.com/lnatus/voxxloop/releases/latest/download/appcast.xml
+        SPARKLE_FEED_URL: https://github.com/baseloop-gmbh/voxxloop/releases/latest/download/appcast.xml
         # From Sparkle's generate_keys; the private key stays in the release Mac's
         # Keychain. Empty: the updater stays off and its menu item hidden.
         SPARKLE_PUBLIC_KEY: ""

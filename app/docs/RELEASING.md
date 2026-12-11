@@ -54,8 +54,8 @@ generate_keys -x voxxloop-sparkle-private-key   # store in the password manager,
 
 ### 4. Homebrew tap
 
-Create the public repository `lnatus/homebrew-tap` with a `Casks/` folder. Users then
-install with `brew install lnatus/tap/voxxloop`.
+Create the public repository `baseloop-gmbh/homebrew-tap` with a `Casks/` folder. Users then
+install with `brew install baseloop-gmbh/tap/voxxloop`.
 
 ## Every release
 

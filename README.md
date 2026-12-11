@@ -33,10 +33,10 @@ loaded).
 Once the first release is out:
 
 ```
-brew install lnatus/tap/voxxloop
+brew install baseloop-gmbh/tap/voxxloop
 ```
 
-Or download the DMG from [Releases](https://github.com/lnatus/voxxloop/releases), open it
+Or download the DMG from [Releases](https://github.com/baseloop-gmbh/voxxloop/releases), open it
 and drag voxxloop to Applications. The app is signed and notarized and updates itself.
 
 On first start voxxloop asks for the microphone and for Accessibility (to insert text into
