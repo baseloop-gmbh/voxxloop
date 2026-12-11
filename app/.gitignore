@@ -1,0 +1,19 @@
+# Xcode
+*.xcodeproj
+xcuserdata/
+DerivedData/
+build/
+*.xcresult
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Local
+.env
+*.local.json
+fixtures/private/
+**/.claude/settings.local.json
