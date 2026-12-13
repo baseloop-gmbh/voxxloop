@@ -24,7 +24,11 @@ change to hotkeys, recording or insertion.
 
 ## Rules
 
-- Work milestone by milestone as listed in `SPEC.md` section 10. Do not start a later milestone before the current one builds, passes tests and is committed.
+- Planned work is in `ROADMAP.md` in the repository root, one GitHub issue per feature. Work on one issue at a time per branch or worktree; commits reference it (`Closes #N` when it is done).
+- `main` is always releasable. Push only what builds, passes `make test` and `make lint`, and, for changes to hotkeys, recording or insertion, has passed the key scenario by hand. Unfinished features stay on their branch.
+- Pushing to `main` is not a release. Releases bundle what has collected on `main` and are made deliberately (`docs/RELEASING.md`): fixes soon as a patch version, features batched into the next minor version.
+- Every user-facing change adds a line under "Unreleased" in `CHANGELOG.md` in the same commit.
+- A feature that changes how the app works updates the matching section of `SPEC.md` in the same change.
 - Before using any third-party or Apple API, check its current documentation. Do not rely on remembered signatures for WhisperKit, Sparkle, event taps or the Anthropic API.
 - Do not copy code from other dictation apps. Several are GPL-licensed and this project is MIT. Reading them to understand an approach is fine, reusing their code is not.
 - Keep the pipeline units (`AudioRecorder`, `Transcriber`, `ContextCapture`, `Polisher`, `TextInserter`, `ModeResolver`) behind protocols with fakes for tests. Only `DictationController` knows the whole pipeline.
