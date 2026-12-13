@@ -12,6 +12,8 @@ Website: [voxxloop.com](https://voxxloop.com) · auf Deutsch: [voxxloop.de](http
 > Status: beta, version 0.9.0. Details may still change before 1.0. See
 > [`app/SPEC.md`](app/SPEC.md) for the plan.
 
+See [ROADMAP.md](ROADMAP.md) for planned work.
+
 ## Why another dictation app
 
 - **Open source and free.** MIT-licensed, no account, no subscription.
