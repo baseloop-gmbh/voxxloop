@@ -59,9 +59,12 @@ install with `brew install baseloop-gmbh/tap/voxxloop`.
 
 ## Every release
 
-1. Commit everything; the build number is the commit count, so it always grows.
+1. In `CHANGELOG.md`, turn "Unreleased" into `## x.y.z (YYYY-MM-DD)` and start a new,
+   empty "Unreleased" section above it. Commit everything; the build number is the commit
+   count, so it always grows.
 2. Optional: release notes for the update dialog as Markdown in
-   `app/build/release/updates/voxxloop-x.y.z.md`. They are embedded in the appcast.
+   `app/build/release/updates/voxxloop-x.y.z.md`, taken from the changelog entry. They are
+   embedded in the appcast.
 3. `make release VERSION=x.y.z` (takes a few minutes, mostly notarization).
 4. Install the DMG from `app/build/release/x.y.z/` on the Mac and run the key scenario.
 5. Run the printed commands: tag, GitHub release with the three DMGs and `appcast.xml`,

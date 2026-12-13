@@ -9,10 +9,10 @@ message in Teams, a proper email in Outlook.
 
 Website: [voxxloop.com](https://voxxloop.com) · auf Deutsch: [voxxloop.de](https://voxxloop.de)
 
-> Status: beta, version 0.9.0. Details may still change before 1.0. See
-> [`app/SPEC.md`](app/SPEC.md) for the plan.
+> Status: beta, version 0.9.0. Details may still change before 1.0.
 
-See [ROADMAP.md](ROADMAP.md) for planned work.
+See [ROADMAP.md](ROADMAP.md) for planned work, [CHANGELOG.md](CHANGELOG.md) for what changed
+in each version and [`app/SPEC.md`](app/SPEC.md) for how the app works.
 
 ## Why another dictation app
 
