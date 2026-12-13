@@ -76,6 +76,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await controller.prepare()
             speechModels.refresh()
         }
+        // Without them, German words in the middle of a sentence keep their capital.
+        Task { await WordClassAssets.requestMissing() }
     }
 
     /// Escape cancels only while there is something to cancel, and the menu bar loop
