@@ -10,7 +10,8 @@ making architectural decisions.
 make gen      # regenerate the Xcode project from project.yml (XcodeGen)
 make build    # debug build via xcodebuild
 make test     # unit tests
-make run      # build and launch
+make run      # build and launch from the build folder
+make install  # build, replace /Applications/voxxloop.app with it and launch
 make lint     # swift-format lint
 ```
 
@@ -45,8 +46,10 @@ Microphone capture, global hotkeys, the overlay and insertion into other apps ne
 a human at the machine. When a change touches them:
 
 1. Build and run the unit tests.
-2. State exactly what to try by hand and what the expected result is.
-3. Do not report the change as working until the user has confirmed it.
+2. Run `make install`, so the user can test right away in the app they always use, with
+   the same path and signature and so the same permissions.
+3. State exactly what to try by hand and what the expected result is.
+4. Do not report the change as working until the user has confirmed it.
 
 ## Conventions
 

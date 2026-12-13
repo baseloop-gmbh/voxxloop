@@ -31,7 +31,7 @@ XCODEBUILD := xcodebuild \
 	-derivedDataPath $(DERIVED) \
 	-onlyUsePackageVersionsFromResolvedFile
 
-.PHONY: gen resolve build test snapshots run lint format clean timings release
+.PHONY: gen resolve build test snapshots run install lint format clean timings release
 
 gen:
 	xcodegen generate --quiet
@@ -57,6 +57,19 @@ snapshots: gen
 	TEST_RUNNER_SNAPSHOT_DIR=$(CURDIR)/build/snapshots $(XCODEBUILD) $(SIGNING) test \
 		-only-testing:VoxxloopTests/SettingsSnapshotTests -only-testing:VoxxloopTests/OverlaySnapshotTests \
 		-only-testing:VoxxloopTests/OnboardingSnapshotTests
+
+# Puts the debug build in place of /Applications/voxxloop.app and starts it. One path
+# and one signature, so macOS keeps the permissions and the prepared speech model
+# between builds. Needs SIGN_IDENTITY in Local.mk: an ad-hoc signature changes with
+# every build and macOS would ask for the permissions again.
+install: build
+ifndef SIGN_IDENTITY
+	$(error Set SIGN_IDENTITY and TEAM_ID in Local.mk first)
+endif
+	@pkill -x voxxloop && while pgrep -x voxxloop >/dev/null; do sleep 0.1; done || true
+	rm -rf /Applications/voxxloop.app
+	ditto $(APP) /Applications/voxxloop.app
+	open /Applications/voxxloop.app
 
 run: build
 	@pkill -x voxxloop && while pgrep -x voxxloop >/dev/null; do sleep 0.1; done || true

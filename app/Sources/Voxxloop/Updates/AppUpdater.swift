@@ -28,7 +28,12 @@ final class AppUpdater {
     @ObservationIgnored private var observation: NSKeyValueObservation?
 
     init(bundle: Bundle = .main) {
-        isAvailable = Self.isConfigured(info: bundle.infoDictionary ?? [:])
+        #if DEBUG
+            // A debug build installed in place of the release would update itself to it.
+            isAvailable = false
+        #else
+            isAvailable = Self.isConfigured(info: bundle.infoDictionary ?? [:])
+        #endif
         controller =
             isAvailable
             ? SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)

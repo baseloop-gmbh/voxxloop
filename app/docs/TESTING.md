@@ -8,7 +8,7 @@ Mark each row ✅ or ❌, and for ❌ write one line about what happened instead
 
 ## Before you start
 
-1. `make run`. Microphone, Accessibility and Input Monitoring are granted, the Globe key
+1. `make install`. Microphone, Accessibility and Input Monitoring are granted, the Globe key
    (fn) is on in Settings > General, the menu says Ready.
 2. Cleanup is on with a working API key (Settings > Claude), Use selected text is on.
 3. Copy the word `CLIPBOARD-CHECK` somewhere, so you can see whether the clipboard is
