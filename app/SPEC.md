@@ -36,7 +36,7 @@ supported as a second style, but the product is designed around toggle, because 
 main use case is speaking for a while without holding a key.
 
 1. First launch: a setup guide walks through Microphone, Accessibility, the dictation key (⌥Space or Fn, with Input Monitoring and the macOS Globe key setting when Fn needs them), an optional Anthropic API key, and a field to try the first dictation once the speech model is ready (it downloads in the background from launch). Closing the guide counts as done; it stays available from the menu as Setup Guide.
-2. User taps the dictation key (⌥Space, which the user can change, and the Fn/Globe key once switched on in Settings; onboarding in M4 offers Fn). Recording starts on the key press. A soft glow along the bottom edge of the screen pulses with the voice, so it is clear that recording is on, without covering anything. A small label above it names the mode, unless it is the default mode, and shows notices such as "the text is on the clipboard".
+2. User taps the dictation key (⌥Space, which the user can change, and the Fn/Globe key once switched on in Settings; onboarding offers Fn). Recording starts on the key press. A soft glow along the bottom edge of the screen pulses with the voice, so it is clear that recording is on, without covering anything. A small label above it names the mode, unless it is the default mode, and shows notices such as "the text is on the clipboard".
 3. User speaks, for as long as needed (hard limit 10 minutes).
 4. User taps the key again. The glow turns calm and paler while transcribing, and while polishing if the mode uses cleanup.
 5. Text is inserted **at the cursor** of the frontmost app, after whatever is already there. Overlay disappears. Nothing is sent or submitted; the user presses Enter themselves.
@@ -119,7 +119,7 @@ The planned structure of the menu bar menu and the settings window is in `docs/U
 
 - Swift 6, SwiftUI, `MenuBarExtra`. Minimum macOS 14, Apple Silicon only.
 - Swift Package Manager for dependencies. Project file generated from `project.yml` (XcodeGen) so it never has to be edited by hand.
-- Speech: WhisperKit (Core ML Whisper models, MIT) as the default engine, multilingual model so German and English in the same sentence work. Keep `Transcriber` a protocol so a second engine (whisper.cpp, Parakeet, Apple on-device speech) can be compared in M6 on real dictation samples.
+- Speech: WhisperKit (Core ML Whisper models, MIT) as the default engine, multilingual model so German and English in the same sentence work. Keep `Transcriber` a protocol so a second engine (whisper.cpp, Parakeet, Apple on-device speech) can be compared on real dictation samples.
 - Claude: plain `URLSession` against the Messages API with streaming. No SDK dependency.
 - Not sandboxed, hardened runtime enabled, notarized.
 
@@ -346,25 +346,15 @@ Each permission screen explains the reason in one sentence and detects when it h
 | Idle memory, model loaded | state the measured number in the README |
 | Idle CPU | 0% |
 
-Measure with signposts from the first milestone on and print timings in debug builds.
+Measure with signposts and print timings in debug builds.
 Timings are also logged (never text), and `make timings` summarises them against these
 targets.
 
-## 10. Milestones
+## 10. Roadmap
 
-Each milestone ends with a working app that is committed and tagged.
-
-| # | Scope | Done when |
-|---|---|---|
-| M0 | Project skeleton, `project.yml`, menu bar icon, build and test from the command line, CI on GitHub Actions | `make build` and `make test` pass locally and in CI |
-| M1 | Toggle recording with a shortcut the user can change in a minimal settings window (default ⌥Space), recording, WhisperKit transcription, insertion via paste | Dictating into TextEdit works end to end, and the key scenario in section 2 works in Ghostty |
-| M2 | Overlay status text (mode, notices; the glow itself came with M1), cancel with Escape, Fn/Globe hotkey, hold as push-to-talk, Terminal mode with typed insertion | The flow in section 2 works |
-| M3 | Claude cleanup with streaming, fixed rules, length guard, timeout fallback, Keychain | Dictated questions are cleaned up, not answered |
-| M4 | Modes per app, vocabulary, settings window, onboarding | A new user gets from download to first dictation without reading docs |
-| M5 | Context from selection and clipboard, `contextUse` per mode, the two settings, personal style per mode (section 4) | In Outlook, selecting an email and saying "answer this with a polite no and say why" inserts a fitting reply; with nothing selected nothing changes; a style with greeting and sign-off in the Email mode shows up in dictated emails; the key scenario still works |
-| M6 | Insertion hardening across the test matrix, device-change handling, model picker | Test matrix in `docs/TESTING.md` is green |
-| M7 | Writing from an instruction (second shortcut), writing model per mode, modes for websites, insert the last dictation again, sounds at start and stop | "Schreib Anna, dass ich Donnerstag komme" with ⌥⇧Space in Mail inserts a finished message in the Email style; a dictation on claude.ai in Chrome uses the Agents & IDEs mode; the key scenario still works |
-| M8 | Signing, notarization, auto-update, GitHub Release, Homebrew cask, website page | A stranger can install it with one command |
+Planned work is in [`ROADMAP.md`](../ROADMAP.md), one GitHub issue per feature with its
+scope and completion criteria. When a feature lands, the other sections are updated in the
+same change, so this document always describes the app as it is on `main`.
 
 ## 11. Testing
 
@@ -382,9 +372,3 @@ Each milestone ends with a working app that is committed and tagged.
 - Requires an Apple Developer Program membership for signing.
 - Versions start at 0.9.0. Everything below 1.0 is a beta, said in the release title and on the
   website; GitHub's pre-release flag is not used, because `releases/latest` skips it.
-
-## 13. Open questions
-
-- Whether to offer Apple's on-device speech API as a second engine on macOS 26 and later (no model download, smaller app).
-- Whether cleanup should also support other providers, or stay Claude-only as the project's identity.
-- A single modifier key (right ⌥ or right ⌘ alone) as an alternative for keyboards without Fn.

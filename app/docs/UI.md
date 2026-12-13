@@ -1,7 +1,7 @@
 # Menu and settings: planned structure
 
-What the menu bar menu and the settings window will contain once all milestones in
-`SPEC.md` section 10 are done. Each item names the milestone that brings it.
+What the menu bar menu and the settings window contain. M1 to M8 name the milestone of
+the plan up to 0.9.0 that brought each item.
 
 Nothing appears before it works: no empty tabs, no disabled "coming soon" items. While
 only one settings pane exists, the window shows it without a tab bar.

@@ -1,8 +1,8 @@
 # Test matrix
 
 Microphone, hotkeys, the overlay and insertion into other apps can only be checked by
-hand. Run this matrix before tagging a milestone and after any change to hotkeys,
-recording, context capture or insertion. M6 is done when every row is ✅.
+hand. Run this matrix before a release and after any change to hotkeys, recording,
+context capture or insertion.
 
 Mark each row ✅ or ❌, and for ❌ write one line about what happened instead.
 
