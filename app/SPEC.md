@@ -303,7 +303,11 @@ inserting, the focused element is checked through the Accessibility API:
   anyway and also left on the clipboard instead of restoring it, so it is never lost.
 
 When recording starts, the frontmost app is asked to build its accessibility tree
-(`AXManualAccessibility`), so that Electron apps report their text fields.
+(`AXManualAccessibility`), so that Electron apps report their text fields. Chromium-based
+apps such as the new Teams ignore that and report a focused element only while
+`AXEnhancedUserInterface` is on. When nothing has focus, voxxloop switches that on for the
+frontmost app, waits up to 300 ms for a focused element, inserts, and switches it off
+again, because it slows down the app's window animations.
 
 Known problem cases, all in the test matrix in `docs/TESTING.md`:
 

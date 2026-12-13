@@ -17,6 +17,7 @@ struct SystemTextInserterTests {
         secureInput: Bool = false,
         focusedApp: String? = nil,
         accessibility: Bool = true,
+        revealFocus: @escaping @MainActor () async -> RevealedFocus? = { nil },
         _ body: @MainActor (SystemTextInserter, Recorder, NSPasteboard) async throws -> Void
     ) async rethrows {
         let pasteboard = NSPasteboard.withUniqueName()
@@ -49,7 +50,8 @@ struct SystemTextInserterTests {
             wakeTarget: {},
             isSecureInputEnabled: { secureInput },
             isAccessibilityGranted: { accessibility },
-            focusedAppBundleID: { focusedApp }
+            focusedAppBundleID: { focusedApp },
+            revealFocus: revealFocus
         )
         try await body(inserter, recorder, pasteboard)
     }
@@ -210,6 +212,28 @@ struct SystemTextInserterTests {
         try await withInserter(focus: .otherElement, focusedApp: "com.mitchellh.ghostty") { inserter, recorder, _ in
             try await inserter.insert("Hello", method: .paste)
             #expect(recorder.pasted == ["Hello"])
+        }
+    }
+
+    @Test func aTextFieldRevealedOnRequestGetsTheText() async throws {
+        var restored = 0
+        try await withInserter(
+            focus: .nothing,
+            revealFocus: { RevealedFocus(state: .textInput, context: .atStart, restore: { restored += 1 }) }
+        ) { inserter, recorder, _ in
+            try await inserter.insert("Hello", method: .paste)
+            #expect(recorder.pasted == ["Hello"])
+        }
+        #expect(restored == 1)
+    }
+
+    @Test func nothingRevealedLeavesTheTextOnTheClipboard() async throws {
+        await withInserter(focus: .nothing, revealFocus: { nil }) { inserter, recorder, pasteboard in
+            await #expect(throws: TextInserterError.noFocusedField) {
+                try await inserter.insert("Hello", method: .paste)
+            }
+            #expect(recorder.pasted.isEmpty)
+            #expect(pasteboard.string(forType: .string) == "Hello")
         }
     }
 }

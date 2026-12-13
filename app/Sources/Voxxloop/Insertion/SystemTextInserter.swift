@@ -22,6 +22,7 @@ final class SystemTextInserter: TextInserter {
     private let isSecureInputEnabled: @MainActor () -> Bool
     private let isAccessibilityGranted: @MainActor () -> Bool
     private let focusedAppBundleID: @MainActor () -> String?
+    private let revealFocus: @MainActor () async -> RevealedFocus?
 
     init(
         paster: PasteboardTextInserter = PasteboardTextInserter(),
@@ -32,7 +33,8 @@ final class SystemTextInserter: TextInserter {
         wakeTarget: @escaping @MainActor () -> Void = { TargetAppAccessibility.wakeFrontmostApp() },
         isSecureInputEnabled: @escaping @MainActor () -> Bool = { SecureInput.isEnabled },
         isAccessibilityGranted: @escaping @MainActor () -> Bool = { AccessibilityPermission.isGranted },
-        focusedAppBundleID: @escaping @MainActor () -> String? = { FocusedTextReader.focusedAppBundleID() }
+        focusedAppBundleID: @escaping @MainActor () -> String? = { FocusedTextReader.focusedAppBundleID() },
+        revealFocus: @escaping @MainActor () async -> RevealedFocus? = { await EnhancedAccessibility.revealFocus() }
     ) {
         self.paster = paster
         self.typer = typer
@@ -43,6 +45,7 @@ final class SystemTextInserter: TextInserter {
         self.isSecureInputEnabled = isSecureInputEnabled
         self.isAccessibilityGranted = isAccessibilityGranted
         self.focusedAppBundleID = focusedAppBundleID
+        self.revealFocus = revealFocus
     }
 
     func prepareTarget() {
@@ -62,7 +65,14 @@ final class SystemTextInserter: TextInserter {
 
         // With nothing focused, a paste or keystrokes would go nowhere and the text would
         // be lost.
-        let focus = focusState()
+        var focus = focusState()
+        // Some apps, such as the new Teams, describe their text field only on request.
+        var revealed: RevealedFocus?
+        if focus == .nothing, let found = await revealFocus() {
+            revealed = found
+            focus = found.state
+        }
+        defer { revealed?.restore() }
         guard focus != .nothing else {
             ClipboardFallback.leave(text, on: pasteboard)
             Log.insertion.info("Nothing focused, text left on the pasteboard")
@@ -81,7 +91,7 @@ final class SystemTextInserter: TextInserter {
 
         // Terminals do not report what is before the cursor. A space is needed after
         // text pasted into the prompt and harmless at an empty one.
-        let context = cursorContext()
+        let context = revealed?.context ?? cursorContext()
         let continued = SentenceStart.adjust(text, after: context)
         let needsSpace = LeadingSpace.isNeeded(before: continued, context: context, whenUnknown: method == .type)
         let spaced = needsSpace ? " " + continued : continued

@@ -30,10 +30,10 @@ enum FocusedTextReader {
         return NSWorkspace.shared.frontmostApplication?.bundleIdentifier
     }
 
+    /// - Parameter app: Ask this app for its focused element instead of the system.
     @MainActor
-    static func focusState() -> FocusState {
-        let systemWide = AXUIElementCreateSystemWide()
-        AXUIElementSetMessagingTimeout(systemWide, timeout)
+    static func focusState(in app: pid_t? = nil) -> FocusState {
+        let systemWide = root(app)
 
         var focused: CFTypeRef?
         let error = AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused)
@@ -72,10 +72,10 @@ enum FocusedTextReader {
         return .otherElement
     }
 
+    /// - Parameter app: Ask this app for its focused element instead of the system.
     @MainActor
-    static func cursorContext() -> CursorContext {
-        let systemWide = AXUIElementCreateSystemWide()
-        AXUIElementSetMessagingTimeout(systemWide, timeout)
+    static func cursorContext(in app: pid_t? = nil) -> CursorContext {
+        let systemWide = root(app)
 
         guard
             let focused = copyAttribute(kAXFocusedUIElementAttribute, of: systemWide),
@@ -127,6 +127,13 @@ enum FocusedTextReader {
         // A start inside a surrogate pair moves to the next whole character.
         let startIndex = String.Index(start, within: value) ?? value.index(after: start)
         return String(value[startIndex..<endIndex])
+    }
+
+    /// Where to ask for the focused element: the whole system, or one app.
+    private static func root(_ app: pid_t?) -> AXUIElement {
+        let element = app.map(AXUIElementCreateApplication) ?? AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(element, timeout)
+        return element
     }
 
     private static func copyAttribute(_ name: String, of element: AXUIElement) -> CFTypeRef? {
