@@ -130,6 +130,20 @@ fi
 curl -fsL "$feed" -o "$updates/appcast.xml" 2>/dev/null || rm -f "$updates/appcast.xml"
 # Embedded: as a separate file the notes would have to be uploaded and linked per release.
 "$sparkle/generate_appcast" --embed-release-notes --download-url-prefix "https://github.com/$repo/releases/download/v$version/" "$updates"
+# The prefix applies to every item, also the earlier ones still in the feed. Their files
+# stay in their own releases, so their links go back to their own version's tag.
+awk -v v="$version" '
+/<item>/ { short = "" }
+/<sparkle:shortVersionString>/ { short = $0; sub(/.*<sparkle:shortVersionString>/, "", short); sub(/<.*/, "", short) }
+short != "" && short != v { gsub("/download/v" v "/", "/download/v" short "/") }
+{ print }' "$updates/appcast.xml" >"$updates/appcast.fixed.xml"
+mv "$updates/appcast.fixed.xml" "$updates/appcast.xml"
+# What the feed links in this release: the update DMG and the deltas from earlier versions.
+feed_files=""
+for name in $(grep -o "/download/v$version/[^\"]*" "$updates/appcast.xml" | sed 's#.*/##' | sort -u); do
+    [ -f "$updates/$name" ] || fail "the appcast links $name, which is not in $updates"
+    feed_files="$feed_files \"$updates/$name\""
+done
 
 # Versions below 1.0 are betas: the title says so, but the release must not be marked
 # as a pre-release, or releases/latest skips it and the update feed and download break.
@@ -149,7 +163,7 @@ cat <<DONE
 Release $version is ready in $out. Check it, then publish:
 
   git tag -a v$version -m "voxxloop $version" && git push origin v$version
-  gh release create v$version "$dmg" "$out/voxxloop.dmg" "$update" "$updates/appcast.xml" --repo $repo --title "$title" --notes "..."
+  gh release create v$version "$dmg" "$out/voxxloop.dmg"$feed_files "$updates/appcast.xml" --repo $repo --title "$title" --notes "..."
   cp "$out/voxxloop.rb" <homebrew-tap>/Casks/voxxloop.rb   # then commit and push the tap
 
 Release notes for the update dialog: put them in $updates/voxxloop-$version.md before running this.

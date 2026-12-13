@@ -67,7 +67,8 @@ install with `brew install baseloop-gmbh/tap/voxxloop`.
    embedded in the appcast.
 3. `make release VERSION=x.y.z` (takes a few minutes, mostly notarization).
 4. Install the DMG from `app/build/release/x.y.z/` on the Mac and run the key scenario.
-5. Run the printed commands: tag, GitHub release with the three DMGs and `appcast.xml`,
+5. Run the printed commands: tag, GitHub release with the three DMGs, the delta files the
+   appcast links and `appcast.xml`,
    cask into the tap.
 
 The appcast is read from `releases/latest/download/appcast.xml`. Every release must carry
@@ -83,6 +84,7 @@ download counts tell them apart without any tracking in the app or on the websit
 | `voxxloop.dmg` | the website's download button (`releases/latest/download/voxxloop.dmg`) | new downloads from the website |
 | `voxxloop-x.y.z.dmg` | the Homebrew cask | installs and upgrades through Homebrew |
 | `voxxloop-x.y.z-update.dmg` | Sparkle, through the appcast | updates installed from the app |
+| `voxxloopN-M.delta` | Sparkle, instead of the update DMG for a copy at build M | updates installed from the app |
 | `appcast.xml` | every running copy, about once a day | update checks: roughly how many copies are in use |
 
 The counts are totals per file and release, without dates:
