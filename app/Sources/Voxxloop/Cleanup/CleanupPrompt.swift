@@ -106,11 +106,29 @@ enum CleanupPrompt {
                 writing ? "How the text should read:\n\(mode.instructions)" : "How to clean up:\n\(mode.instructions)")
         }
         parts.append(contentsOf: style(of: mode))
+        if let code = mode.outputLanguageCode {
+            parts.append(outputLanguage(TextLanguage(code: code).englishName, writing: writing))
+        }
         let terms = vocabulary.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if !terms.isEmpty {
             parts.append("Spell these terms exactly like this: \(terms.joined(separator: ", "))")
         }
         return parts.joined(separator: "\n\n")
+    }
+
+    /// The mode's output language (SPEC section 4, Output language). It takes the place of
+    /// the language rule in the fixed rules.
+    static func outputLanguage(_ name: String, writing: Bool) -> String {
+        writing
+            ? """
+            Language: write the result in \(name), unless the transcript asks for another language. \
+            This replaces the language rule above.
+            """
+            : """
+            Language: output the cleaned text in \(name). If the transcript is in another language, \
+            translate it faithfully while cleaning it up. This replaces the rule about keeping the \
+            language of the transcript.
+            """
     }
 
     /// The user's personal style and example, if the mode has them (SPEC section 4).

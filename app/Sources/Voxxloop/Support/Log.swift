@@ -13,6 +13,7 @@ enum Log {
     static let hotkey = Logger(subsystem: subsystem, category: "hotkey")
     static let cleanup = Logger(subsystem: subsystem, category: "cleanup")
     static let settings = Logger(subsystem: subsystem, category: "settings")
+    static let quickActions = Logger(subsystem: subsystem, category: "quickactions")
 
     static let signposter = OSSignposter(subsystem: subsystem, category: .pointsOfInterest)
 

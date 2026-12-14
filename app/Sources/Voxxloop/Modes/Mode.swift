@@ -25,6 +25,16 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// The model for writing in this mode (SPEC section 4, Writing model); empty for the
     /// one in the Claude settings.
     var writingModel = ""
+    /// The language Claude writes the text in: a language code, or `sameAsInput` for the
+    /// language that was spoken.
+    var outputLanguage = Mode.sameAsInput
+
+    static let sameAsInput = "same-as-input"
+
+    /// The code of the output language, if the mode names one.
+    var outputLanguageCode: String? {
+        outputLanguage == Self.sameAsInput || outputLanguage.isEmpty ? nil : outputLanguage
+    }
 
     var isDefault: Bool { id == Self.defaultID }
 
@@ -142,6 +152,7 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
 extension Mode {
     private enum CodingKeys: String, CodingKey {
         case id, name, bundleIDs, websites, insertion, polish, instructions, contextUse, style, example, writingModel
+        case outputLanguage
     }
 
     /// Fields added after the first release are optional, so modes saved by an older
@@ -163,5 +174,6 @@ extension Mode {
         style = try container.decodeIfPresent(String.self, forKey: .style) ?? ""
         example = try container.decodeIfPresent(String.self, forKey: .example) ?? ""
         writingModel = try container.decodeIfPresent(String.self, forKey: .writingModel) ?? ""
+        outputLanguage = try container.decodeIfPresent(String.self, forKey: .outputLanguage) ?? Mode.sameAsInput
     }
 }

@@ -39,11 +39,20 @@ final class DictationController {
     /// What the user had selected or copied when the current dictation started, once
     /// read. Never logged or stored.
     private(set) var context: CapturedContext?
+    /// Whether the current recording is a spoken correction for a quick action: it is
+    /// transcribed and handed over, not cleaned up or inserted.
+    private(set) var isListeningForAction = false
     /// The text of the last dictation, for Insert Last Dictation. In memory only.
     private(set) var lastText: String?
     /// Called with every dictation that was inserted or left on the clipboard, for the
     /// history.
     @ObservationIgnored var onInserted: (@MainActor (InsertedDictation) -> Void)?
+    /// Asked with the transcript when text was selected during a dictation. Returns
+    /// `true` if what was said is the name of a quick action, which then runs on the
+    /// selection instead of the dictation (SPEC section 13).
+    @ObservationIgnored var onSpokenAction: (@MainActor (String, CapturedContext) -> Bool)?
+    /// Receives the result of the recording started with `listen`.
+    @ObservationIgnored private var spokenReceiver: (@MainActor (SpokenInputResult) async -> Void)?
 
     /// The microphone loudness while recording, for the overlay.
     var levelMeter: AudioLevelMeter { recorder.levelMeter }
@@ -142,6 +151,19 @@ final class DictationController {
     /// - Parameter writing: What is said is an instruction to write a text (SPEC
     ///   section 2, Writing from an instruction), not text to be inserted.
     func start(writing: Bool = false) async {
+        await begin(writing: writing, receiver: nil)
+    }
+
+    /// Starts a recording whose transcript goes to `receive` instead of into the app.
+    func listen(_ receive: @escaping @MainActor (SpokenInputResult) async -> Void) async {
+        guard state.isFinished, transcriberStatus == .ready else {
+            await receive(.failed(Self.message(for: DictationError.modelNotReady)))
+            return
+        }
+        await begin(writing: false, receiver: receive)
+    }
+
+    private func begin(writing: Bool, receiver: (@MainActor (SpokenInputResult) async -> Void)?) async {
         guard state.isFinished else { return }
         guard transcriberStatus == .ready else {
             state = .failed(Self.message(for: DictationError.modelNotReady))
@@ -156,14 +178,22 @@ final class DictationController {
         session += 1
         let current = session
         let start = ContinuousClock.now
-        // Woken first, so that a browser reports the page the mode may depend on.
-        inserter.prepareTarget()
-        mode = modeResolver.currentMode()
+        spokenReceiver = receiver
+        isListeningForAction = receiver != nil
         active = settings()
         notice = nil
         context = nil
         isWritingFromInstruction = writing
-        contextTask = startContextCapture(for: current)
+        if receiver == nil {
+            // Woken first, so that a browser reports the page the mode may depend on.
+            inserter.prepareTarget()
+            mode = modeResolver.currentMode()
+            contextTask = startContextCapture(for: current)
+        } else {
+            // A correction is about the result shown, not about the app: no mode, no context.
+            mode = nil
+            contextTask = nil
+        }
         state = .recording
         Log.dictation.info("State: recording (mode \(self.mode?.id ?? "", privacy: .public))")
 
@@ -231,9 +261,24 @@ final class DictationController {
             return
         }
 
+        if let receive = takeReceiver() {
+            state = .idle
+            Log.dictation.info("State: idle (correction handed over)")
+            await receive(.transcript(transcript))
+            return
+        }
         let captured = await contextTask?.value ?? .empty
         contextTask = nil
         guard current == session else { return }
+        // The name of a quick action, said with text selected, runs that action.
+        if !isWritingFromInstruction, captured.selection != nil, let onSpokenAction,
+            onSpokenAction(transcript, captured)
+        {
+            state = .idle
+            context = nil
+            Log.dictation.info("State: idle (quick action named)")
+            return
+        }
 
         // `nil`: writing from context failed and has already been reported.
         guard let result = await polishIfWanted(transcript, context: captured) else { return }
@@ -304,22 +349,27 @@ final class DictationController {
         state = .idle
         contextTask = nil
         context = nil
+        let receive = takeReceiver()
         await recorder.cancel()
         Log.dictation.info("State: idle (discarded)")
+        await receive?(.cancelled)
     }
 
     /// Cancels a recording or a running transcription. Nothing is inserted.
     func cancel() async {
+        // A cancelled correction leaves the quick action's own overlay to say so.
+        let receive = takeReceiver()
+        let ended: DictationState = receive == nil ? .cancelled : .idle
         switch state {
         case .recording:
             autoStopTask?.cancel()
             autoStopTask = nil
             session += 1
-            state = .cancelled
+            state = ended
             await recorder.cancel()
         case .transcribing, .polishing, .writing:
             session += 1
-            state = .cancelled
+            state = ended
         case .idle, .inserting, .cancelled, .failed:
             return
         }
@@ -327,6 +377,16 @@ final class DictationController {
         contextTask = nil
         context = nil
         Log.dictation.info("State: cancelled")
+        await receive?(.cancelled)
+    }
+
+    /// The receiver of a spoken correction, if this recording is one. It is called once.
+    private func takeReceiver() -> (@MainActor (SpokenInputResult) async -> Void)? {
+        defer {
+            spokenReceiver = nil
+            isListeningForAction = false
+        }
+        return spokenReceiver
     }
 
     /// Cleans up the transcript if the mode asks for it and cleanup can run. Whatever
@@ -429,8 +489,14 @@ final class DictationController {
 
     private func fail(with error: any Error) {
         let message = Self.message(for: error)
-        state = .failed(message)
         Log.dictation.error("State: failed (\(String(describing: type(of: error)), privacy: .public))")
+        // A failed correction is reported in the quick action's overlay.
+        if let receive = takeReceiver() {
+            state = .idle
+            Task { await receive(.failed(message)) }
+            return
+        }
+        state = .failed(message)
     }
 
     private static func message(for error: any Error) -> String {

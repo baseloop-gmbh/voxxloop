@@ -45,6 +45,101 @@ struct OverlaySnapshotTests {
         }
     }
 
+    /// The capsule and the cards of a quick action over a light and a dark backdrop.
+    @Test(.enabled(if: directory != nil), arguments: [NSAppearance.Name.aqua, .darkAqua])
+    func rendersQuickActions(_ appearance: NSAppearance.Name) async throws {
+        let directory = try #require(Self.directory)
+        let translate = QuickAction.translate
+        let direction = TranslationDirection(source: "de", target: "en", languages: ["de", "en"])
+        let german =
+            "Hallo zusammen, das Meeting verschiebt sich auf Montag um 10 Uhr. Bitte gebt kurz Bescheid, ob das passt."
+        let english =
+            "Hi everyone, the meeting is moving to Monday at 10 am. Please let me know briefly whether that works."
+        var translated = QuickActionSession(action: translate, direction: direction, original: german)
+        translated.versions = [
+            QuickActionVersion(id: 1, action: translate, direction: direction, origin: .action, text: english),
+            QuickActionVersion(id: 2, action: translate, direction: direction, origin: .again, text: english),
+            QuickActionVersion(
+                id: 3, action: translate, direction: direction, origin: .refinement("lockerer"),
+                text: "Hey all, the meeting moves to Monday at 10. Shout if that doesn't work."),
+        ]
+        translated.shown = 2
+        let fixed = QuickActionVersion(
+            id: 1, action: .fixSpelling, direction: nil, origin: .action,
+            text: "Dear all, the meeting has moved to Monday at 10 o'clock. Please let me know if that suits you.")
+        let misspelled =
+            "Dear all, the meeting is moved to monday at 10 o clock. Please let me know if that suites you."
+
+        let views: [(String, AnyView)] = [
+            ("running", AnyView(QuickActionCapsuleView(text: "Translate · Deutsch → English · Anthropic API"))),
+            (
+                "done",
+                AnyView(QuickActionCapsuleView(text: "Translated", buttons: [.undo, .again, .changes]))
+            ),
+            (
+                "undone",
+                AnyView(QuickActionCapsuleView(text: "Original text restored", buttons: [.redo]))
+            ),
+            (
+                "preview",
+                AnyView(
+                    VStack(spacing: 10) {
+                        QuickActionPreviewCard(session: translated)
+                        QuickActionCapsuleView(text: "3 versions · Anthropic API")
+                    })
+            ),
+            (
+                "refine",
+                AnyView(
+                    VStack(spacing: 10) {
+                        QuickActionPreviewCard(session: translated, isListening: true)
+                        QuickActionCapsuleView(text: "Refine · Say what to change")
+                    })
+            ),
+            (
+                "changes",
+                AnyView(
+                    VStack(spacing: 10) {
+                        QuickActionChangesCard(original: misspelled, version: fixed)
+                        QuickActionCapsuleView(
+                            text: "Text replaced", buttons: [.undo, .again, .changes], card: .changes)
+                    })
+            ),
+            (
+                "changes-translation",
+                AnyView(QuickActionChangesCard(original: german, version: translated.versions[0]))
+            ),
+            (
+                "again-menu",
+                AnyView(
+                    VStack(spacing: 10) {
+                        QuickActionAgainMenu(actions: [.fixSpelling, .shorten, .makeFormal])
+                        QuickActionCapsuleView(
+                            text: "Translated", buttons: [.undo, .again, .changes], card: .againMenu)
+                    })
+            ),
+        ]
+        for (name, view) in views {
+            let content = view.padding(24).fixedSize()
+                .background(appearance == .darkAqua ? Color(white: 0.12) : Color(white: 0.96))
+            let hosting = NSHostingView(rootView: content)
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 600, height: 300), styleMask: [.borderless],
+                backing: .buffered, defer: false)
+            window.appearance = NSAppearance(named: appearance)
+            window.contentView = hosting
+            window.setContentSize(hosting.fittingSize)
+            hosting.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(300))
+
+            let rep = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+            hosting.cacheDisplay(in: hosting.bounds, to: rep)
+            let png = try #require(rep.representation(using: .png, properties: [:]))
+            let suffix = appearance == .darkAqua ? "dark" : "light"
+            try png.write(to: URL(filePath: directory).appending(path: "quickaction-\(name)-\(suffix).png"))
+        }
+    }
+
     /// The menu bar loop in its states, enlarged, on a light and a dark menu bar.
     @Test(.enabled(if: directory != nil))
     func rendersMenuBarLoop() throws {

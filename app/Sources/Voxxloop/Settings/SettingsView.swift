@@ -12,6 +12,7 @@ struct SettingsView: View {
     let sounds: DictationSounds
     let updater: AppUpdater
     let modes: ModeStore
+    let quickActions: QuickActionStore
     let vocabulary: VocabularyStore
     let cleanup: CleanupSettings
     let apiKeys: any APIKeyStore
@@ -52,6 +53,8 @@ struct SettingsView: View {
                 updater: updater)
         case .modes:
             ModesSettingsTab(store: modes)
+        case .quickActions:
+            QuickActionsSettingsTab(store: quickActions)
         case .vocabulary:
             VocabularySettingsTab(store: vocabulary)
         case .claude:

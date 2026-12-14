@@ -35,6 +35,7 @@ struct VoxxloopApp: App {
                 sounds: appDelegate.sounds,
                 updater: appDelegate.updater,
                 modes: appDelegate.modes,
+                quickActions: appDelegate.quickActionStore,
                 vocabulary: appDelegate.vocabulary,
                 cleanup: appDelegate.cleanup,
                 apiKeys: appDelegate.apiKeys,

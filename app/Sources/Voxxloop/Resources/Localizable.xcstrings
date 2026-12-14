@@ -2203,6 +2203,816 @@
           }
         }
       }
+    },
+    "Translate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzen"
+          }
+        }
+      }
+    },
+    "Fix spelling and grammar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtschreibung korrigieren"
+          }
+        }
+      }
+    },
+    "Shorten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kürzen"
+          }
+        }
+      }
+    },
+    "Make formal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Förmlich formulieren"
+          }
+        }
+      }
+    },
+    "New Translation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Übersetzung"
+          }
+        }
+      }
+    },
+    "New Action": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Aktion"
+          }
+        }
+      }
+    },
+    "This file is not a voxxloop quick action.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist keine Schnellaktion von voxxloop."
+          }
+        }
+      }
+    },
+    "This action was exported by a newer version of voxxloop.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aktion wurde mit einer neueren Version von voxxloop exportiert."
+          }
+        }
+      }
+    },
+    "Quick actions need Claude. Turn it on in Settings > Claude.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellaktionen brauchen Claude. Schalte es unter Einstellungen > Claude ein."
+          }
+        }
+      }
+    },
+    "Add an Anthropic API key in Settings to use quick actions.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinterlege in den Einstellungen einen Anthropic-API-Schlüssel, um Schnellaktionen zu nutzen."
+          }
+        }
+      }
+    },
+    "The selection is too long for a quick action. Select less text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Markierung ist zu lang für eine Schnellaktion. Markiere weniger Text."
+          }
+        }
+      }
+    },
+    "Claude rejected the API key. Your text is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude hat den API-Schlüssel abgelehnt. Dein Text ist unverändert."
+          }
+        }
+      }
+    },
+    "The model was not found. Check it in Settings. Your text is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell wurde nicht gefunden. Prüfe es in den Einstellungen. Dein Text ist unverändert."
+          }
+        }
+      }
+    },
+    "Claude is limiting requests right now. Your text is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude begrenzt gerade die Anfragen. Dein Text ist unverändert."
+          }
+        }
+      }
+    },
+    "Claude is busy right now. Your text is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ist gerade ausgelastet. Dein Text ist unverändert."
+          }
+        }
+      }
+    },
+    "No connection to Claude. Your text is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zu Claude. Dein Text ist unverändert."
+          }
+        }
+      }
+    },
+    "That took too long. Your text is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das hat zu lange gedauert. Dein Text ist unverändert."
+          }
+        }
+      }
+    },
+    "Claude gave no usable result. Your text is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude hat kein brauchbares Ergebnis geliefert. Dein Text ist unverändert."
+          }
+        }
+      }
+    },
+    "The change could not be taken back. Press ⌘Z in the app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Änderung konnte nicht zurückgenommen werden. Drück ⌘Z in der App."
+          }
+        }
+      }
+    },
+    "Select some text first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markiere zuerst Text."
+          }
+        }
+      }
+    },
+    "Anthropic API": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anthropic API"
+          }
+        }
+      }
+    },
+    "%lld versions · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Versionen · %@"
+          }
+        }
+      }
+    },
+    "Preview · Nothing changed yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschau · Noch nichts geändert"
+          }
+        }
+      }
+    },
+    "Refine · Say what to change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfeinern · Sag, was anders sein soll"
+          }
+        }
+      }
+    },
+    "Translated": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzt"
+          }
+        }
+      }
+    },
+    "Text replaced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text ersetzt"
+          }
+        }
+      }
+    },
+    "Inserted after the selection": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der Markierung eingefügt"
+          }
+        }
+      }
+    },
+    "Translation copied · ⌘V to paste": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzung kopiert · ⌘V zum Einfügen"
+          }
+        }
+      }
+    },
+    "Result copied · ⌘V to paste": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnis kopiert · ⌘V zum Einfügen"
+          }
+        }
+      }
+    },
+    "Original text restored": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originaltext wiederhergestellt"
+          }
+        }
+      }
+    },
+    "%lld Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Nochmal"
+          }
+        }
+      }
+    },
+    "%lld Refine: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Verfeinert: %@"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgängig"
+          }
+        }
+      }
+    },
+    "Redo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholen"
+          }
+        }
+      }
+    },
+    "Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nochmal"
+          }
+        }
+      }
+    },
+    "Changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen"
+          }
+        }
+      }
+    },
+    "Other actions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Aktionen"
+          }
+        }
+      }
+    },
+    "Version %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %lld"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschau"
+          }
+        }
+      }
+    },
+    "Discard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwerfen"
+          }
+        }
+      }
+    },
+    "Refine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfeinern"
+          }
+        }
+      }
+    },
+    "Apply": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übernehmen"
+          }
+        }
+      }
+    },
+    "Before": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorher"
+          }
+        }
+      }
+    },
+    "After": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachher"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        }
+      }
+    },
+    "1 change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Änderung"
+          }
+        }
+      }
+    },
+    "%lld changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Änderungen"
+          }
+        }
+      }
+    },
+    "Run on the original": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf das Original anwenden"
+          }
+        }
+      }
+    },
+    "Say an action": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktion ansagen"
+          }
+        }
+      }
+    },
+    "Quick Actions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellaktionen"
+          }
+        }
+      }
+    },
+    "Add Action": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktion hinzufügen"
+          }
+        }
+      }
+    },
+    "Delete Action": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktion löschen"
+          }
+        }
+      }
+    },
+    "Import and Export": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importieren und Exportieren"
+          }
+        }
+      }
+    },
+    "Import…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importieren…"
+          }
+        }
+      }
+    },
+    "Export…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportieren…"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importieren"
+          }
+        }
+      }
+    },
+    "Select an action.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine Aktion aus."
+          }
+        }
+      }
+    },
+    "Its shortcut stops working.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Kurzbefehl funktioniert dann nicht mehr."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "The action could not be saved to this place.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aktion konnte hier nicht gespeichert werden."
+          }
+        }
+      }
+    },
+    "Select text, start a dictation and say the name to run the action by voice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markiere Text, starte ein Diktat und sag den Namen, um die Aktion per Sprache auszuführen."
+          }
+        }
+      }
+    },
+    "Output": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabe"
+          }
+        }
+      }
+    },
+    "Replace selection": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierung ersetzen"
+          }
+        }
+      }
+    },
+    "Insert after selection": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der Markierung einfügen"
+          }
+        }
+      }
+    },
+    "Copy to clipboard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In die Zwischenablage kopieren"
+          }
+        }
+      }
+    },
+    "Directly": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkt"
+          }
+        }
+      }
+    },
+    "Preview first": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erst Vorschau"
+          }
+        }
+      }
+    },
+    "With Preview first, nothing in the app changes until you click Apply.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Erst Vorschau“ ändert sich in der App nichts, bis du auf „Übernehmen“ klickst."
+          }
+        }
+      }
+    },
+    "First language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erste Sprache"
+          }
+        }
+      }
+    },
+    "Second language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zweite Sprache"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine"
+          }
+        }
+      }
+    },
+    "Languages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachen"
+          }
+        }
+      }
+    },
+    "The language of the selection is detected and translated into the other one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sprache der Markierung wird erkannt und in die andere übersetzt."
+          }
+        }
+      }
+    },
+    "The selection is always translated into the first language.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Markierung wird immer in die erste Sprache übersetzt."
+          }
+        }
+      }
+    },
+    "Instruction": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anweisung"
+          }
+        }
+      }
+    },
+    "The selected text and this instruction are sent to the Anthropic API.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der markierte Text und diese Anweisung werden an die Anthropic API gesendet."
+          }
+        }
+      }
+    },
+    "“%@” already uses this shortcut.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ verwendet diesen Kurzbefehl bereits."
+          }
+        }
+      }
+    },
+    "voxxloop already uses this shortcut.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop verwendet diesen Kurzbefehl bereits."
+          }
+        }
+      }
+    },
+    "Output language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabesprache"
+          }
+        }
+      }
+    },
+    "As spoken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie gesprochen"
+          }
+        }
+      }
+    },
+    "Claude writes the text in this language, whatever language you speak.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude schreibt den Text in dieser Sprache, egal in welcher du sprichst."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

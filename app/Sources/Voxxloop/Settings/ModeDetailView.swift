@@ -78,6 +78,18 @@ struct ModeDetailView: View {
 
             if mode.polish {
                 Section {
+                    Picker("Output language", selection: $mode.outputLanguage) {
+                        Text("As spoken").tag(Mode.sameAsInput)
+                        Divider()
+                        ForEach(TextLanguage.all) { language in
+                            Text(verbatim: language.name).tag(language.code)
+                        }
+                    }
+                } footer: {
+                    Text("Claude writes the text in this language, whatever language you speak.")
+                        .settingsFooter()
+                }
+                Section {
                     Picker("Selected text", selection: $mode.contextUse) {
                         Text("Helps with names and spelling").tag(ContextUse.reference)
                         Text("Can be answered or rewritten").tag(ContextUse.instruction)

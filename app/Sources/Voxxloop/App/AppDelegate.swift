@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let updater = AppUpdater()
     let general = GeneralSettings()
     let modes = ModeStore()
+    let quickActionStore = QuickActionStore()
     let vocabulary = VocabularyStore()
     let history = DictationHistory()
     let loginItem = LoginItem()
@@ -19,6 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let polisher: ClaudePolisher
     let modeResolver: FrontmostAppModeResolver
     let controller: DictationController
+    let quickActions: QuickActionController
+    private let selectionTarget = SystemSelectionTarget()
+    private var quickActionHotkeys: QuickActionHotkeys?
+    private var quickActionOverlay: QuickActionPresenter?
     private var onboarding: OnboardingWindow?
     let permissions = PermissionMonitor()
     let hotkey = HotkeyMonitor()
@@ -38,17 +43,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     microphone: microphone.preferredUID, speechModel: speechModels.selectedID)
             }
         )
+        quickActions = QuickActionController(
+            store: quickActionStore,
+            rewriter: polisher,
+            inserter: SystemTextInserter(),
+            contextCapture: SystemContextCapture(),
+            target: selectionTarget,
+            modeResolver: modeResolver,
+            spokenInput: controller,
+            vocabulary: { [vocabulary] in vocabulary.vocabulary.cleanHints }
+        )
         super.init()
         controller.onInserted = { [history] dictation in history.record(dictation) }
+        controller.onSpokenAction = { [quickActions] transcript, context in
+            guard let action = quickActions.action(spoken: transcript) else { return false }
+            Task { await quickActions.run(action, captured: context) }
+            return true
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !TestEnvironment.isActive else { return }
 
-        hotkey.start(isRecording: { [controller] in controller.state == .recording }) { [controller] action in
+        hotkey.start(isRecording: { [controller] in controller.state == .recording }) {
+            [controller, quickActions] action in
             // Not awaited, so later key presses still arrive while a dictation runs.
             Task {
                 switch action {
+                // With a quick action's result on show, the key records a correction to it.
+                case .start where quickActions.takesDictationKey: await quickActions.refine()
                 case .start: await controller.start()
                 case .startWriting: await controller.start(writing: true)
                 case .insertLast: await controller.insertLast()
@@ -64,9 +87,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updater.start()
         observeState()
 
-        let overlay = OverlayPresenter(controller: controller)
+        let overlay = OverlayPresenter(controller: controller, quickActions: quickActions)
         overlay.start()
         self.overlay = overlay
+        let quickActionOverlay = QuickActionPresenter(controller: quickActions, target: selectionTarget)
+        quickActionOverlay.start()
+        self.quickActionOverlay = quickActionOverlay
+        let quickActionHotkeys = QuickActionHotkeys(store: quickActionStore) { [quickActions] id in
+            Task { await quickActions.run(id: id) }
+        }
+        quickActionHotkeys.start()
+        self.quickActionHotkeys = quickActionHotkeys
 
         if !general.hasCompletedOnboarding {
             showOnboarding()
@@ -87,6 +118,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             sounds.follow(controller.state, microphoneLive: controller.isMicrophoneLive)
             switch controller.state {
             case .recording:
+                // A dictation takes the overlay; a spoken correction keeps the preview.
+                if !controller.isListeningForAction {
+                    quickActions.dictationStarted()
+                }
                 cancelKey.activate { [controller] in await controller.cancel() }
                 menuBarPulse.run(followsVoice: true)
             case .transcribing, .polishing, .writing:

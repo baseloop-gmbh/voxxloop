@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The pages of the settings window, in sidebar order.
 enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
-    case general, modes, vocabulary, claude, speechModel, history
+    case general, modes, quickActions, vocabulary, claude, speechModel, history
 
     var id: Self { self }
 
@@ -10,6 +10,7 @@ enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .general: "General"
         case .modes: "Modes"
+        case .quickActions: "Quick Actions"
         case .vocabulary: "Vocabulary"
         case .claude: "Claude"
         case .speechModel: "Speech Model"
@@ -21,6 +22,7 @@ enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .general: "gearshape.fill"
         case .modes: "rectangle.stack.fill"
+        case .quickActions: "bolt.fill"
         case .vocabulary: "character.book.closed.fill"
         case .claude: "text.badge.checkmark"
         case .speechModel: "waveform"

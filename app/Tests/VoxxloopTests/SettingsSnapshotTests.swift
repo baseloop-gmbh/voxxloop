@@ -11,7 +11,7 @@ struct SettingsSnapshotTests {
     private nonisolated static let directory = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"]
 
     private enum Tab: String, CaseIterable {
-        case window, general, modes, emailMode, agentMode, vocabulary, claude, speechModel, history
+        case window, general, modes, emailMode, agentMode, quickActions, vocabulary, claude, speechModel, history
     }
 
     @Test(.enabled(if: directory != nil), arguments: [NSAppearance.Name.aqua, .darkAqua])
@@ -39,7 +39,8 @@ struct SettingsSnapshotTests {
                         loginItem: LoginItem(), microphone: MicrophoneSettings(defaults: defaults),
                         speechModels: SpeechModelSettings(defaults: defaults, storageDirectory: URL.temporaryDirectory),
                         sounds: DictationSounds(defaults: defaults), updater: AppUpdater(),
-                        modes: ModeStore(file: nil), vocabulary: VocabularyStore(file: nil),
+                        modes: ModeStore(file: nil), quickActions: QuickActionStore(file: nil),
+                        vocabulary: VocabularyStore(file: nil),
                         cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
                         polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()),
                         context: ContextSettings(defaults: defaults), history: history))
@@ -51,6 +52,8 @@ struct SettingsSnapshotTests {
                         sounds: DictationSounds(defaults: defaults), updater: AppUpdater()))
             case .modes:
                 view = AnyView(ModesSettingsTab(store: ModeStore(file: nil)))
+            case .quickActions:
+                view = AnyView(QuickActionsSettingsTab(store: QuickActionStore(file: nil)))
             case .emailMode:
                 view = AnyView(ModeDetailView(mode: .constant(.email)).frame(width: 480, height: 1300))
             case .agentMode:

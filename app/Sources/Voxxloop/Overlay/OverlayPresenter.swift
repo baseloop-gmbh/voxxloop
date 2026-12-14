@@ -2,8 +2,9 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// Shows the glow along the bottom of the screen while a dictation runs, and hides it
-/// afterwards. Follows `DictationController.state` and `mode`.
+/// Shows the glow along the bottom of the screen while a dictation or a quick action
+/// runs, and hides it afterwards. Follows `DictationController.state` and `mode`, and
+/// `QuickActionController.state`.
 @MainActor
 final class OverlayPresenter {
     /// Height of the band the glow is drawn in. Taller than the glow itself, so it has
@@ -14,15 +15,20 @@ final class OverlayPresenter {
     static let cancelledDuration: Duration = .milliseconds(700)
 
     private let controller: DictationController
+    private let quickActions: QuickActionController
     private let model: OverlayModel
     private let panel = OverlayPanel()
     private var hideTask: Task<Void, Never>?
+    /// The dictation state at the last change, to tell a dictation that just ended from
+    /// one that ended a while ago.
+    private var lastState: DictationState = .idle
     /// Increases with every show and hide, so a finished fade-out never hides an
     /// overlay that was shown again meanwhile.
     private var generation = 0
 
-    init(controller: DictationController) {
+    init(controller: DictationController, quickActions: QuickActionController) {
         self.controller = controller
+        self.quickActions = quickActions
         self.model = OverlayModel(levelMeter: controller.levelMeter)
         panel.contentView = NSHostingView(rootView: OverlayView(model: model))
     }
@@ -33,23 +39,37 @@ final class OverlayPresenter {
 
     private func observe() {
         withObservationTracking {
+            // A spoken correction belongs to the quick action, which has its own capsule.
+            let label =
+                controller.isListeningForAction
+                ? nil
+                : OverlayLabel.text(
+                    for: controller.state, mode: controller.mode, notice: controller.notice,
+                    context: controller.context, writing: controller.isWritingFromInstruction,
+                    offersActions: !quickActions.store.actions.isEmpty)
             apply(
-                controller.state, mode: controller.mode, notice: controller.notice, context: controller.context,
-                writing: controller.isWritingFromInstruction)
+                controller.state, label: label, hasNotice: controller.notice != nil,
+                quickAction: OverlayPhase(quickActions.state))
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }
     }
 
-    private func apply(
-        _ state: DictationState, mode: Mode?, notice: String?, context: CapturedContext?, writing: Bool
-    ) {
+    /// - Parameter quickAction: The glow a quick action asks for. A dictation's own state
+    ///   comes first; a quick action shows while no dictation runs.
+    private func apply(_ state: DictationState, label: String?, hasNotice: Bool, quickAction: OverlayPhase) {
         hideTask?.cancel()
         hideTask = nil
-        model.label = OverlayLabel.text(for: state, mode: mode, notice: notice, context: context, writing: writing)
+        let shown = Self.dictationToShow(state, after: lastState)
+        // A notice belongs to the dictation that just ended, not to a later quick action.
+        let hasNotice = hasNotice && state != lastState
+        lastState = state
+        model.label = shown == .idle && (!hasNotice || quickAction != .hidden) ? nil : label
 
-        switch state {
-        case .idle where notice != nil && panel.isVisible:
+        switch shown {
+        case .idle where quickAction != .hidden:
+            show(quickAction)
+        case .idle where hasNotice && panel.isVisible:
             // Inserted, but with a compromise worth a sentence.
             hide(after: Self.failureDuration)
         case .idle:
@@ -63,6 +83,13 @@ final class OverlayPresenter {
         case .recording, .transcribing, .polishing, .writing, .inserting:
             show(OverlayPhase(state))
         }
+    }
+
+    /// What the overlay shows of the dictation. A dictation that failed or was cancelled
+    /// keeps that state until the next one starts, but its message is shown once: when
+    /// something else changes later, such as a quick action, there is nothing to show.
+    static func dictationToShow(_ state: DictationState, after last: DictationState) -> DictationState {
+        state == last && state.isFinished ? .idle : state
     }
 
     private func hide(after delay: Duration) {

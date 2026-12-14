@@ -16,4 +16,14 @@ enum OverlayPhase: Equatable, Sendable {
         case .idle, .cancelled: self = .hidden
         }
     }
+
+    /// A quick action glows while Claude works and while the result is inserted. The
+    /// capsule and the cards say the rest; a spoken correction glows as a dictation.
+    init(_ state: QuickActionState) {
+        switch state {
+        case .running, .inserting: self = .processing
+        case .failed: self = .failed
+        case .idle, .preview, .listening, .done, .undone, .notice: self = .hidden
+        }
+    }
 }

@@ -120,3 +120,36 @@ be within its target (SPEC.md section 9).
 ```
 (paste the output of make timings)
 ```
+
+## 8. Quick actions (#14)
+
+Claude is on with a working API key. Settings > Quick Actions lists Translate, Fix spelling
+and grammar, Shorten and Make formal. "Translate" below means: select a German paragraph,
+press ⌃⌥T.
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 8.1 | Notes or TextEdit | Translate | Capsule "Translate · Deutsch → English · Anthropic API" over a calm glow; the paragraph is replaced by its English translation and the paragraphs around it stay apart; capsule "Translated" with Undo, Again, Changes; ⌘V afterwards gives `CLIPBOARD-CHECK` | |
+| 8.2 | Right after 8.1 | Click Undo, then Redo, then type a letter | One click brings the German text back ("Original text restored"), Redo the translation; the letter lands in the document: focus never left the app | |
+| 8.3 | After a translation | ⌃⌥Z, then ⇧⌃⌥Z | As Undo and Redo | |
+| 8.4 | After a translation | Click Changes, then the x | A card with the text before and after; it stays until closed; the capsule keeps its buttons | |
+| 8.5 | A paragraph with typos | Run Fix spelling and grammar (give it a shortcut first), click Changes | Removed words orange and struck through, added words blue, "n changes" in the header | |
+| 8.6 | After a translation | Click Again; then the arrow next to Again and Shorten | Again translates once more in place; Shorten replaces the original German text with a shorter German one | |
+| 8.7 | Nothing selected | ⌃⌥T | "Select some text first.", no glow, nothing changes | |
+| 8.8 | Zed, Claude desktop prompt, Safari text field, Chrome multi-line field, Edge, Teams, WhatsApp, Outlook new mail | Translate in each, then click Undo | Replaced by the translation; one click on Undo brings the original back | |
+| 8.9 | Ghostty, text selected | ⌃⌥T | Nothing is typed; capsule "Translation copied · ⌘V to paste" with Again only | |
+| 8.10 | Safari, text of a web page selected (not in a field) | ⌃⌥T | The page is unchanged; the translation is on the clipboard and the capsule says so | |
+| 8.11 | Settings > Quick Actions | + > New Action, name it, write an instruction, record ⌃⌥P; without restarting select text in Notes and press ⌃⌥P | The action runs | |
+| 8.12 | Translate set to Preview first | Translate, look at the document, click Discard; translate again, click Apply | The result is in a card and the document is unchanged until Apply; Discard leaves it unchanged; Apply inserts the text shown | |
+| 8.13 | Preview open | Click Again twice, click chip 1, click Apply | Three chips; the text of version 1 is inserted | |
+| 8.14 | Preview open | Tap Fn, say "make it more casual", tap Fn | The glow listens and the capsule says "Refine · Say what to change"; a new version "Refine: …" appears; one click on Apply inserts it; Undo restores the original | |
+| 8.15 | Preview open | Press Esc; open it again and click into the document | Both close the preview without changing text; the click places the cursor | |
+| 8.16 | Preview open, text still selected in Notes | Click a chip, then Apply | After every click the selection in Notes is still there and Notes is still the active app; the selection is replaced | |
+| 8.17 | Teams or Slack with the window at the bottom of the screen, text selected in the message box, Preview first | ⌃⌥T | The card and the capsule appear above the message box, not over it | |
+| 8.18 | Mail or Notes, text selected, Use selected text on | Tap Fn, say "Translate", tap Fn | While recording the label says "Context: n characters · Say an action"; the selection is translated, nothing is dictated | |
+| 8.19 | Settings > Quick Actions > Translate | … > Export…, change its languages, … > Import… the file | The action is as exported again, once in the list; on a second Mac it arrives identical | |
+| 8.20 | Translate with Output: Insert after selection | Translate, then Undo | The German text stays and the translation follows it; Undo removes the translation | |
+| 8.21 | Settings > Quick Actions, a shortcut recorder | Try ⌃⌥Z, then the shortcut of another action | Both are refused with a sentence | |
+| 8.22 | Capsule with buttons on screen | Tap Fn and dictate | The capsule closes and the dictation runs as usual (1.1 still passes) | |
+| 8.23 | Light and dark appearance, over a light and a dark window | Translate with Preview first | Capsule, card and buttons are readable and their edges are clean | |
+| 8.24 | Settings > Modes > Email, Output language English | Dictate a German sentence in Mail | English text is inserted | |
