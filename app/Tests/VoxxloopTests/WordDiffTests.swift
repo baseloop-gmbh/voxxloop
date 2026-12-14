@@ -43,4 +43,24 @@ struct WordDiffTests {
         #expect(WordDiff.segments(from: "", to: "New") == [Segment(kind: .added, text: "New")])
         #expect(WordDiff.segments(from: "Old", to: "") == [Segment(kind: .removed, text: "Old")])
     }
+
+    @Test func aCleanedUpTextIsNotARewrite() {
+        let segments = WordDiff.segments(
+            from: "Also ich bin, äh, nicht damit einverstanden, dass wir das so machen",
+            to: "Ich bin nicht damit einverstanden, dass wir das so machen.")
+        #expect(!WordDiff.isRewrite(segments))
+        #expect(!WordDiff.isRewrite(WordDiff.segments(from: "Same text.", to: "Same text.")))
+    }
+
+    @Test func aTranslationAndAWrittenTextAreRewrites() {
+        let translation = WordDiff.segments(
+            from: "Das Meeting verschiebt sich auf Montag um zehn Uhr.",
+            to: "The meeting is moving to Monday at ten o'clock.")
+        #expect(WordDiff.isRewrite(translation))
+        let written = WordDiff.segments(
+            from: "Schreib Anna, dass ich später komme.",
+            to: "Hallo Anna, ich schaffe es morgen leider erst gegen elf Uhr. Viele Grüße")
+        #expect(WordDiff.isRewrite(written))
+        #expect(!WordDiff.isRewrite([]))
+    }
 }

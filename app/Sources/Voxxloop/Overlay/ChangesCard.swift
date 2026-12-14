@@ -1,20 +1,26 @@
 import SwiftUI
 
-/// What a quick action changed: the words taken out and put in, or for a translation the
-/// text before and after.
-struct QuickActionChangesCard: View {
-    let original: String
-    let version: QuickActionVersion
+/// What changed between two texts, after a quick action or a cleaned-up dictation: the
+/// words taken out and put in, or the text before and after where the two share too
+/// little for that, as with a translation.
+struct ChangesCard: View {
+    /// What made the change: the name of the action, or the cleanup.
+    let name: String
+    /// Shown next to the name in place of the number of changes, such as the direction
+    /// of a translation.
+    var detail: String?
+    let before: String
+    let after: String
+    /// Show the two texts next to each other instead of their difference.
+    var sideBySide = false
+    var beforeTitle: LocalizedStringKey = "Before"
+    var afterTitle: LocalizedStringKey = "After"
     var onClose: () -> Void = {}
 
-    /// Removed words, struck through. Differs from the blue of added words in lightness
-    /// too, not only in hue.
-    static let removedColor = Color(red: 0.85, green: 0.42, blue: 0.12)
-
     var body: some View {
-        let segments = version.action.isTranslation ? [] : WordDiff.segments(from: original, to: version.text)
+        let segments = sideBySide ? [] : WordDiff.segments(from: before, to: after)
         VStack(alignment: .leading, spacing: 0) {
-            QuickActionCardHeader(name: version.action.name, detail: detail(segments)) {
+            QuickActionCardHeader(name: name, detail: detail ?? Self.count(segments)) {
                 Button(action: onClose) {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .bold))
@@ -25,13 +31,13 @@ struct QuickActionChangesCard: View {
             }
             ScrollView {
                 Group {
-                    if version.action.isTranslation {
+                    if sideBySide {
                         HStack(alignment: .top, spacing: 16) {
-                            column("Before", original, secondary: true)
-                            column("After", version.text, secondary: false)
+                            column(beforeTitle, before, secondary: true)
+                            column(afterTitle, after, secondary: false)
                         }
                     } else {
-                        Text(Self.attributed(segments))
+                        Text(ChangesText.attributed(segments))
                             .font(.system(size: 13))
                             .lineSpacing(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -47,8 +53,7 @@ struct QuickActionChangesCard: View {
         .overlaySurface(RoundedRectangle(cornerRadius: 18, style: .continuous), isCard: true)
     }
 
-    private func detail(_ segments: [WordDiff.Segment]) -> String {
-        if let direction = version.direction { return direction.label }
+    static func count(_ segments: [WordDiff.Segment]) -> String {
         let count = WordDiff.changeCount(segments)
         return count == 1 ? String(localized: "1 change") : String(localized: "\(count) changes")
     }
@@ -65,23 +70,5 @@ struct QuickActionChangesCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    static func attributed(_ segments: [WordDiff.Segment]) -> AttributedString {
-        var result = AttributedString()
-        for segment in segments {
-            var part = AttributedString(segment.text)
-            switch segment.kind {
-            case .same:
-                break
-            case .removed:
-                part.foregroundColor = removedColor
-                part.strikethroughStyle = .single
-            case .added:
-                part.foregroundColor = Color(nsColor: BrandColor.blue)
-            }
-            result += part
-        }
-        return result
     }
 }

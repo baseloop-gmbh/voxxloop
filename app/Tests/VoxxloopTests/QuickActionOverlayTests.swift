@@ -196,33 +196,33 @@ struct QuickActionOverlayTests {
     private static let size = CGSize(width: 400, height: 60)
 
     @Test func theOverlaySitsAtTheBottomCentre() {
-        let rect = QuickActionPresenter.placement(
+        let rect = ClickOverlay.placement(
             size: Self.size, screen: Self.screen, visible: Self.screen, field: nil)
         #expect(rect.midX == 720)
         // The capsule itself, inside the room for its shadow, sits where the label sits.
-        #expect(rect.minY + QuickActionOverlayView.padding == QuickActionPresenter.bottomMargin)
+        #expect(rect.minY + ClickOverlay.padding == ClickOverlay.bottomMargin)
     }
 
     @Test func itMovesAboveATextFieldItWouldCover() {
         let field = CGRect(x: 300, y: 20, width: 800, height: 60)
-        let rect = QuickActionPresenter.placement(
+        let rect = ClickOverlay.placement(
             size: Self.size, screen: Self.screen, visible: Self.screen, field: field)
-        let content = rect.insetBy(dx: QuickActionOverlayView.padding, dy: QuickActionOverlayView.padding)
+        let content = rect.insetBy(dx: ClickOverlay.padding, dy: ClickOverlay.padding)
         #expect(!content.intersects(field))
         #expect(content.minY == field.maxY + 8)
     }
 
     @Test func aFieldElsewhereLeavesItAtTheBottom() {
         let field = CGRect(x: 300, y: 400, width: 800, height: 60)
-        let rect = QuickActionPresenter.placement(
+        let rect = ClickOverlay.placement(
             size: Self.size, screen: Self.screen, visible: Self.screen, field: field)
-        #expect(rect.minY + QuickActionOverlayView.padding == QuickActionPresenter.bottomMargin)
+        #expect(rect.minY + ClickOverlay.padding == ClickOverlay.bottomMargin)
     }
 
     @Test func aFieldThatFillsTheScreenCannotBeKeptClear() {
         let field = CGRect(x: 0, y: 0, width: 1_440, height: 800)
-        let rect = QuickActionPresenter.placement(
+        let rect = ClickOverlay.placement(
             size: Self.size, screen: Self.screen, visible: Self.screen, field: field)
-        #expect(rect.minY + QuickActionOverlayView.padding == QuickActionPresenter.bottomMargin)
+        #expect(rect.minY + ClickOverlay.padding == ClickOverlay.bottomMargin)
     }
 }

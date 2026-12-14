@@ -100,14 +100,17 @@ struct OverlaySnapshotTests {
                 "changes",
                 AnyView(
                     VStack(spacing: 10) {
-                        QuickActionChangesCard(original: misspelled, version: fixed)
+                        ChangesCard(name: fixed.action.name, before: misspelled, after: fixed.text)
                         QuickActionCapsuleView(
                             text: "Text replaced", buttons: [.undo, .again, .changes], card: .changes)
                     })
             ),
             (
                 "changes-translation",
-                AnyView(QuickActionChangesCard(original: german, version: translated.versions[0]))
+                AnyView(
+                    ChangesCard(
+                        name: translate.name, detail: direction.label, before: german, after: english,
+                        sideBySide: true))
             ),
             (
                 "again-menu",
@@ -129,6 +132,12 @@ struct OverlaySnapshotTests {
                         QuickActionCapsuleView(text: "↑↓ to choose · ↩ to run · Esc to close")
                     })
             ))
+        try await render(views, prefix: "quickaction", appearance: appearance, directory: directory)
+    }
+
+    private func render(
+        _ views: [(String, AnyView)], prefix: String, appearance: NSAppearance.Name, directory: String
+    ) async throws {
         for (name, view) in views {
             let content = view.padding(24).fixedSize()
                 .background(appearance == .darkAqua ? Color(white: 0.12) : Color(white: 0.96))
@@ -146,7 +155,7 @@ struct OverlaySnapshotTests {
             hosting.cacheDisplay(in: hosting.bounds, to: rep)
             let png = try #require(rep.representation(using: .png, properties: [:]))
             let suffix = appearance == .darkAqua ? "dark" : "light"
-            try png.write(to: URL(filePath: directory).appending(path: "quickaction-\(name)-\(suffix).png"))
+            try png.write(to: URL(filePath: directory).appending(path: "\(prefix)-\(name)-\(suffix).png"))
         }
     }
 

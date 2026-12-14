@@ -1,5 +1,5 @@
 /// The difference between two texts in whole words, for the Changes view of a quick
-/// action.
+/// action and of a cleaned-up dictation.
 enum WordDiff {
     struct Segment: Equatable, Sendable {
         enum Kind: Equatable, Sendable {
@@ -70,6 +70,22 @@ enum WordDiff {
             }
         }
         return segments
+    }
+
+    /// Below this share of common letters, two texts are shown side by side.
+    static let rewriteShare = 0.35
+
+    /// Whether the two texts have so little in common that their difference says less
+    /// than the texts next to each other: a translation, or a text written anew.
+    static func isRewrite(_ segments: [Segment]) -> Bool {
+        func letters(_ kind: Segment.Kind) -> Int {
+            segments.filter { $0.kind == kind }.reduce(0) { sum, segment in
+                sum + segment.text.count { $0.isLetter || $0.isNumber }
+            }
+        }
+        let same = letters(.same)
+        let longer = same + max(letters(.removed), letters(.added))
+        return longer > 0 && Double(same) / Double(longer) < rewriteShare
     }
 
     /// How many places differ: a word replaced by another counts once.

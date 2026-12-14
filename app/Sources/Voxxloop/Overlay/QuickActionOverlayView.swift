@@ -4,7 +4,7 @@ import SwiftUI
 /// preview, the changes or the menu of Again. Sits in a panel that takes clicks but never keyboard focus.
 struct QuickActionOverlayView: View {
     /// Room around the content for its shadows.
-    static let padding: CGFloat = 14
+    static let padding = ClickOverlay.padding
 
     let controller: QuickActionController
     /// Called with the size the content needs, so the panel is no larger than it.
@@ -65,7 +65,10 @@ struct QuickActionOverlayView: View {
                     onApply: { Task { await controller.apply() } },
                     copies: controller.appliesToClipboard)
             } else if controller.card == .changes, let version = session.appliedVersion {
-                QuickActionChangesCard(original: session.original, version: version) {
+                ChangesCard(
+                    name: version.action.name, detail: version.direction?.label, before: session.original,
+                    after: version.text, sideBySide: version.action.isTranslation
+                ) {
                     controller.closeCard()
                 }
             }
