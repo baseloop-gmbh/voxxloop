@@ -260,6 +260,11 @@ final class DictationController {
             fail(with: DictationError.nothingRecognized)
             return
         }
+        // Counts only, never the text: few words for much audio point to lost words.
+        let seconds = Double(audio.count) / SampleAccumulator.targetSampleRate
+        Log.dictation.notice(
+            "Transcribed \(Self.wordCount(transcript), privacy: .public) words from \(seconds, format: .fixed(precision: 1), privacy: .public) s of audio"
+        )
 
         if let receive = takeReceiver() {
             state = .idle
@@ -284,6 +289,11 @@ final class DictationController {
         guard let result = await polishIfWanted(transcript, context: captured) else { return }
         guard current == session else { return }
         let text = result.text
+        if text != transcript {
+            Log.cleanup.notice(
+                "Cleanup returned \(Self.wordCount(text), privacy: .public) words for \(Self.wordCount(transcript), privacy: .public)"
+            )
+        }
         let dictation = InsertedDictation(text: text, transcript: transcript, modeID: mode?.id, modeName: mode?.name)
 
         // A reply pasted now would overwrite the email it answers, which is still
@@ -497,6 +507,10 @@ final class DictationController {
             return
         }
         state = .failed(message)
+    }
+
+    private static func wordCount(_ text: String) -> Int {
+        text.split(whereSeparator: \.isWhitespace).count
     }
 
     private static func message(for error: any Error) -> String {

@@ -47,6 +47,9 @@ Mark each row ✅ or ❌, and for ❌ write one line about what happened instead
 | 2.7 | Cancel | Start, speak, press Esc | Nothing inserted, overlay disappears | |
 | 2.8 | Fn after logging out and in | Log out and in (or restart), dictate with Fn without touching settings | Works on the first try | |
 | 2.9 | Finder window | Click a file in a Finder window, dictate; then start renaming a file (Return) and dictate | First: no new file in the folder, text on the clipboard. Second: text goes into the name | |
+| 2.10 | Any app, each microphone you use (built-in, display, Bluetooth), ten dictations each | Start speaking right after the start sound; press the key at the very moment the last word ends | No word is missing at the beginning or the end. In the log (`make timings` or Console, category audio), "Recording stopped" shows a tail of 150 to 350 ms and "audio until" 150 ms or more after the stop key | |
+| 2.11 | Any app, tap and hold | Hold the key, speak, let go while the last word ends | The last word is there | |
+| 2.12 | A mode with cleanup | Dictate two sentences and end with a short one that trails off ("and then we will see") | The last sentence is in the text | |
 
 App running as another user: no common app does this. Skip unless you have one.
 

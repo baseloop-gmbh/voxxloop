@@ -20,6 +20,12 @@ actor AVAudioEngineRecorder: AudioRecorder {
     /// Audio recorded before the device changed during the current recording.
     private var carriedSamples: [Float] = []
     private var interruptionHandler: (@Sendable () -> Void)?
+    /// Increases with every recording that starts or is cancelled, so that a stop that
+    /// is still waiting for its tail leaves the next recording alone.
+    private var generation = 0
+    /// When the engine of the current recording had started, in seconds of the host
+    /// clock. For the log.
+    private var engineStartedAt: TimeInterval?
 
     init(maxDuration: Duration) {
         self.maxDuration = maxDuration
@@ -39,10 +45,12 @@ actor AVAudioEngineRecorder: AudioRecorder {
 
     func start(device: String?) async throws {
         try await Self.ensureMicrophoneAccess()
+        generation += 1
         stopEngine()
         carriedSamples = []
         requestedDevice = device
         try startCapture()
+        engineStartedAt = Self.hostTime
     }
 
     /// Builds the engine if needed, installs the tap and starts it.
@@ -85,15 +93,64 @@ actor AVAudioEngineRecorder: AudioRecorder {
     }
 
     func stop() async -> [Float] {
+        let current = generation
+        let recording = accumulator
+        let stoppedAt = Self.hostTime
+        let latency = engine?.inputNode.presentationLatency ?? 0
+        await waitForTail(stoppedAt: stoppedAt, inputLatency: latency)
+        guard current == generation else {
+            // Cancelled or started again meanwhile: the engine belongs to that now.
+            return recording?.samples ?? []
+        }
+
         stopEngine()
-        let samples = carriedSamples + (accumulator?.samples ?? [])
+        let last = accumulator
+        let samples = carriedSamples + (last?.samples ?? [])
         accumulator = nil
         carriedSamples = []
-        Log.audio.info("Recording stopped, \(samples.count, privacy: .public) samples")
+        logStop(samples: samples.count, last: last, stoppedAt: stoppedAt, inputLatency: latency)
         return samples
     }
 
+    /// Lets the recording go on until the audio up to shortly after the stop key has
+    /// arrived (`RecordingTail`).
+    private func waitForTail(stoppedAt: TimeInterval, inputLatency: TimeInterval) async {
+        let current = generation
+        let target = RecordingTail.target(stop: stoppedAt, inputLatency: inputLatency)
+        while current == generation, engine?.isRunning == true,
+            !RecordingTail.isComplete(
+                capturedUntil: accumulator?.capturedUntil, target: target, stop: stoppedAt, now: Self.hostTime)
+        {
+            try? await Task.sleep(for: RecordingTail.pollInterval)
+        }
+    }
+
+    /// Numbers for finding lost words (issue 18): how much was recorded, how long the
+    /// tail was, and whether the audio began when the engine said it had started.
+    private func logStop(samples: Int, last: SampleAccumulator?, stoppedAt: TimeInterval, inputLatency: TimeInterval) {
+        let seconds = Double(samples) / SampleAccumulator.targetSampleRate
+        let tail = Int((Self.hostTime - stoppedAt) * 1000)
+        let past = last?.capturedUntil.map { Int(($0 - stoppedAt) * 1000) }
+        var lead = -1
+        if let first = last?.firstSampleTime, let engineStartedAt {
+            lead = Int((first - engineStartedAt) * 1000)
+        }
+        Log.audio.notice(
+            """
+            Recording stopped: \(seconds, format: .fixed(precision: 1), privacy: .public) s in \
+            \(last?.bufferCount ?? 0, privacy: .public) buffers, tail \(tail, privacy: .public) ms, \
+            audio until \(past ?? -1, privacy: .public) ms after the stop key, \
+            input latency \(Int(inputLatency * 1000), privacy: .public) ms, \
+            first sample \(lead, privacy: .public) ms after the engine start
+            """)
+    }
+
+    private static var hostTime: TimeInterval {
+        AVAudioTime.seconds(forHostTime: mach_absolute_time())
+    }
+
     func cancel() async {
+        generation += 1
         stopEngine()
         accumulator = nil
         carriedSamples = []
@@ -177,7 +234,7 @@ actor AVAudioEngineRecorder: AudioRecorder {
     /// Built outside the actor so the closure is not actor-isolated: the engine calls it
     /// on its own audio thread.
     private nonisolated static func tapBlock(for accumulator: SampleAccumulator) -> AVAudioNodeTapBlock {
-        { @Sendable buffer, _ in accumulator.append(buffer) }
+        { @Sendable buffer, time in accumulator.append(buffer, at: time) }
     }
 
     private static func ensureMicrophoneAccess() async throws {

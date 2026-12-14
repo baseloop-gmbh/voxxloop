@@ -12,6 +12,9 @@ final class SampleAccumulator: @unchecked Sendable {
     private struct State {
         var samples: [Float] = []
         var isFull = false
+        var bufferCount = 0
+        var firstSampleTime: TimeInterval?
+        var capturedUntil: TimeInterval?
     }
 
     private let converter: AVAudioConverter
@@ -42,8 +45,19 @@ final class SampleAccumulator: @unchecked Sendable {
     }
 
     /// Converts one captured buffer and appends it.
-    func append(_ buffer: AVAudioPCMBuffer) {
-        guard !state.withLock({ $0.isFull }) else { return }
+    /// - Parameter time: When the buffer's first sample was captured, as the tap gives
+    ///   it. Without a host time the buffer counts as captured up to now.
+    func append(_ buffer: AVAudioPCMBuffer, at time: AVAudioTime? = nil) {
+        let duration = Double(buffer.frameLength) / buffer.format.sampleRate
+        let now = AVAudioTime.seconds(forHostTime: mach_absolute_time())
+        let start = time.flatMap { $0.isHostTimeValid ? AVAudioTime.seconds(forHostTime: $0.hostTime) : nil }
+        let isFull = state.withLock { state in
+            state.bufferCount += 1
+            state.firstSampleTime = state.firstSampleTime ?? start ?? now - duration
+            state.capturedUntil = start.map { $0 + duration } ?? now
+            return state.isFull
+        }
+        guard !isFull else { return }
 
         let ratio = outputFormat.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 1
@@ -75,5 +89,21 @@ final class SampleAccumulator: @unchecked Sendable {
     /// Everything collected so far.
     var samples: [Float] {
         state.withLock { $0.samples }
+    }
+
+    /// How many buffers have arrived.
+    var bufferCount: Int {
+        state.withLock { $0.bufferCount }
+    }
+
+    /// When the first sample was captured, in seconds of the host clock.
+    var firstSampleTime: TimeInterval? {
+        state.withLock { $0.firstSampleTime }
+    }
+
+    /// The end of the last buffer that arrived, in seconds of the host clock: the audio
+    /// up to this moment is here.
+    var capturedUntil: TimeInterval? {
+        state.withLock { $0.capturedUntil }
     }
 }

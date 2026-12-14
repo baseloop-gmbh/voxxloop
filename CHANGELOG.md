@@ -4,6 +4,9 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+- Dictation no longer loses the end of the last word: the recording goes on for a moment
+  after the stop key, until the audio up to the key press has arrived. Cleanup is told to
+  keep the last sentence even when it is short or trails off.
 - Quick actions: select text in any app and press the quick action key (⌥A) to rework it
   in place. Press and let go runs the default action, Fix spelling and grammar. Hold the
   key for a moment to open the list of actions; it stays open, and ↑ ↓ with Return or a

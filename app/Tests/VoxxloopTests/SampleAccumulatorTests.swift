@@ -45,4 +45,35 @@ struct SampleAccumulatorTests {
 
         #expect(accumulator.samples.count == 8_000)
     }
+
+    @Test func knowsUpToWhenAudioHasArrived() throws {
+        let input = try sineBuffer(seconds: 0.1)
+        let accumulator = try #require(SampleAccumulator(inputFormat: input.format, maxDuration: .seconds(10)))
+        #expect(accumulator.capturedUntil == nil)
+        #expect(accumulator.bufferCount == 0)
+
+        // Two buffers of a tenth of a second, captured from second 100 of the host clock.
+        for start in [100.0, 100.1] {
+            accumulator.append(
+                try sineBuffer(seconds: 0.1), at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: start)))
+        }
+
+        let until = try #require(accumulator.capturedUntil)
+        let first = try #require(accumulator.firstSampleTime)
+        #expect(abs(until - 100.2) < 0.001)
+        #expect(abs(first - 100.0) < 0.001)
+        #expect(accumulator.bufferCount == 2)
+    }
+
+    @Test func aBufferWithoutATimeCountsAsCapturedUpToNow() throws {
+        let input = try sineBuffer(seconds: 0.1)
+        let accumulator = try #require(SampleAccumulator(inputFormat: input.format, maxDuration: .seconds(10)))
+        let before = AVAudioTime.seconds(forHostTime: mach_absolute_time())
+
+        accumulator.append(try sineBuffer(seconds: 0.1))
+
+        let until = try #require(accumulator.capturedUntil)
+        #expect(until >= before)
+        #expect(until <= AVAudioTime.seconds(forHostTime: mach_absolute_time()))
+    }
 }
