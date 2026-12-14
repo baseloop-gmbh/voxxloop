@@ -56,17 +56,18 @@ final class SystemTextInserter: TextInserter {
         ClipboardFallback.leave(text, on: pasteboard)
     }
 
-    func insert(_ text: String, method: InsertionMethod) async throws {
+    @discardableResult
+    func insert(_ text: String, method: InsertionMethod) async throws -> TextInsertion {
         try await insert(text, method: method, adjusting: true)
     }
 
     func insertVerbatim(_ text: String) async throws {
-        try await insert(text, method: .paste, adjusting: false)
+        _ = try await insert(text, method: .paste, adjusting: false)
     }
 
     /// - Parameter adjusting: Fit the text to what is before the cursor: a space after a
     ///   word, a small letter in the middle of a sentence.
-    private func insert(_ text: String, method: InsertionMethod, adjusting: Bool) async throws {
+    private func insert(_ text: String, method: InsertionMethod, adjusting: Bool) async throws -> TextInsertion {
         guard !isSecureInputEnabled() else {
             ClipboardFallback.leave(text, on: pasteboard)
             Log.insertion.info("Secure input is on, text left on the pasteboard")
@@ -112,13 +113,16 @@ final class SystemTextInserter: TextInserter {
         switch method {
         case .type where spaced.count <= Self.maxTypedLength:
             try await typer.insert(spaced)
+            return .typed(characters: spaced.count)
         case .type:
             // Still one line: a shell without bracketed paste runs every pasted line.
             try await paster.insert(SingleLine.make(spaced), keepOnPasteboard: focus != .textInput)
+            return .pastedInsteadOfTyped
         case .paste:
             // Restore the user's clipboard only when the paste surely reached a text
             // field; otherwise the dictation stays retrievable with Cmd+V.
             try await paster.insert(spaced, keepOnPasteboard: focus != .textInput)
+            return .pasted
         }
     }
 }

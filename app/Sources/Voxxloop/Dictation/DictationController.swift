@@ -294,7 +294,10 @@ final class DictationController {
                 "Cleanup returned \(Self.wordCount(text), privacy: .public) words for \(Self.wordCount(transcript), privacy: .public)"
             )
         }
-        let dictation = InsertedDictation(text: text, transcript: transcript, modeID: mode?.id, modeName: mode?.name)
+        let method = mode?.insertion ?? .paste
+        var dictation = InsertedDictation(
+            text: text, transcript: transcript, modeID: mode?.id, modeName: mode?.name, method: method,
+            isCleanup: result.kind == .cleaned)
 
         // A reply pasted now would overwrite the email it answers, which is still
         // selected. The user puts it where it belongs.
@@ -312,7 +315,7 @@ final class DictationController {
         state = .inserting
         Log.dictation.info("State: inserting \(text.count, privacy: .public) characters")
         do {
-            try await inserter.insert(text, method: mode?.insertion ?? .paste)
+            dictation.insertion = try await inserter.insert(text, method: method)
         } catch {
             fail(with: error)
             return

@@ -89,6 +89,19 @@ struct SystemTextInserterTests {
         }
     }
 
+    @Test func saysHowTheTextReachedTheApp() async throws {
+        try await withInserter(context: .unknown) { inserter, _, _ in
+            let pasted = try await inserter.insert("Hello", method: .paste)
+            #expect(pasted == .pasted)
+            // With the space that goes before it in a terminal.
+            let typed = try await inserter.insert("Hello you", method: .type)
+            #expect(typed == .typed(characters: 10))
+            let long = String(repeating: "a", count: SystemTextInserter.maxTypedLength + 1)
+            let tooLong = try await inserter.insert(long, method: .type)
+            #expect(tooLong == .pastedInsteadOfTyped)
+        }
+    }
+
     @Test func addsASpaceAfterASentence() async throws {
         try await withInserter(context: .after("word.")) { inserter, recorder, _ in
             try await inserter.insert("Hello", method: .paste)

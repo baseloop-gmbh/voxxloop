@@ -445,7 +445,38 @@ struct DictationControllerTests {
         await controller.start()
         await controller.stop()
 
-        #expect(reported == [InsertedDictation(text: "Hello world.", modeID: "default", modeName: Mode.standard.name)])
+        #expect(
+            reported == [
+                InsertedDictation(
+                    text: "Hello world.", modeID: "default", modeName: Mode.standard.name, insertion: .pasted)
+            ])
+        #expect(reported.first?.wasCleanedUp == false)
+    }
+
+    @Test func typedTextIsReportedWithTheNumberOfCharacters() async {
+        let inserter = FakeTextInserter()
+        inserter.extraTypedCharacters = 1
+        let controller = await makeController(inserter: inserter, modeResolver: FakeModeResolver(mode: .terminal))
+        var reported: [InsertedDictation] = []
+        controller.onInserted = { reported.append($0) }
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(reported.map(\.insertion) == [.typed(characters: "Hello world.".count + 1)])
+        #expect(reported.map(\.method) == [.type])
+    }
+
+    @Test func aWrittenTextIsNotReportedAsCleanup() async {
+        let controller = await makeController(polisher: FakePolisher(kind: .replacement))
+        var reported: [InsertedDictation] = []
+        controller.onInserted = { reported.append($0) }
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(reported.map(\.isCleanup) == [false])
+        #expect(reported.map(\.wasCleanedUp) == [false])
     }
 
     @Test func cleanedUpTextIsReportedWithWhatWasSaid() async {
@@ -458,6 +489,7 @@ struct DictationControllerTests {
 
         #expect(reported.map(\.text) == ["Hello, world."])
         #expect(reported.map(\.transcript) == ["Hello world."])
+        #expect(reported.map(\.wasCleanedUp) == [true])
     }
 
     // MARK: Context
