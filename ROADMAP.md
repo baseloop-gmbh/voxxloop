@@ -21,6 +21,7 @@ criteria. Order and scope may change.
 
 - [ ] More languages for dictation and the interface (#12)
 - [ ] Mixed-language dictation (German and English) and project vocabulary (#8)
+- [ ] More speech models: a second local engine next to Whisper (#16)
 - [ ] Shareable mode files (#9)
 - [ ] Automation interface: CLI, URL scheme and Shortcuts actions (#10)
 
