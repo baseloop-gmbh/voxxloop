@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "fix-spelling",
+    "name": "Fix spelling and grammar",
+    "instruction": "Correct spelling, grammar and punctuation. Change nothing else: keep the wording, the tone and the formatting."
+  }
+}

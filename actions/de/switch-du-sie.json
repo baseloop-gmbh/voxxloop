@@ -1,0 +1,12 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "switch-du-sie",
+    "name": "Du/Sie wechseln",
+    "instruction": "Stelle den Text auf die andere Anrede um: vom Du zum Sie oder vom Sie zum Du, je nachdem, was er jetzt verwendet. Passe Pronomen, Possessivpronomen, Verbformen und Imperative an, auch Anrede und Gruß, wo sie davon abhängen. Ändere sonst nichts.",
+    "forLanguages": [
+      "de"
+    ]
+  }
+}

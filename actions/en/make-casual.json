@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "make-casual",
+    "name": "Make casual",
+    "instruction": "Rewrite the text in a casual, friendly register, as you would write to a colleague you know well. Keep the meaning, the facts and the language."
+  }
+}

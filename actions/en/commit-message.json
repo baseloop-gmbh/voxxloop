@@ -1,0 +1,10 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "commit-message",
+    "name": "Commit message",
+    "instruction": "The selected text is a diff. Write a commit message for it in English: one imperative subject line of at most 72 characters, then, only if the reason is not obvious, an empty line and one or two sentences that say why.",
+    "output": "clipboard"
+  }
+}

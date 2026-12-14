@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "simplify",
+    "name": "Simplify",
+    "instruction": "Rewrite the text in short, plain sentences. Replace jargon with everyday words and keep every fact. Keep the language."
+  }
+}

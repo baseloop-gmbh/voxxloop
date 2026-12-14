@@ -1,5 +1,6 @@
 /// A named instruction that reworks the text selected in any app (SPEC section 13). The
-/// user can edit the built-in actions and add their own; `QuickActionStore` keeps them.
+/// user can edit the actions that ship with the app and add their own; `QuickActionStore`
+/// keeps them.
 struct QuickAction: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// Longer names and instructions are cut when an action is imported.
     static let maxNameLength = 60
@@ -9,7 +10,8 @@ struct QuickAction: Codable, Equatable, Hashable, Sendable, Identifiable {
     var name: String
     /// What Claude does with the selected text, in the user's words.
     var instruction: String
-    /// The global shortcut that runs the action on the current selection.
+    /// A global shortcut of its own, for an action that is used often. Every action is
+    /// reached through the quick action key as well.
     var shortcut: ActionShortcut?
     var output = QuickActionOutput.replaceSelection
     var apply = QuickActionApply.directly
@@ -19,54 +21,17 @@ struct QuickAction: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// and the text is translated into the other one. One: always into that language.
     /// Empty: the action is not a translation.
     var languages: [String] = []
+    /// The languages a shipped action is meant for, such as German for Switch du/Sie. It
+    /// is active after installation only where the interface is in one of them. Empty:
+    /// for every language.
+    var forLanguages: [String] = []
 
     var isTranslation: Bool { !languages.isEmpty }
-
-    static let translate = QuickAction(
-        id: "translate",
-        name: String(localized: "Translate"),
-        instruction: """
-            Translate faithfully and idiomatically. Keep names, numbers, line breaks and \
-            formatting, and match the tone of the original.
-            """,
-        shortcut: .translateDefault,
-        languages: ["de", "en"]
-    )
-
-    static let fixSpelling = QuickAction(
-        id: "fix-spelling",
-        name: String(localized: "Fix spelling and grammar"),
-        instruction: """
-            Correct spelling, grammar and punctuation. Change nothing else: keep the wording, \
-            the tone and the formatting.
-            """
-    )
-
-    static let shorten = QuickAction(
-        id: "shorten",
-        name: String(localized: "Shorten"),
-        instruction: """
-            Shorten the text to about half its length. Keep the key points, the tone and the \
-            language.
-            """
-    )
-
-    static let makeFormal = QuickAction(
-        id: "make-formal",
-        name: String(localized: "Make formal"),
-        instruction: """
-            Rewrite the text in a formal, polite register. Keep the meaning, the facts and the \
-            language.
-            """
-    )
-
-    /// The actions a new user starts with, in the order the settings list them.
-    static let builtIn: [QuickAction] = [.translate, .fixSpelling, .shorten, .makeFormal]
 }
 
 extension QuickAction {
     private enum CodingKeys: String, CodingKey {
-        case id, name, instruction, shortcut, output, apply, model, languages
+        case id, name, instruction, shortcut, output, apply, model, languages, forLanguages
     }
 
     /// Everything but id and name is optional, so a file written by hand or by a later
@@ -81,5 +46,6 @@ extension QuickAction {
         apply = try container.decodeIfPresent(QuickActionApply.self, forKey: .apply) ?? .directly
         model = try container.decodeIfPresent(String.self, forKey: .model) ?? ""
         languages = try container.decodeIfPresent([String].self, forKey: .languages) ?? []
+        forLanguages = try container.decodeIfPresent([String].self, forKey: .forLanguages) ?? []
     }
 }

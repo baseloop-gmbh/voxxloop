@@ -1,0 +1,11 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "explain",
+    "name": "Explain",
+    "instruction": "Explain the selected code or error message in two or three sentences, in English: what it does or what went wrong, and for an error the most likely cause.",
+    "output": "clipboard",
+    "apply": "preview"
+  }
+}

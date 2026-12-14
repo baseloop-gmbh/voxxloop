@@ -1,7 +1,8 @@
 import KeyboardShortcuts
 
 /// The keys that work while the overlay of a quick action is open, next to its buttons.
-/// They are taken from the frontmost app only for that time.
+/// They are taken from the frontmost app only for that time. The keys of the action list
+/// are not among them: they depend on what is held, see `ActionListKey`.
 enum QuickActionKey: CaseIterable, Sendable {
     case undo, redo, again, changes, apply, escape
 
@@ -21,7 +22,7 @@ enum QuickActionKey: CaseIterable, Sendable {
     static func keys(for state: QuickActionState, card: QuickActionCard?) -> Set<QuickActionKey> {
         var keys: Set<QuickActionKey>
         switch state {
-        case .idle, .inserting, .listening, .notice, .failed:
+        case .idle, .choosing, .inserting, .listening, .notice, .failed:
             keys = []
         case .running:
             keys = [.escape]
@@ -42,7 +43,8 @@ enum QuickActionKey: CaseIterable, Sendable {
         return keys
     }
 
-    /// Whether a shortcut is one of these, so no action can be given it.
+    /// Whether a shortcut is one of these, so no action and not the quick action key can
+    /// be given it.
     static func isReserved(_ shortcut: KeyboardShortcuts.Shortcut) -> Bool {
         allCases.contains { $0.shortcut == shortcut }
     }

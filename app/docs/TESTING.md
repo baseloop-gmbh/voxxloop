@@ -123,9 +123,11 @@ be within its target (SPEC.md section 9).
 
 ## 8. Quick actions (#14)
 
-Claude is on with a working API key. Settings > Quick Actions lists Translate, Fix spelling
-and grammar, Shorten and Make formal. "Translate" below means: select a German paragraph,
-press ⌃⌥T.
+Claude is on with a working API key. On a new installation (no `quick-actions.json` in
+Application Support/voxxloop), Settings > Quick Actions lists Fix spelling and grammar,
+Translate, Shorten, Make formal, Summarise and Agent prompt, in German also Switch du/Sie,
+and below them the library. The quick action key is ⌃⌥A. "Translate" below means: select
+a German paragraph, press ⌃⌥T.
 
 | # | Situation | Do | Expected | Result |
 |---|---|---|---|---|
@@ -134,12 +136,12 @@ press ⌃⌥T.
 | 8.3 | After a translation | ⌃⌥Z, then ⇧⌃⌥Z | As Undo and Redo | |
 | 8.4 | After a translation | Click Changes, then the x | A card with the text before and after; it stays until closed; the capsule keeps its buttons | |
 | 8.5 | A paragraph with typos | Run Fix spelling and grammar (give it a shortcut first), click Changes | Removed words orange and struck through, added words blue, "n changes" in the header | |
-| 8.6 | After a translation | Click Again; then the arrow next to Again and Shorten | Again translates once more in place; Shorten replaces the original German text with a shorter German one | |
+| 8.6 | After a translation | Click Again; then the arrow next to Again and Shorten | Again translates once more in place; the arrow opens the list of actions in the order of the settings, and Shorten replaces the original German text with a shorter German one | |
 | 8.7 | Nothing selected | ⌃⌥T | "Select some text first.", no glow, nothing changes | |
 | 8.8 | Zed, Claude desktop prompt, Safari text field, Chrome multi-line field, Edge, Teams, WhatsApp, Outlook new mail | Translate in each, then click Undo | Replaced by the translation; one click on Undo brings the original back | |
 | 8.9 | Ghostty, text selected | ⌃⌥T | Nothing is typed; capsule "Translation copied · ⌘V to paste" with Again only | |
 | 8.10 | Safari, text of a web page selected (not in a field) | ⌃⌥T | The page is unchanged; the translation is on the clipboard and the capsule says so | |
-| 8.11 | Settings > Quick Actions | + > New Action, name it, write an instruction, record ⌃⌥P; without restarting select text in Notes and press ⌃⌥P | The action runs | |
+| 8.11 | Settings > Quick Actions | + > New Action, name it, write an instruction, record ⌃⌥P as its own shortcut; without restarting select text in Notes and press ⌃⌥P | The action runs | |
 | 8.12 | Translate set to Preview first | Translate, look at the document, click Discard; translate again, click Apply | The result is in a card and the document is unchanged until Apply; Discard leaves it unchanged; Apply inserts the text shown | |
 | 8.13 | Preview open | Click Again twice, click chip 1, click Apply | Three chips; the text of version 1 is inserted | |
 | 8.14 | Preview open | Tap Fn, say "make it more casual", tap Fn | The glow listens and the capsule says "Refine · Say what to change"; a new version "Refine: …" appears; one click on Apply inserts it; Undo restores the original | |
@@ -149,7 +151,25 @@ press ⌃⌥T.
 | 8.18 | Mail or Notes, text selected, Use selected text on | Tap Fn, say "Translate", tap Fn | While recording the label says "Context: n characters · Say an action"; the selection is translated, nothing is dictated | |
 | 8.19 | Settings > Quick Actions > Translate | … > Export…, change its languages, … > Import… the file | The action is as exported again, once in the list; on a second Mac it arrives identical | |
 | 8.20 | Translate with Output: Insert after selection | Translate, then Undo | The German text stays and the translation follows it; Undo removes the translation | |
-| 8.21 | Settings > Quick Actions, a shortcut recorder | Try ⌃⌥Z, then the shortcut of another action | Both are refused with a sentence | |
+| 8.21 | Settings > Quick Actions, the recorder of an action's own shortcut | Try ⌃⌥Z, then the shortcut of another action, then ⌃⌥A | All three are refused with a sentence | |
 | 8.22 | Capsule with buttons on screen | Tap Fn and dictate | The capsule closes and the dictation runs as usual (1.1 still passes) | |
 | 8.23 | Light and dark appearance, over a light and a dark window | Translate with Preview first | Capsule, card and buttons are readable and their edges are clean | |
 | 8.24 | Settings > Modes > Email, Output language English | Dictate a German sentence in Mail | English text is inserted | |
+| 8.25 | Notes, a paragraph with typos selected | Press ⌃⌥A and let go at once | No list appears; capsule "Fix spelling and grammar · Anthropic API", then "Text replaced" with Undo, Again, Changes | |
+| 8.26 | Notes, text selected | Press ⌃⌥A and keep ⌃⌥ held | The list of actions appears above the capsule "Release to run · Esc to close", Fix spelling and grammar highlighted, digits 1 to 7 on the left, ⌃⌥T next to Translate; the selection in Notes is still there and Notes is still the active app | |
+| 8.27 | List open, ⌃⌥ held | Press A twice, then ⇧A, then ↓ and ↑; at the last entry press A | The highlight moves on, back, down and up, and wraps to the first entry; nothing is typed into Notes and the selection stays | |
+| 8.28 | List open, highlight on Shorten | Let go of ⌃⌥ | Shorten runs on the selection | |
+| 8.29 | List open, ⌃⌥ held | Press 2 | Translate runs at once | |
+| 8.30 | List open, ⌃⌥ held | Click Make formal | It runs; the text is replaced in Notes | |
+| 8.31 | List open, ⌃⌥ held | Press Esc, then let go; open it again and click into the document | Both close the list and change nothing; letting go afterwards runs nothing | |
+| 8.32 | After the list has closed, in Notes | Type "a 1 2", press ↓ and ↑, press Esc in a dialog | Every key reaches the app again | |
+| 8.33 | Nothing selected | Press and hold ⌃⌥A | "Select some text first."; no list | |
+| 8.34 | Zed, Claude desktop prompt, Chrome multi-line field, Teams, Outlook new mail | 8.25 and 8.26 to 8.29 in each | As in Notes: press and release runs the default action, the list picks another one, focus and selection stay in the app | |
+| 8.35 | Settings > Quick Actions | Select Shorten, click Make Default; drag Translate to the top; without restarting, select text in Notes and hold ⌃⌥A | The star moves to Shorten; the list shows Translate first and Shorten highlighted; the digits follow the new order | |
+| 8.36 | Settings > Quick Actions > Library | Click the plus next to Make casual; without restarting, select text in Notes, hold ⌃⌥A | Make casual is the last of the actions and gone from the library; it is in the list and runs from it | |
+| 8.37 | Settings > Quick Actions > Shorten | Change its instruction, click Reset to Original | The instruction is the shipped one again and the button is gone | |
+| 8.38 | Settings > Quick Actions > Summarise | Delete it | It is in the library again and can be added back | |
+| 8.39 | Settings > Quick Actions, the recorder of the quick action key | Record ⌃⌥K; try ⌃⌥T and ⌃⌥Z; then select text in Notes and hold ⌃⌥K | ⌃⌥K is taken, the other two are refused with a sentence; the list opens on ⌃⌥K without a restart and K moves the highlight | |
+| 8.40 | macOS in German, new installation | Open Settings > Schnellaktionen | Du/Sie wechseln is among the active actions and names and instructions are German | |
+| 8.41 | Draft reply added from the library, a message selected in Mail | Hold ⌃⌥A, pick Draft reply | A preview with a reply draft; Apply inserts it after the message | |
+| 8.42 | Light and dark appearance | Hold ⌃⌥A with text selected | The list is readable, the highlighted row is brand blue with white text | |

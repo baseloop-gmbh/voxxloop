@@ -4,13 +4,17 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
-- Quick actions: select text in any app and press a shortcut to rework it in place.
-  Translate (⌃⌥T, between two languages you choose), Fix spelling and grammar, Shorten and
-  Make formal are built in; your own actions, each with its own shortcut, are added in
-  Settings > Quick Actions and can be exported and imported. After an action the overlay
-  offers Undo, Again and Changes. With Preview first the result is shown before anything
-  changes, can be refined by voice and is kept in versions. With text selected, saying an
-  action's name during a dictation runs it too.
+- Quick actions: select text in any app and press the quick action key (⌃⌥A) to rework it
+  in place. Press and release runs the default action, Fix spelling and grammar. Keep the
+  modifier keys held to see the list: the key again, an arrow key or a digit picks another
+  action, releasing runs it. Seven actions are active from the start, among them Translate
+  (also on ⌃⌥T, between two languages you choose), Shorten, Summarise and Agent prompt;
+  seven more wait in the library in Settings > Quick Actions. There you also write your own
+  actions, drag them into order, choose the default, give an action a shortcut of its own,
+  and export and import actions. After an action the overlay offers Undo, Again and
+  Changes. With Preview first the result is shown before anything changes, can be refined
+  by voice and is kept in versions. With text selected, saying an action's name during a
+  dictation runs it too.
 - Modes have an output language: Claude writes the text in it, whatever language you speak.
 
 ## 0.9.1 (2026-12-13)

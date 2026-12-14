@@ -39,7 +39,7 @@ struct SettingsSnapshotTests {
                         loginItem: LoginItem(), microphone: MicrophoneSettings(defaults: defaults),
                         speechModels: SpeechModelSettings(defaults: defaults, storageDirectory: URL.temporaryDirectory),
                         sounds: DictationSounds(defaults: defaults), updater: AppUpdater(),
-                        modes: ModeStore(file: nil), quickActions: QuickActionStore(file: nil),
+                        modes: ModeStore(file: nil), quickActions: QuickActionStore(file: nil, library: .sample),
                         vocabulary: VocabularyStore(file: nil),
                         cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
                         polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()),
@@ -53,6 +53,7 @@ struct SettingsSnapshotTests {
             case .modes:
                 view = AnyView(ModesSettingsTab(store: ModeStore(file: nil)))
             case .quickActions:
+                // The actions that ship with the app, as a new user sees them.
                 view = AnyView(QuickActionsSettingsTab(store: QuickActionStore(file: nil)))
             case .emailMode:
                 view = AnyView(ModeDetailView(mode: .constant(.email)).frame(width: 480, height: 1300))

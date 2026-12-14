@@ -1,0 +1,11 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "draft-reply",
+    "name": "Antwort entwerfen",
+    "instruction": "Der markierte Text ist eine Nachricht an den Nutzer. Schreibe einen Entwurf seiner Antwort darauf: freundlich und auf den Punkt, in der Sprache und im Ton der Nachricht. Wo die Antwort von etwas abhängt, das du nicht wissen kannst, setze einen kurzen Platzhalter in eckigen Klammern.",
+    "output": "insert-after",
+    "apply": "preview"
+  }
+}

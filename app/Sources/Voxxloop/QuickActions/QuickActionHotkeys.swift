@@ -1,20 +1,37 @@
 import KeyboardShortcuts
 import Observation
 
-/// Listens for the shortcuts of the quick actions. Follows the store, so a shortcut set
-/// or changed in the settings works at once.
+/// Listens for the quick action key and for the shortcuts some actions have of their
+/// own. Follows the settings and the store, so a changed shortcut works at once.
 @MainActor
 final class QuickActionHotkeys {
     private let store: QuickActionStore
+    private let onList: @MainActor () -> Void
     private let onRun: @MainActor (QuickAction.ID) -> Void
+    private var listTask: Task<Void, Never>?
     private var tasks: [QuickAction.ID: (shortcut: ActionShortcut, task: Task<Void, Never>)] = [:]
 
-    init(store: QuickActionStore, onRun: @escaping @MainActor (QuickAction.ID) -> Void) {
+    /// - Parameters:
+    ///   - onList: The quick action key was pressed.
+    ///   - onRun: The shortcut of this action was pressed.
+    init(
+        store: QuickActionStore, onList: @escaping @MainActor () -> Void,
+        onRun: @escaping @MainActor (QuickAction.ID) -> Void
+    ) {
         self.store = store
+        self.onList = onList
         self.onRun = onRun
     }
 
     func start() {
+        if listTask == nil {
+            // By name: follows the shortcut the user records in the settings.
+            listTask = Task { [onList] in
+                for await event in KeyboardShortcuts.events(for: .quickActions) where event == .keyDown {
+                    onList()
+                }
+            }
+        }
         withObservationTracking {
             register(store.actions)
         } onChange: { [weak self] in

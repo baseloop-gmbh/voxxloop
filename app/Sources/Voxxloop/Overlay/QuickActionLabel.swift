@@ -9,6 +9,8 @@ enum QuickActionLabel {
         switch state {
         case .idle:
             return nil
+        case .choosing:
+            return String(localized: "Release to run · Esc to close")
         case .running, .inserting:
             guard let session else { return nil }
             return ([session.action.name] + [session.direction?.label].compactMap { $0 } + [processor])
@@ -46,7 +48,7 @@ enum QuickActionLabel {
         case .done(.insertedAfter): [.undo, .again]
         case .done(.copied): [.again]
         case .undone: [.redo]
-        case .idle, .running, .preview, .listening, .inserting, .notice, .failed: []
+        case .idle, .choosing, .running, .preview, .listening, .inserting, .notice, .failed: []
         }
     }
 

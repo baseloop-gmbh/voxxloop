@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "make-formal",
+    "name": "Förmlich formulieren",
+    "instruction": "Formuliere den Text förmlich und höflich. Bedeutung, Fakten und Sprache bleiben."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "initial": [
+    "fix-spelling",
+    "translate",
+    "shorten",
+    "make-formal",
+    "switch-du-sie",
+    "summarise",
+    "agent-prompt"
+  ],
+  "default": "fix-spelling",
+  "library": [
+    "make-casual",
+    "simplify",
+    "draft-reply",
+    "decline-politely",
+    "extract-tasks",
+    "commit-message",
+    "explain"
+  ]
+}

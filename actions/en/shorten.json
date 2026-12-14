@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "shorten",
+    "name": "Shorten",
+    "instruction": "Shorten the text to about half its length. Keep the key points, the tone and the language."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "switch-du-sie",
+    "name": "Switch du/Sie",
+    "instruction": "The text is German. Move it to the other form of address: from du to Sie, or from Sie to du, whichever it uses now. Adjust pronouns, possessives, verb forms and imperatives, and the greeting and the sign-off where they depend on it. Change nothing else.",
+    "forLanguages": [
+      "de"
+    ]
+  }
+}

@@ -1,6 +1,8 @@
-/// The states of one quick action, from the shortcut to the overlay closing.
+/// The states of one quick action, from the key to the overlay closing.
 enum QuickActionState: Equatable, Sendable {
     case idle
+    /// The list of the quick action key is open and nothing runs yet.
+    case choosing
     /// Claude is working on the selected text.
     case running
     /// The result is shown and nothing in the app has changed yet.

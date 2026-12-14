@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Everything a quick action shows: the capsule, and above it the preview, the changes
-/// or the menu of Again. Sits in a panel that takes clicks but never keyboard focus.
+/// Everything a quick action shows: the capsule, and above it the list of actions, the
+/// preview, the changes or the menu of Again. Sits in a panel that takes clicks but never keyboard focus.
 struct QuickActionOverlayView: View {
     /// Room around the content for its shadows.
     static let padding: CGFloat = 14
@@ -35,11 +35,19 @@ struct QuickActionOverlayView: View {
     }
 
     @ViewBuilder private var card: some View {
+        if controller.state == .choosing {
+            QuickActionListCard(actions: controller.listed, highlighted: controller.highlighted) { index in
+                Task { await controller.choose(index) }
+            }
+        }
         if controller.card == .againMenu {
-            QuickActionAgainMenu(
-                actions: controller.otherActions,
-                onAgain: { Task { await controller.again() } },
-                onRun: { action in Task { await controller.runOnOriginal(action) } })
+            // The same list, for the original text. Digits and shortcuts belong to the
+            // quick action key and to a new selection, so they are not shown here.
+            QuickActionListCard(actions: controller.store.actions, header: "Run on the original", showsKeys: false) {
+                index in
+                let action = controller.store.actions[index]
+                Task { await controller.runOnOriginal(action) }
+            }
         }
         if let session = controller.session {
             if showsPreview(session) {
@@ -71,7 +79,7 @@ struct QuickActionOverlayView: View {
             session.current != nil
         case .running:
             session.current != nil && session.applied == nil
-        case .idle, .inserting, .done, .undone, .notice, .failed:
+        case .idle, .choosing, .inserting, .done, .undone, .notice, .failed:
             false
         }
     }

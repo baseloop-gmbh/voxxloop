@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "simplify",
+    "name": "Vereinfachen",
+    "instruction": "Formuliere den Text in kurzen, einfachen Sätzen. Ersetze Fachjargon durch Alltagswörter und behalte jede Tatsache. Die Sprache bleibt."
+  }
+}

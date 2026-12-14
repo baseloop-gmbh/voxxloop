@@ -1,0 +1,10 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "summarise",
+    "name": "Summarise",
+    "instruction": "Summarise the text in three bullet points. Each point is one short sentence on a line of its own that starts with \"- \". Write in the language of the text.",
+    "output": "insert-after"
+  }
+}

@@ -12,4 +12,8 @@ extension KeyboardShortcuts.Name {
 
     /// Inserts the last dictated text again, for when it landed in the wrong place.
     static let insertLast = Self("insertLast", initial: .init(.v, modifiers: [.control, .option]))
+
+    /// The quick action key: opens the list of actions for the selected text and, pressed
+    /// and released, runs the default action (SPEC section 13).
+    static let quickActions = Self("quickActions", initial: .init(.a, modifiers: [.control, .option]))
 }

@@ -2204,46 +2204,6 @@
         }
       }
     },
-    "Translate": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Übersetzen"
-          }
-        }
-      }
-    },
-    "Fix spelling and grammar": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rechtschreibung korrigieren"
-          }
-        }
-      }
-    },
-    "Shorten": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kürzen"
-          }
-        }
-      }
-    },
-    "Make formal": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Förmlich formulieren"
-          }
-        }
-      }
-    },
     "New Translation": {
       "localizations": {
         "de": {
@@ -2874,16 +2834,6 @@
         }
       }
     },
-    "With Preview first, nothing in the app changes until you click Apply.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit „Erst Vorschau“ ändert sich in der App nichts, bis du auf „Übernehmen“ klickst."
-          }
-        }
-      }
-    },
     "First language": {
       "localizations": {
         "de": {
@@ -3010,6 +2960,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude schreibt den Text in dieser Sprache, egal in welcher du sprichst."
+          }
+        }
+      }
+    },
+    "Quick action key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellaktionstaste"
+          }
+        }
+      }
+    },
+    "Press and release to run the default action. Keep the modifier keys held to choose another: press the key again, an arrow key or a digit, then release.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drücken und loslassen führt die Standardaktion aus. Halte die Sondertasten gedrückt, um eine andere zu wählen: die Taste erneut drücken, eine Pfeiltaste oder eine Ziffer, dann loslassen."
+          }
+        }
+      }
+    },
+    "The quick action key needs a modifier key such as ⌃ or ⌥.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Schnellaktionstaste braucht eine Sondertaste wie ⌃ oder ⌥."
+          }
+        }
+      }
+    },
+    "Library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliothek"
+          }
+        }
+      }
+    },
+    "Add to My Actions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu meinen Aktionen hinzufügen"
+          }
+        }
+      }
+    },
+    "Adding copies the action into your list. There you can edit it, move it and give it a shortcut.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Hinzufügen wird die Aktion in deine Liste kopiert. Dort kannst du sie bearbeiten, verschieben und ihr einen Kurzbefehl geben."
+          }
+        }
+      }
+    },
+    "Default action": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardaktion"
+          }
+        }
+      }
+    },
+    "Make Default": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Standard festlegen"
+          }
+        }
+      }
+    },
+    "Own shortcut": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigener Kurzbefehl"
+          }
+        }
+      }
+    },
+    "Reset to Original": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Original zurücksetzen"
+          }
+        }
+      }
+    },
+    "The default action runs when the quick action key is pressed and released. With Preview first, nothing in the app changes until you click Apply.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Standardaktion läuft, wenn du die Schnellaktionstaste drückst und loslässt. Mit „Erst Vorschau“ ändert sich in der App nichts, bis du auf „Übernehmen“ klickst."
+          }
+        }
+      }
+    },
+    "Release to run · Esc to close": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loslassen zum Ausführen · Esc schließt"
+          }
+        }
+      }
+    },
+    "Add a quick action in Settings first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege zuerst in den Einstellungen eine Schnellaktion an."
           }
         }
       }

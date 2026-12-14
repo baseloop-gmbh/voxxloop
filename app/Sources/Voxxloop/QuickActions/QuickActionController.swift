@@ -3,8 +3,9 @@ import Observation
 
 /// Runs one quick action at a time on the text selected in the frontmost app:
 /// `idle → running → inserting → done`, or with Preview first
-/// `idle → running → preview → inserting → done`. Knows the whole quick action
-/// pipeline, as `DictationController` knows the dictation's.
+/// `idle → running → preview → inserting → done`. The quick action key puts `choosing`
+/// in front, while its list is open. Knows the whole quick action pipeline, as
+/// `DictationController` knows the dictation's.
 @MainActor
 @Observable
 final class QuickActionController {
@@ -18,6 +19,10 @@ final class QuickActionController {
     private(set) var session: QuickActionSession?
     /// What is open above the capsule.
     private(set) var card: QuickActionCard?
+    /// The actions in the list of the quick action key, while it is open.
+    private(set) var listed: [QuickAction] = []
+    /// The position of the highlighted action in `listed`.
+    private(set) var highlighted = 0
 
     let store: QuickActionStore
 
@@ -27,6 +32,7 @@ final class QuickActionController {
     @ObservationIgnored private let target: any SelectionTarget
     @ObservationIgnored private let modeResolver: any ModeResolver
     @ObservationIgnored private let spokenInput: any SpokenInput
+    @ObservationIgnored private let listKeys: any ActionListKeys
     @ObservationIgnored private let vocabulary: @MainActor () -> [String]
     @ObservationIgnored private let detectLanguage: (String, [String]) -> String?
     @ObservationIgnored private let timeout: Duration
@@ -35,6 +41,8 @@ final class QuickActionController {
     /// step is dropped.
     @ObservationIgnored private var step = 0
     @ObservationIgnored private var request: Task<String, any Error>?
+    /// The selection the open list is about.
+    @ObservationIgnored private var pending: CapturedContext?
 
     init(
         store: QuickActionStore,
@@ -44,6 +52,7 @@ final class QuickActionController {
         target: any SelectionTarget,
         modeResolver: any ModeResolver,
         spokenInput: any SpokenInput,
+        listKeys: any ActionListKeys,
         vocabulary: @escaping @MainActor () -> [String] = { [] },
         detectLanguage: @escaping (String, [String]) -> String? = LanguageDetector.language(of:among:),
         timeout: Duration = QuickActionController.timeout,
@@ -56,6 +65,7 @@ final class QuickActionController {
         self.target = target
         self.modeResolver = modeResolver
         self.spokenInput = spokenInput
+        self.listKeys = listKeys
         self.vocabulary = vocabulary
         self.detectLanguage = detectLanguage
         self.timeout = timeout
@@ -70,9 +80,92 @@ final class QuickActionController {
         store.actions.filter { $0.id != session?.action.id }
     }
 
+    // MARK: The quick action key
+
+    /// The quick action key was pressed: reads the selection and opens the list of
+    /// actions with the default highlighted. If the key's modifiers are up again by
+    /// then, the default action runs at once, so press and release is one gesture.
+    /// Pressed again while the list is open, it moves the highlight on.
+    func openList() async {
+        if state == .choosing {
+            await pressed(.next)
+            return
+        }
+        guard endForNewAction() else { return }
+        guard let preselected = store.defaultAction else {
+            state = .notice(String(localized: "Add a quick action in Settings first."))
+            return
+        }
+        guard let context = await captureSelection() else { return }
+        listed = store.actions
+        highlighted = listed.firstIndex { $0.id == preselected.id } ?? 0
+        pending = context
+        let opens = listKeys.start { [weak self] key in
+            // Handled as it arrives, so keys take effect in the order they were pressed.
+            guard let self, self.handle(key) else { return }
+            Task { await self.perform(.action) }
+        }
+        if opens {
+            state = .choosing
+            Log.quickActions.info("State: choosing (\(self.listed.count, privacy: .public) actions)")
+        } else {
+            await choose(highlighted)
+        }
+    }
+
+    /// A key of the open list.
+    func pressed(_ key: ActionListKey) async {
+        if handle(key) {
+            await perform(.action)
+        }
+    }
+
+    /// Runs the action at this position of the list on the selection the list was
+    /// opened for. Called for a click, and when the key was pressed and released.
+    func choose(_ index: Int) async {
+        if take(index) {
+            await perform(.action)
+        }
+    }
+
+    /// Moves the highlight or closes the list. Returns `true` if the key chose an action,
+    /// which is then ready to run.
+    private func handle(_ key: ActionListKey) -> Bool {
+        guard state == .choosing, !listed.isEmpty else { return false }
+        switch key {
+        case .next:
+            highlighted = (highlighted + 1) % listed.count
+        case .previous:
+            highlighted = (highlighted + listed.count - 1) % listed.count
+        case .digit(let position):
+            return take(position - 1)
+        case .released:
+            return take(highlighted)
+        case .escape:
+            dismiss()
+            Log.quickActions.info("List closed")
+        }
+        return false
+    }
+
+    /// Closes the list and makes the action at this position the one that runs.
+    private func take(_ index: Int) -> Bool {
+        guard let context = pending, listed.indices.contains(index) else { return false }
+        let action = listed[index]
+        closeList()
+        return prepare(action, with: context)
+    }
+
+    private func closeList() {
+        listKeys.stop()
+        pending = nil
+        listed = []
+        highlighted = 0
+    }
+
     // MARK: Running an action
 
-    /// Runs the action with this id, if it still exists. Called by its shortcut.
+    /// Runs the action with this id, if it still exists. Called by its own shortcut.
     func run(id: QuickAction.ID) async {
         guard let action = store.action(id: id) else { return }
         await run(action)
@@ -81,21 +174,36 @@ final class QuickActionController {
     /// Runs an action on the selection of the frontmost app.
     /// - Parameter captured: The selection, if a dictation has read it already.
     func run(_ action: QuickAction, captured: CapturedContext? = nil) async {
+        guard endForNewAction(), let context = await captureSelection(captured) else { return }
+        if prepare(action, with: context) {
+            await perform(.action)
+        }
+    }
+
+    /// Ends what the last action left open, to make room for a new one. Returns `false`
+    /// while an action is at work.
+    private func endForNewAction() -> Bool {
         switch state {
         case .running, .inserting, .listening:
-            return
-        case .idle, .preview, .done, .undone, .notice, .failed:
-            // A new action ends what the last one left open. In a preview nothing was
-            // changed.
+            return false
+        case .idle, .choosing, .preview, .done, .undone, .notice, .failed:
+            // In a preview and in the list nothing was changed.
             dismiss()
+            return true
         }
+    }
+
+    /// Reads the selection of the frontmost app and remembers where it is. Returns `nil`
+    /// and says why if there is nothing an action could work on.
+    /// - Parameter captured: The selection, if a dictation has read it already.
+    private func captureSelection(_ captured: CapturedContext? = nil) async -> CapturedContext? {
         switch rewriter.availability {
         case .disabled:
             fail(with: .needsClaude)
-            return
+            return nil
         case .noAPIKey:
             fail(with: .noAPIKey)
-            return
+            return nil
         case .ready:
             break
         }
@@ -111,23 +219,32 @@ final class QuickActionController {
         } else {
             context = await contextCapture.capture(ContextOptions(useSelection: true, useClipboard: false))
         }
-        guard current == step else { return }
-        guard let selection = context.selection else {
+        guard current == step else { return nil }
+        guard context.selection != nil else {
             state = .notice(String(localized: "Select some text first."))
             Log.quickActions.info("State: nothing selected")
-            return
+            return nil
         }
         // A result made from part of the selection would replace all of it.
         guard !context.wasShortened else {
             fail(with: .selectionTooLong)
-            return
+            return nil
         }
         target.remember()
+        Log.timing("quick action key to selection", since: start, logger: Log.quickActions)
+        return context
+    }
+
+    /// Starts the session of an action on the selection that was read. `perform` does
+    /// the rest. The state changes here already, so the overlay never shows a gap
+    /// between the list closing and the action running.
+    private func prepare(_ action: QuickAction, with context: CapturedContext) -> Bool {
+        guard let selection = context.selection else { return false }
         session = QuickActionSession(
             action: action, direction: direction(of: action, for: selection), original: selection,
             leading: context.selectionLeading, trailing: context.selectionTrailing)
-        Log.timing("quick action key to request", since: start, logger: Log.quickActions)
-        await perform(.action)
+        state = .running
+        return true
     }
 
     /// The action whose name was said while text was selected, if there is one.
@@ -142,8 +259,13 @@ final class QuickActionController {
         await perform(.again)
     }
 
-    /// Runs another action on the original text.
+    /// Runs an action from the menu of Again on the original text. The action that ran
+    /// last is the same as Again.
     func runOnOriginal(_ action: QuickAction) async {
+        guard action.id != session?.action.id else {
+            await again()
+            return
+        }
         guard let original = session?.original, await returnToOriginal() else { return }
         session?.action = action
         session?.direction = direction(of: action, for: original)
@@ -164,7 +286,7 @@ final class QuickActionController {
             }
         case .listening:
             await spokenInput.finishListening()
-        case .idle, .running, .inserting, .done, .undone, .notice, .failed:
+        case .idle, .choosing, .running, .inserting, .done, .undone, .notice, .failed:
             return
         }
     }
@@ -219,7 +341,7 @@ final class QuickActionController {
         switch state {
         case .preview, .done, .undone:
             card = card == .againMenu ? nil : .againMenu
-        case .idle, .running, .listening, .inserting, .notice, .failed:
+        case .idle, .choosing, .running, .listening, .inserting, .notice, .failed:
             return
         }
     }
@@ -233,6 +355,8 @@ final class QuickActionController {
         switch state {
         case .idle, .inserting:
             return
+        case .choosing:
+            dismiss()
         case .listening:
             // The dictation's own Escape ends the recording; the preview stays.
             return
@@ -262,6 +386,7 @@ final class QuickActionController {
         request = nil
         session = nil
         card = nil
+        closeList()
         if state != .idle {
             state = .idle
             Log.quickActions.info("State: idle")
@@ -271,7 +396,7 @@ final class QuickActionController {
     /// A dictation has started and takes the overlay: what is still open here closes.
     func dictationStarted() {
         switch state {
-        case .preview, .done, .undone, .notice, .failed:
+        case .choosing, .preview, .done, .undone, .notice, .failed:
             dismiss()
         case .idle, .running, .listening, .inserting:
             return
@@ -303,7 +428,7 @@ final class QuickActionController {
             state = .undone
             try? await Task.sleep(for: undoDelay)
             return state == .undone
-        case .idle, .running, .listening, .inserting, .notice, .failed:
+        case .idle, .choosing, .running, .listening, .inserting, .notice, .failed:
             return false
         }
     }

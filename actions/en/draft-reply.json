@@ -1,0 +1,11 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "draft-reply",
+    "name": "Draft reply",
+    "instruction": "The selected text is a message to the user. Write a draft of the user's reply to it: friendly and to the point, in the language and the register of the message. Where the reply depends on something you cannot know, put a short placeholder in square brackets.",
+    "output": "insert-after",
+    "apply": "preview"
+  }
+}

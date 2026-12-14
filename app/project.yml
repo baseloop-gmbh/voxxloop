@@ -40,6 +40,10 @@ targets:
     platform: macOS
     sources:
       - path: Sources/Voxxloop
+      # The quick actions that ship with the app, copied as the folder they are.
+      - path: ../actions
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: ArgmaxOSS
         product: WhisperKit

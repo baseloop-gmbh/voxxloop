@@ -1,4 +1,3 @@
-import Carbon.HIToolbox
 import KeyboardShortcuts
 
 /// A global shortcut as it is kept in an action's file: the key code and the modifiers
@@ -6,9 +5,6 @@ import KeyboardShortcuts
 struct ActionShortcut: Codable, Equatable, Hashable, Sendable {
     var keyCode: Int
     var modifiers: Int
-
-    /// Control-Option-T, the shortcut the built-in Translate action starts with.
-    static let translateDefault = ActionShortcut(keyCode: kVK_ANSI_T, modifiers: controlKey | optionKey)
 
     init(keyCode: Int, modifiers: Int) {
         self.keyCode = keyCode

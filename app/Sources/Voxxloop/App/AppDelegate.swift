@@ -51,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             target: selectionTarget,
             modeResolver: modeResolver,
             spokenInput: controller,
+            listKeys: SystemActionListKeys(),
             vocabulary: { [vocabulary] in vocabulary.vocabulary.cleanHints }
         )
         super.init()
@@ -93,9 +94,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let quickActionOverlay = QuickActionPresenter(controller: quickActions, target: selectionTarget)
         quickActionOverlay.start()
         self.quickActionOverlay = quickActionOverlay
-        let quickActionHotkeys = QuickActionHotkeys(store: quickActionStore) { [quickActions] id in
-            Task { await quickActions.run(id: id) }
-        }
+        let quickActionHotkeys = QuickActionHotkeys(
+            store: quickActionStore,
+            onList: { [quickActions] in Task { await quickActions.openList() } },
+            onRun: { [quickActions] id in Task { await quickActions.run(id: id) } })
         quickActionHotkeys.start()
         self.quickActionHotkeys = quickActionHotkeys
 

@@ -1,0 +1,10 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "commit-message",
+    "name": "Commit-Nachricht",
+    "instruction": "Der markierte Text ist ein Diff. Schreibe dafür eine Commit-Nachricht auf Englisch: eine Betreffzeile im Imperativ mit höchstens 72 Zeichen, danach, nur wenn der Grund nicht offensichtlich ist, eine Leerzeile und ein bis zwei Sätze zum Warum.",
+    "output": "clipboard"
+  }
+}

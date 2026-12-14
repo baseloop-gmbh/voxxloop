@@ -1,0 +1,11 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "explain",
+    "name": "Erklären",
+    "instruction": "Erkläre den markierten Code oder die Fehlermeldung in zwei bis drei Sätzen auf Deutsch: was er tut oder was schiefging, und bei einem Fehler die wahrscheinlichste Ursache.",
+    "output": "clipboard",
+    "apply": "preview"
+  }
+}

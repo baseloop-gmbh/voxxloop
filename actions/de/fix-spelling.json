@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "fix-spelling",
+    "name": "Rechtschreibung korrigieren",
+    "instruction": "Korrigiere Rechtschreibung, Grammatik und Zeichensetzung. Ändere sonst nichts: Wortwahl, Ton und Formatierung bleiben."
+  }
+}

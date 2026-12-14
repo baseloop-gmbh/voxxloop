@@ -23,7 +23,7 @@ enum OverlayPhase: Equatable, Sendable {
         switch state {
         case .running, .inserting: self = .processing
         case .failed: self = .failed
-        case .idle, .preview, .listening, .done, .undone, .notice: self = .hidden
+        case .idle, .choosing, .preview, .listening, .done, .undone, .notice: self = .hidden
         }
     }
 }

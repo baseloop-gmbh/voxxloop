@@ -70,7 +70,7 @@ struct OverlaySnapshotTests {
         let misspelled =
             "Dear all, the meeting is moved to monday at 10 o clock. Please let me know if that suites you."
 
-        let views: [(String, AnyView)] = [
+        var views: [(String, AnyView)] = [
             ("running", AnyView(QuickActionCapsuleView(text: "Translate · Deutsch → English · Anthropic API"))),
             (
                 "done",
@@ -113,12 +113,22 @@ struct OverlaySnapshotTests {
                 "again-menu",
                 AnyView(
                     VStack(spacing: 10) {
-                        QuickActionAgainMenu(actions: [.fixSpelling, .shorten, .makeFormal])
+                        QuickActionListCard(
+                            actions: QuickAction.samples, header: "Run on the original", showsKeys: false)
                         QuickActionCapsuleView(
                             text: "Translated", buttons: [.undo, .again, .changes], card: .againMenu)
                     })
             ),
         ]
+        views.append(
+            (
+                "list",
+                AnyView(
+                    VStack(spacing: 10) {
+                        QuickActionListCard(actions: ActionLibrary.bundled.initialActions, highlighted: 0)
+                        QuickActionCapsuleView(text: "Release to run · Esc to close")
+                    })
+            ))
         for (name, view) in views {
             let content = view.padding(24).fixedSize()
                 .background(appearance == .darkAqua ? Color(white: 0.12) : Color(white: 0.96))

@@ -56,7 +56,7 @@ final class QuickActionPresenter {
         switch state {
         case .idle:
             hide()
-        case .running, .preview, .listening, .inserting:
+        case .choosing, .running, .preview, .listening, .inserting:
             show()
         case .done, .undone:
             show()
@@ -106,7 +106,7 @@ final class QuickActionPresenter {
 
     private func clickedOutside() {
         switch controller.state {
-        case .preview, .done, .undone, .notice, .failed:
+        case .choosing, .preview, .done, .undone, .notice, .failed:
             controller.dismiss()
         case .idle, .running, .listening, .inserting:
             // Work in progress is not thrown away by a click.

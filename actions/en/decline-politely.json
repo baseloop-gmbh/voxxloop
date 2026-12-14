@@ -1,0 +1,11 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "decline-politely",
+    "name": "Decline politely",
+    "instruction": "The selected text is a request to the user. Write a draft of a reply that declines it: friendly and clear, with thanks for asking and without invented reasons, in the language and the register of the request.",
+    "output": "insert-after",
+    "apply": "preview"
+  }
+}

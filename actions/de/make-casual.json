@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "make-casual",
+    "name": "Locker formulieren",
+    "instruction": "Formuliere den Text locker und freundlich, wie an eine Kollegin oder einen Kollegen, den man gut kennt. Bedeutung, Fakten und Sprache bleiben."
+  }
+}

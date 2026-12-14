@@ -1,12 +1,18 @@
 import KeyboardShortcuts
 import SwiftUI
 
-/// Everything about one quick action: name, shortcut, where the result goes, and the
-/// instruction for Claude.
+/// Everything about one quick action: name, whether the quick action key runs it by
+/// default, a shortcut of its own, where the result goes, and the instruction for Claude.
 struct QuickActionDetailView: View {
     @Binding var action: QuickAction
     /// The other actions, whose shortcuts this one cannot take.
     var others: [QuickAction] = []
+    /// Whether the quick action key runs this action when it is pressed and released.
+    var isDefault = false
+    /// Whether this is a shipped action whose name or instruction was changed.
+    var canReset = false
+    var onMakeDefault: () -> Void = {}
+    var onReset: () -> Void = {}
 
     var body: some View {
         Form {
@@ -17,7 +23,15 @@ struct QuickActionDetailView: View {
                     .settingsFooter()
             }
             Section {
-                LabeledContent("Shortcut") {
+                LabeledContent("Quick action key") {
+                    if isDefault {
+                        Text("Default action")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Button("Make Default", action: onMakeDefault)
+                    }
+                }
+                LabeledContent("Own shortcut") {
                     KeyboardShortcuts.Recorder(shortcut: shortcut)
                         .shortcutValidation(validate)
                 }
@@ -32,8 +46,10 @@ struct QuickActionDetailView: View {
                 }
                 TextField("Model", text: $action.model, prompt: Text("As in Claude settings"))
             } footer: {
-                Text("With Preview first, nothing in the app changes until you click Apply.")
-                    .settingsFooter()
+                Text(
+                    "The default action runs when the quick action key is pressed and released. With Preview first, nothing in the app changes until you click Apply."
+                )
+                .settingsFooter()
             }
             if action.isTranslation {
                 Section {
@@ -61,6 +77,9 @@ struct QuickActionDetailView: View {
                     .font(.body)
                     .frame(height: 110)
                     .scrollContentBackground(.hidden)
+                if canReset {
+                    Button("Reset to Original", action: onReset)
+                }
             } header: {
                 Text("Instruction")
             } footer: {
@@ -84,15 +103,15 @@ struct QuickActionDetailView: View {
         )
     }
 
-    /// A shortcut can do one thing only: not what the overlay's keys, the dictation keys
-    /// or another action already do.
+    /// A shortcut can do one thing only: not what the quick action key, the overlay's
+    /// keys, the dictation keys or another action already do.
     private func validate(_ shortcut: KeyboardShortcuts.Shortcut) -> KeyboardShortcuts.ValidationResult {
         if let other = others.first(where: { $0.shortcut?.shortcut == shortcut }) {
-            return .disallow(reason: "“\(other.name)” already uses this shortcut.")
+            return .disallow(reason: String(localized: "“\(other.name)” already uses this shortcut."))
         }
-        let own: [KeyboardShortcuts.Name] = [.dictation, .write, .insertLast]
+        let own: [KeyboardShortcuts.Name] = [.quickActions, .dictation, .write, .insertLast]
         if QuickActionKey.isReserved(shortcut) || own.contains(where: { $0.shortcut == shortcut }) {
-            return .disallow(reason: "voxxloop already uses this shortcut.")
+            return .disallow(reason: String(localized: "voxxloop already uses this shortcut."))
         }
         return .allow
     }

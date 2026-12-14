@@ -1,0 +1,10 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "extract-tasks",
+    "name": "Extract tasks",
+    "instruction": "List the open tasks from the text, one per line starting with \"- \", each with who does it and by when if the text says so. Leave out what is already done. Write in the language of the text.",
+    "output": "insert-after"
+  }
+}

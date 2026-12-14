@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "agent-prompt",
+    "name": "Agent-Prompt",
+    "instruction": "Mache aus dieser losen Notiz eine strukturierte Aufgabe für einen Coding-Agenten, mit vier kurzen Teilen in dieser Reihenfolge: Ziel, Kontext, Grenzen, Fertig wenn. Verwende nur, was in der Notiz steht, und erfinde keine Anforderungen. Dateipfade, Bezeichner und Fachbegriffe bleiben genau wie geschrieben. Schreibe in der Sprache der Notiz."
+  }
+}

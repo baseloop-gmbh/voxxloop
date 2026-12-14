@@ -1,0 +1,9 @@
+{
+  "format": "voxxloop-quick-action",
+  "version": 1,
+  "action": {
+    "id": "agent-prompt",
+    "name": "Agent prompt",
+    "instruction": "Turn this loose note into a structured task for a coding agent, with four short parts in this order: Goal, Context, Limits, Done when. Use only what the note says and invent no requirements. Keep file paths, identifiers and technical terms exactly as written. Write in the language of the note."
+  }
+}
