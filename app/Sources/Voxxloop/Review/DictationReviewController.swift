@@ -16,21 +16,29 @@ final class DictationReviewController {
     private(set) var dictation: InsertedDictation?
     /// Whether the card with the changes is open.
     private(set) var showsChanges = false
+    /// Whether the user opened the card: it then stays until it is closed. Opened by
+    /// itself, it goes with the capsule.
+    private(set) var keepsChangesOpen = false
 
     @ObservationIgnored private let inserter: any TextInserter
     @ObservationIgnored private let target: any SelectionTarget
     @ObservationIgnored private let undoDelay: Duration
+    @ObservationIgnored private let showsChangesAtOnce: @MainActor () -> Bool
     /// Increases with every exchange and every dismissal, so that a late step of an
     /// abandoned exchange is dropped.
     @ObservationIgnored private var step = 0
 
+    /// - Parameter showsChangesAtOnce: Whether the card with the changes opens by itself
+    ///   after a dictation, read from the settings each time.
     init(
         inserter: any TextInserter, target: any SelectionTarget,
-        undoDelay: Duration = DictationReviewController.undoDelay
+        undoDelay: Duration = DictationReviewController.undoDelay,
+        showsChangesAtOnce: @escaping @MainActor () -> Bool = { false }
     ) {
         self.inserter = inserter
         self.target = target
         self.undoDelay = undoDelay
+        self.showsChangesAtOnce = showsChangesAtOnce
     }
 
     /// Whether what was said can be put in place of the cleaned-up text, and back.
@@ -45,19 +53,26 @@ final class DictationReviewController {
     var hasChanges: Bool { dictation != nil }
 
     /// Called with every dictation that reached the user. One that cleanup changed opens
-    /// the review; any other ends the review of the one before.
+    /// the review; one that cleanup left as it was is said to be so; any other only ends
+    /// the review of the one before.
     /// - Parameter quietly: Remember the dictation without opening the overlay, because
     ///   the overlay has something else to say about it.
     func offer(_ inserted: InsertedDictation, quietly: Bool = false) {
         dismiss()
         guard inserted.wasCleanedUp else {
             dictation = nil
+            if inserted.wasLeftUnchanged, !quietly {
+                target.remember()
+                state = .unchanged
+                Log.dictation.info("Review: cleanup changed nothing")
+            }
             return
         }
         dictation = inserted
         guard !quietly else { return }
         target.remember()
         state = .cleaned
+        showsChanges = showsChangesAtOnce()
         Log.dictation.info("Review: offered")
     }
 
@@ -76,6 +91,7 @@ final class DictationReviewController {
     func toggleChanges() {
         guard state == .cleaned else { return }
         showsChanges.toggle()
+        keepsChangesOpen = showsChanges
     }
 
     /// Closes the card, by its button or with Escape. Opened from the menu, there is
@@ -85,6 +101,7 @@ final class DictationReviewController {
             dismiss()
         } else {
             showsChanges = false
+            keepsChangesOpen = false
         }
     }
 
@@ -95,18 +112,20 @@ final class DictationReviewController {
         case .exchanging:
             return
         case .cleaned, .spoken, .shown:
-            showsChanges = true
-        case .idle, .notice, .failed:
+            break
+        case .idle, .unchanged, .notice, .failed:
             dismiss()
             state = .shown
-            showsChanges = true
         }
+        showsChanges = true
+        keepsChangesOpen = true
     }
 
     /// Closes the overlay. The dictation stays for Show Changes in the menu.
     func dismiss() {
         step += 1
         showsChanges = false
+        keepsChangesOpen = false
         if state != .idle {
             state = .idle
             Log.dictation.info("Review: closed")
@@ -122,6 +141,7 @@ final class DictationReviewController {
         step += 1
         let current = step
         showsChanges = false
+        keepsChangesOpen = false
 
         // In another app, undo and paste would change something else.
         guard target.isTargetFrontmost else {

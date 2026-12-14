@@ -1,9 +1,18 @@
 import SwiftUI
 
-/// What changed between two texts, after a quick action or a cleaned-up dictation: the
-/// words taken out and put in, or the text before and after where the two share too
-/// little for that, as with a translation.
+/// What changed between two texts, after a quick action or a cleaned-up dictation.
 struct ChangesCard: View {
+    enum Layout: Equatable, Sendable {
+        /// One text with the words taken out struck through and the words put in marked.
+        case inline
+        /// The text before on the left with what was taken out marked, the text after on
+        /// the right with what was put in marked.
+        case columns
+        /// The two texts next to each other as they are, where they share too little for
+        /// a difference, as with a translation.
+        case plainColumns
+    }
+
     /// What made the change: the name of the action, or the cleanup.
     let name: String
     /// Shown next to the name in place of the number of changes, such as the direction
@@ -11,14 +20,13 @@ struct ChangesCard: View {
     var detail: String?
     let before: String
     let after: String
-    /// Show the two texts next to each other instead of their difference.
-    var sideBySide = false
+    var layout = Layout.inline
     var beforeTitle: LocalizedStringKey = "Before"
     var afterTitle: LocalizedStringKey = "After"
     var onClose: () -> Void = {}
 
     var body: some View {
-        let segments = sideBySide ? [] : WordDiff.segments(from: before, to: after)
+        let segments = layout == .plainColumns ? [] : WordDiff.segments(from: before, to: after)
         VStack(alignment: .leading, spacing: 0) {
             QuickActionCardHeader(name: name, detail: detail ?? Self.count(segments)) {
                 Button(action: onClose) {
@@ -31,17 +39,17 @@ struct ChangesCard: View {
             }
             ScrollView {
                 Group {
-                    if sideBySide {
-                        HStack(alignment: .top, spacing: 16) {
-                            column(beforeTitle, before, secondary: true)
-                            column(afterTitle, after, secondary: false)
-                        }
-                    } else {
+                    switch layout {
+                    case .inline:
                         Text(ChangesText.attributed(segments))
                             .font(.system(size: 13))
                             .lineSpacing(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .fixedSize(horizontal: false, vertical: true)
+                    case .columns:
+                        columns(ChangesText.before(segments), ChangesText.after(segments))
+                    case .plainColumns:
+                        columns(AttributedString(before), AttributedString(after))
                     }
                 }
                 .padding(.horizontal, 14)
@@ -58,11 +66,19 @@ struct ChangesCard: View {
         return count == 1 ? String(localized: "1 change") : String(localized: "\(count) changes")
     }
 
-    private func column(_ title: LocalizedStringKey, _ text: String, secondary: Bool) -> some View {
+    private func columns(_ before: AttributedString, _ after: AttributedString) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            column(beforeTitle, before, secondary: true)
+            column(afterTitle, after, secondary: false)
+        }
+    }
+
+    private func column(_ title: LocalizedStringKey, _ text: AttributedString, secondary: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
+            // The colour of a marked word comes with the text and wins over this one.
             Text(text)
                 .font(.system(size: 13))
                 .lineSpacing(2)

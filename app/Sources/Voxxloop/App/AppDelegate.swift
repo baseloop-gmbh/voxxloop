@@ -58,7 +58,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             listKeys: SystemActionListKeys(),
             vocabulary: { [vocabulary] in vocabulary.vocabulary.cleanHints }
         )
-        review = DictationReviewController(inserter: SystemTextInserter(), target: dictationTarget)
+        review = DictationReviewController(
+            inserter: SystemTextInserter(), target: dictationTarget,
+            showsChangesAtOnce: { [cleanup] in cleanup.showsChanges })
         super.init()
         controller.onInserted = { [history, review, unowned controller] dictation in
             history.record(dictation)

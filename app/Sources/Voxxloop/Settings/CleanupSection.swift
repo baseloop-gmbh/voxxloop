@@ -22,6 +22,8 @@ struct CleanupSection: View {
 
         Section {
             Toggle("Clean up with Claude", isOn: $cleanup.isEnabled)
+            Toggle("Show changes after dictating", isOn: $cleanup.showsChanges)
+                .disabled(!cleanup.isEnabled)
 
             if let storedKey {
                 LabeledContent("API Key") {

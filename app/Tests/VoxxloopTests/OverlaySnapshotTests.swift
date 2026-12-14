@@ -110,7 +110,7 @@ struct OverlaySnapshotTests {
                 AnyView(
                     ChangesCard(
                         name: translate.name, detail: direction.label, before: german, after: english,
-                        sideBySide: true))
+                        layout: .plainColumns))
             ),
             (
                 "again-menu",

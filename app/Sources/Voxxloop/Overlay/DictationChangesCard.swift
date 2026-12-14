@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// What cleanup changed in a dictation: the words taken out and put in, or what was said
-/// next to the cleaned-up text when the mode wrote it in another language.
+/// What cleanup changed in a dictation: what was said on the left with the words taken
+/// out marked, the cleaned-up text on the right with the words put in marked. Where the
+/// mode wrote in another language, the two texts stand as they are.
 struct DictationChangesCard: View {
     let dictation: InsertedDictation
     var onClose: () -> Void = {}
@@ -14,7 +15,7 @@ struct DictationChangesCard: View {
             detail: rewritten ? dictation.modeName : nil,
             before: dictation.transcript,
             after: dictation.text,
-            sideBySide: rewritten,
+            layout: rewritten ? .plainColumns : .columns,
             beforeTitle: "Spoken",
             afterTitle: "Cleaned Up",
             onClose: onClose)

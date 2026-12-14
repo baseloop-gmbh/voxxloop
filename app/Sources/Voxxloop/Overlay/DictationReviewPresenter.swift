@@ -6,6 +6,10 @@ import SwiftUI
 /// takes clicks, and closes them again. Follows `DictationReviewController.state`.
 @MainActor
 final class DictationReviewPresenter {
+    /// How long the capsule stays when the changes opened with it: longer than the plain
+    /// capsule, because there is something to read.
+    static let changesDuration: Duration = .seconds(10)
+
     private let controller: DictationReviewController
     private let overlay: ClickOverlay
     private lazy var keys = QuickActionKeyMonitor { [weak self] key in self?.pressed(key) }
@@ -27,13 +31,17 @@ final class DictationReviewPresenter {
 
     private func observe() {
         withObservationTracking {
-            apply(controller.state, canExchange: controller.canExchange, showsChanges: controller.showsChanges)
+            apply(
+                controller.state, canExchange: controller.canExchange, showsChanges: controller.showsChanges,
+                keepsChangesOpen: controller.keepsChangesOpen)
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }
     }
 
-    private func apply(_ state: DictationReviewState, canExchange: Bool, showsChanges: Bool) {
+    private func apply(
+        _ state: DictationReviewState, canExchange: Bool, showsChanges: Bool, keepsChangesOpen: Bool
+    ) {
         overlay.cancelTimer()
         keys.activate(DictationReviewLabel.keys(for: state, canExchange: canExchange, showsChanges: showsChanges))
         switch state {
@@ -43,11 +51,13 @@ final class DictationReviewPresenter {
             overlay.show()
         case .cleaned, .spoken:
             overlay.show()
-            // An open card stays until it is closed.
+            // A card the user opened stays until it is closed.
             if !showsChanges {
                 dismiss(after: QuickActionPresenter.doneDuration)
+            } else if !keepsChangesOpen {
+                dismiss(after: Self.changesDuration)
             }
-        case .notice, .failed:
+        case .unchanged, .notice, .failed:
             overlay.show()
             dismiss(after: QuickActionPresenter.noticeDuration)
         }
@@ -59,7 +69,7 @@ final class DictationReviewPresenter {
 
     private func clickedOutside() {
         switch controller.state {
-        case .cleaned, .spoken, .shown, .notice, .failed:
+        case .cleaned, .spoken, .shown, .unchanged, .notice, .failed:
             controller.dismiss()
         case .idle, .exchanging:
             // An exchange in progress is not cut short by a click.

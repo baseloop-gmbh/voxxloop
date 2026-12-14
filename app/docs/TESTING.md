@@ -191,16 +191,18 @@ was said.
 
 | # | Situation | Do | Expected | Result |
 |---|---|---|---|---|
-| 9.1 | Notes or TextEdit | Dictate with fillers | The cleaned-up text is inserted; the capsule "Cleaned up" with Undo and Changes appears for about six seconds and stays while the pointer is on it | |
+| 9.1 | Notes or TextEdit | Dictate with fillers | The cleaned-up text is inserted; the capsule "Cleaned up" with Undo and Changes appears, and above it a card "Cleanup · n changes" with two columns: Spoken with the fillers orange and struck through, Cleaned Up with the added words blue. Both go after about ten seconds and stay while the pointer is on them | |
 | 9.2 | Right after 9.1 | Click Undo, then type a letter | The text is replaced by what was said, fillers included; the capsule says "Inserted as spoken" with Redo; the letter lands in the document, so focus never left it | |
 | 9.3 | After Undo | Click Redo | The cleaned-up text is back; the capsule says "Cleaned up" again | |
 | 9.4 | After a dictation with fillers | ⌃⌥Z, then ⇧⌃⌥Z | As Undo and Redo | |
-| 9.5 | After a dictation with fillers | Click Changes (or ⌃⌥D), then Esc | A card "Cleanup · n changes" with the fillers orange and struck through and added words blue; it stays until closed; Esc closes the card and the capsule keeps its buttons | |
+| 9.5 | After a dictation with fillers, card open | Click Changes (or ⌃⌥D), click it again, then Esc | The card closes and the capsule keeps its buttons; opened again by hand it stays until closed; Esc closes it | |
+| 9.5a | Settings > Claude, Show changes after dictating off | Dictate with fillers, then click Changes | Only the capsule appears, for about six seconds; Changes opens the card | |
+| 9.5b | A mode with cleanup | Dictate a short, clean sentence that needs no change | The capsule says "Cleanup changed nothing" for about two seconds, without buttons | |
 | 9.6 | Dictate in the middle of a sentence, after a word | Undo | What was said is inserted with the same space before it and a small first letter where the cleaned-up text had one | |
 | 9.7 | Ghostty, Claude Code prompt and plain zsh prompt | Dictate with fillers, click Undo, then Redo | The typed text is deleted and what was said is typed in its place, on one line; nothing is submitted; text that was at the prompt before stays | |
 | 9.8 | Zed, Claude desktop prompt, Safari text field, Chrome multi-line field, Teams, WhatsApp, Outlook new mail | Dictate with fillers, Undo, Redo in each | As 9.2 and 9.3; where an app does not take the paste back, the capsule says that what was said is on the clipboard and the text in the app is unchanged | |
 | 9.9 | After a dictation with fillers | Switch to another app, then ⌃⌥Z | Nothing changes in either app; the capsule says that what was said is on the clipboard; ⌘V gives it | |
-| 9.10 | A mode without cleanup (Terminal with cleanup off, Raw), and a sentence cleanup leaves as it is | Dictate | No capsule | |
+| 9.10 | A mode without cleanup (Terminal with cleanup off, Raw) | Dictate | No capsule | |
 | 9.11 | Mail, a message selected, a mode with Selected text: can be answered | Dictate "antworte, dass ich zusage" | A reply is written; no capsule with Undo | |
 | 9.12 | Capsule on screen | Tap the dictation key; and with the capsule on screen again, press ⌥A on selected text | The capsule closes and the dictation or the quick action runs as usual | |
 | 9.13 | Capsule on screen | Click into the document | The capsule closes; the click places the cursor | |

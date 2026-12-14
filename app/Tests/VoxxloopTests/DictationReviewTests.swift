@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import Voxxloop
@@ -7,8 +8,9 @@ struct DictationReviewTests {
     private let inserter = FakeTextInserter()
     private let target = FakeSelectionTarget()
 
-    private func makeController() -> DictationReviewController {
-        DictationReviewController(inserter: inserter, target: target, undoDelay: .zero)
+    private func makeController(showsChangesAtOnce: Bool = false) -> DictationReviewController {
+        DictationReviewController(
+            inserter: inserter, target: target, undoDelay: .zero, showsChangesAtOnce: { showsChangesAtOnce })
     }
 
     private func cleaned(insertion: TextInsertion? = .pasted, method: InsertionMethod = .paste) -> InsertedDictation {
@@ -29,11 +31,64 @@ struct DictationReviewTests {
         #expect(target.calls == ["remember"])
     }
 
-    @Test func aDictationThatCleanupLeftAloneIsNotOffered() {
+    @Test func aDictationWithoutCleanupIsNotOffered() {
         let controller = makeController()
         controller.offer(InsertedDictation(text: "Hello world.", insertion: .pasted))
         #expect(controller.state == .idle)
         #expect(!controller.hasChanges)
+    }
+
+    @Test func aDictationThatCleanupLeftAsItWasIsSaidToBeUnchanged() {
+        let controller = makeController(showsChangesAtOnce: true)
+        controller.offer(InsertedDictation(text: "Hello world.", insertion: .pasted, cleanupApplied: true))
+        #expect(controller.state == .unchanged)
+        #expect(DictationReviewLabel.text(for: controller.state) == "Cleanup changed nothing")
+        // Nothing to take back and nothing to show.
+        #expect(!controller.hasChanges)
+        #expect(!controller.showsChanges)
+        #expect(DictationReviewLabel.buttons(for: .unchanged, canExchange: true).isEmpty)
+        #expect(DictationReviewLabel.keys(for: .unchanged, canExchange: true, showsChanges: false).isEmpty)
+    }
+
+    @Test func withANoticeNothingIsSaidAboutAnUnchangedDictation() {
+        let controller = makeController()
+        controller.offer(
+            InsertedDictation(text: "Hello world.", insertion: .pasted, cleanupApplied: true), quietly: true)
+        #expect(controller.state == .idle)
+    }
+
+    @Test func theChangesOpenWithTheCapsuleWhenTheSettingSaysSo() {
+        let controller = makeController(showsChangesAtOnce: true)
+        controller.offer(cleaned())
+        #expect(controller.state == .cleaned)
+        #expect(controller.showsChanges)
+        // Opened by itself, the card goes with the capsule.
+        #expect(!controller.keepsChangesOpen)
+    }
+
+    @Test func withoutTheSettingTheChangesWaitForTheirButton() {
+        let controller = makeController()
+        controller.offer(cleaned())
+        #expect(!controller.showsChanges)
+    }
+
+    @Test func aCardTheUserOpenedStaysUntilItIsClosed() {
+        let controller = makeController(showsChangesAtOnce: true)
+        controller.offer(cleaned())
+        // Closed and opened again by hand.
+        controller.toggleChanges()
+        #expect(!controller.showsChanges)
+        controller.toggleChanges()
+        #expect(controller.showsChanges)
+        #expect(controller.keepsChangesOpen)
+    }
+
+    @Test func takingCleanupBackClosesTheChanges() async {
+        let controller = makeController(showsChangesAtOnce: true)
+        controller.offer(cleaned())
+        await controller.undo()
+        #expect(controller.state == .spoken)
+        #expect(!controller.showsChanges)
     }
 
     @Test func aWrittenTextIsNotOffered() {
@@ -59,6 +114,17 @@ struct DictationReviewTests {
         controller.offer(cleaned(), quietly: true)
         #expect(controller.state == .idle)
         #expect(controller.hasChanges)
+    }
+
+    @Test func showingTheChangesIsOnUntilSwitchedOff() throws {
+        let suite = "DictationReviewTests"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let settings = CleanupSettings(defaults: defaults)
+        #expect(settings.showsChanges)
+        settings.showsChanges = false
+        #expect(!CleanupSettings(defaults: defaults).showsChanges)
+        defaults.removePersistentDomain(forName: suite)
     }
 
     // MARK: Taking cleanup back
@@ -192,6 +258,7 @@ struct DictationReviewTests {
 
         #expect(controller.state == .shown)
         #expect(controller.showsChanges)
+        #expect(controller.keepsChangesOpen)
         #expect(DictationReviewLabel.buttons(for: .shown, canExchange: controller.canExchange).isEmpty)
         // Closing the card closes the overlay: there is nothing else in it.
         controller.closeChanges()

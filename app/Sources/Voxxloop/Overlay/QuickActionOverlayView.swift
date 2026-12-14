@@ -67,7 +67,7 @@ struct QuickActionOverlayView: View {
             } else if controller.card == .changes, let version = session.appliedVersion {
                 ChangesCard(
                     name: version.action.name, detail: version.direction?.label, before: session.original,
-                    after: version.text, sideBySide: version.action.isTranslation
+                    after: version.text, layout: version.action.isTranslation ? .plainColumns : .inline
                 ) {
                     controller.closeCard()
                 }

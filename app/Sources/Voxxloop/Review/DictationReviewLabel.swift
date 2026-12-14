@@ -12,6 +12,8 @@ enum DictationReviewLabel {
             String(localized: "Inserted as spoken")
         case .shown:
             String(localized: "Last dictation")
+        case .unchanged:
+            String(localized: "Cleanup changed nothing")
         case .notice(let message), .failed(let message):
             message
         }
@@ -22,7 +24,7 @@ enum DictationReviewLabel {
         switch state {
         case .cleaned: canExchange ? [.undo, .changes] : [.changes]
         case .spoken: canExchange ? [.redo] : []
-        case .idle, .exchanging, .shown, .notice, .failed: []
+        case .idle, .exchanging, .shown, .unchanged, .notice, .failed: []
         }
     }
 

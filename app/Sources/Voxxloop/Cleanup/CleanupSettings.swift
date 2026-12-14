@@ -13,9 +13,16 @@ final class CleanupSettings {
     private static let enabledKey = "cleanupEnabled"
     private static let modelKey = "cleanupModel"
     private static let writingModelKey = "writingModel"
+    private static let showsChangesKey = "showsCleanupChanges"
 
     var isEnabled: Bool {
         didSet { defaults.set(isEnabled, forKey: Self.enabledKey) }
+    }
+
+    /// Whether the changes of cleanup open by themselves after a dictation, above the
+    /// capsule that offers to take them back (SPEC section 5, Taking cleanup back).
+    var showsChanges: Bool {
+        didSet { defaults.set(showsChanges, forKey: Self.showsChangesKey) }
     }
 
     /// As typed by the user; may be empty.
@@ -48,6 +55,7 @@ final class CleanupSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.isEnabled = defaults.object(forKey: Self.enabledKey) as? Bool ?? true
+        self.showsChanges = defaults.object(forKey: Self.showsChangesKey) as? Bool ?? true
         self.model = defaults.string(forKey: Self.modelKey) ?? Self.defaultModel
         self.writingModel = defaults.string(forKey: Self.writingModelKey) ?? Self.defaultModel
     }

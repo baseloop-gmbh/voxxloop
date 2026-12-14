@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 
 @testable import Voxxloop
@@ -62,5 +63,14 @@ struct WordDiffTests {
             to: "Hallo Anna, ich schaffe es morgen leider erst gegen elf Uhr. Viele Grüße")
         #expect(WordDiff.isRewrite(written))
         #expect(!WordDiff.isRewrite([]))
+    }
+
+    @Test func theTwoTextsCanBeShownNextToEachOtherWithTheirOwnChanges() {
+        let segments = WordDiff.segments(from: "um hello world", to: "Hello, world.")
+        #expect(String(ChangesText.before(segments).characters) == "um hello world")
+        #expect(String(ChangesText.after(segments).characters) == "Hello, world.")
+        // What was taken out is struck through on the left and absent on the right.
+        #expect(ChangesText.before(segments).runs.contains { $0.strikethroughStyle != nil })
+        #expect(!ChangesText.after(segments).runs.contains { $0.strikethroughStyle != nil })
     }
 }

@@ -13,10 +13,15 @@ struct InsertedDictation: Equatable, Sendable {
     /// Whether `text` is what was said, cleaned up. `false` for a text Claude wrote from
     /// what was said, such as a reply: there the transcript is an instruction.
     var isCleanup: Bool
+    /// Whether `text` came from Claude. `false` when cleanup did not run or its result
+    /// was not used, so that `text` is the transcript.
+    var cleanupApplied: Bool
 
+    /// - Parameter cleanupApplied: Left out, it is taken from whether the two texts differ.
     init(
         text: String, transcript: String? = nil, modeID: String? = nil, modeName: String? = nil,
-        insertion: TextInsertion? = nil, method: InsertionMethod = .paste, isCleanup: Bool = true
+        insertion: TextInsertion? = nil, method: InsertionMethod = .paste, isCleanup: Bool = true,
+        cleanupApplied: Bool? = nil
     ) {
         self.text = text
         self.transcript = transcript ?? text
@@ -25,8 +30,12 @@ struct InsertedDictation: Equatable, Sendable {
         self.insertion = insertion
         self.method = method
         self.isCleanup = isCleanup
+        self.cleanupApplied = cleanupApplied ?? (self.transcript != text)
     }
 
     /// Whether cleanup changed what was said.
     var wasCleanedUp: Bool { isCleanup && text != transcript }
+
+    /// Whether cleanup ran and found nothing to change.
+    var wasLeftUnchanged: Bool { isCleanup && cleanupApplied && text == transcript }
 }

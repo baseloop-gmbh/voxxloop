@@ -101,6 +101,16 @@
         }
       }
     },
+    "Cleanup changed nothing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereinigung hat nichts geändert"
+          }
+        }
+      }
+    },
     "Copy": {
       "localizations": {
         "de": {
@@ -447,6 +457,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anzeigen"
+          }
+        }
+      }
+    },
+    "Show changes after dictating": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen nach dem Diktat zeigen"
           }
         }
       }

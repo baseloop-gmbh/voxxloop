@@ -490,6 +490,30 @@ struct DictationControllerTests {
         #expect(reported.map(\.text) == ["Hello, world."])
         #expect(reported.map(\.transcript) == ["Hello world."])
         #expect(reported.map(\.wasCleanedUp) == [true])
+        #expect(reported.map(\.cleanupApplied) == [true])
+    }
+
+    @Test func cleanupThatChangesNothingIsReportedAsApplied() async {
+        let controller = await makeController(polisher: FakePolisher(result: .success("Hello world.")))
+        var reported: [InsertedDictation] = []
+        controller.onInserted = { reported.append($0) }
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(reported.map(\.wasCleanedUp) == [false])
+        #expect(reported.map(\.wasLeftUnchanged) == [true])
+    }
+
+    @Test func aDictationWithoutCleanupIsNotReportedAsUnchangedByCleanup() async {
+        let controller = await makeController()
+        var reported: [InsertedDictation] = []
+        controller.onInserted = { reported.append($0) }
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(reported.map(\.wasLeftUnchanged) == [false])
     }
 
     // MARK: Context

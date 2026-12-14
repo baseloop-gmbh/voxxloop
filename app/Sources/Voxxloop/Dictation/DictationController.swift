@@ -69,6 +69,9 @@ final class DictationController {
     /// The missing API key is mentioned once per launch, not after every dictation.
     @ObservationIgnored private var hasMentionedMissingKey = false
     @ObservationIgnored private let settings: @MainActor () -> DictationSettings
+    /// Whether the text of the current dictation is Claude's, and not the transcript
+    /// because cleanup did not run or its result was not used.
+    @ObservationIgnored private var cleanupApplied = false
     /// The settings of the current dictation, read when it starts.
     @ObservationIgnored private var active = DictationSettings()
     @ObservationIgnored private let maxRecordingDuration: Duration
@@ -183,6 +186,7 @@ final class DictationController {
         active = settings()
         notice = nil
         context = nil
+        cleanupApplied = false
         isWritingFromInstruction = writing
         if receiver == nil {
             // Woken first, so that a browser reports the page the mode may depend on.
@@ -297,7 +301,7 @@ final class DictationController {
         let method = mode?.insertion ?? .paste
         var dictation = InsertedDictation(
             text: text, transcript: transcript, modeID: mode?.id, modeName: mode?.name, method: method,
-            isCleanup: result.kind == .cleaned)
+            isCleanup: result.kind == .cleaned, cleanupApplied: cleanupApplied)
 
         // A reply pasted now would overwrite the email it answers, which is still
         // selected. The user puts it where it belongs.
@@ -454,6 +458,7 @@ final class DictationController {
                 Log.cleanup.info("Cleanup output rejected by the length guard")
                 return unchanged
             }
+            cleanupApplied = true
             return result
         } catch {
             // Cancelled with Escape meanwhile: nothing is inserted, so nothing to explain.
