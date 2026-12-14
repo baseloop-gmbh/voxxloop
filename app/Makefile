@@ -31,7 +31,7 @@ XCODEBUILD := xcodebuild \
 	-derivedDataPath $(DERIVED) \
 	-onlyUsePackageVersionsFromResolvedFile
 
-.PHONY: gen resolve build test snapshots run install lint format clean timings release
+.PHONY: gen resolve build test snapshots cleanup-check run install lint format clean timings release
 
 gen:
 	xcodegen generate --quiet
@@ -57,6 +57,13 @@ snapshots: gen
 	TEST_RUNNER_SNAPSHOT_DIR=$(CURDIR)/build/snapshots $(XCODEBUILD) $(SIGNING) test \
 		-only-testing:VoxxloopTests/SettingsSnapshotTests -only-testing:VoxxloopTests/OverlaySnapshotTests \
 		-only-testing:VoxxloopTests/OnboardingSnapshotTests
+
+# Sends the made-up dictations in Tests/VoxxloopTests/Fixtures through cleanup with the
+# real model and checks the fixed rules (SPEC.md section 5): no answered question, no
+# carried-out instruction, no lost negation. Uses the API key from the Keychain and
+# costs a few cents.
+cleanup-check: gen
+	TEST_RUNNER_CLEANUP_LIVE=1 $(XCODEBUILD) $(SIGNING) test -only-testing:VoxxloopTests/CleanupRulesLiveTests
 
 # Puts the debug build in place of /Applications/voxxloop.app and starts it. One path
 # and one signature, so macOS keeps the permissions and the prepared speech model

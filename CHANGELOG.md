@@ -9,6 +9,7 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
   cleaned-up text, in a terminal too; Redo brings the cleaned-up text back. Changes (⌃⌥D)
   shows the words cleanup took out and put in. The menu has Show Changes of Last Dictation,
   and an entry in the history can show the same difference.
+- Cleanup is told never to drop a negation ("not", "nicht", "kein").
 - In German the feature is called Quick Actions too, instead of Schnellaktionen.
 - Settings: empty shortcut fields show their whole German placeholder, “Kurzbefehl
   aufnehmen”, instead of cutting it short.

@@ -210,3 +210,4 @@ was said.
 | 9.17 | Settings > History, Keep recent dictations on, after 9.1 | Click the ± button of the entry, then again | The two texts give way to one text with the removed words struck through and the added ones blue, and come back | |
 | 9.18 | Claude desktop prompt or Teams with the window at the bottom of the screen | Dictate with fillers | The capsule sits just above the text field, not on it | |
 | 9.19 | Light and dark appearance | Dictate with fillers, click Changes | Capsule and card are readable | |
+| 9.20 | Any time the prompt changed, and before a release | `make cleanup-check` | Passes: no answered question, no carried-out instruction, no lost negation in any built-in mode | |
