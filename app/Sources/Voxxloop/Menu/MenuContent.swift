@@ -8,6 +8,7 @@ struct MenuContent: View {
     let hotkey: HotkeyMonitor
     let modeResolver: FrontmostAppModeResolver
     let history: DictationHistory
+    let review: DictationReviewController
     let updater: AppUpdater
     let showOnboarding: () -> Void
 
@@ -33,10 +34,16 @@ struct MenuContent: View {
                 }
                 .globalKeyboardShortcut(.write)
                 Button("Insert Last Dictation") {
+                    // What the app would undo afterwards is no longer the dictation.
+                    review.dismiss()
                     Task { await controller.insertLast() }
                 }
                 .globalKeyboardShortcut(.insertLast)
                 .disabled(controller.lastText == nil)
+                Button("Show Changes of Last Dictation") {
+                    review.showLast()
+                }
+                .disabled(!review.hasChanges)
             }
         }
 

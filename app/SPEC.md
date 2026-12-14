@@ -40,6 +40,7 @@ main use case is speaking for a while without holding a key.
 3. User speaks, for as long as needed (hard limit 10 minutes).
 4. User taps the key again. The glow turns calm and paler while transcribing, and while polishing if the mode uses cleanup.
 5. Text is inserted **at the cursor** of the frontmost app, after whatever is already there. Overlay disappears. Nothing is sent or submitted; the user presses Enter themselves.
+   If cleanup changed what was said, a capsule says "Cleaned up" for about six seconds and offers Undo, which puts what was said in its place, and Changes, which shows what cleanup changed (section 5, Taking cleanup back).
 6. Holding the key instead of tapping (longer than ~300 ms) works as push-to-talk: recording stops on release.
    If another key is pressed while Fn is held (Fn+arrow, Fn+Delete), Fn was a modifier: the recording it started is dropped without a notice.
 7. Escape while recording or transcribing cancels and inserts nothing. Escape is taken from the frontmost app only during that time.
@@ -123,6 +124,7 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 | `ModeStore`, `VocabularyStore`, `DictationHistory`, `GeneralSettings`, `CleanupSettings` | Modes, vocabulary, history, language, cleanup | Modes and vocabulary as JSON files, history as JSON Lines (appended), in Application Support/voxxloop; small switches in UserDefaults; API key in the Keychain |
 | `OverlayWindow` | Non-activating, click-through panel along the bottom edge of the screen with a glow that follows the voice level, and status | Must never take focus from the target app |
 | `QuickActionController` and its units | Quick actions on selected text | Section 13; its capsule and cards are in a second non-activating panel that takes clicks |
+| `DictationReviewController` | After a dictation that cleanup changed: puts what was said in place of the cleaned-up text and back, and shows the changes | Section 5, Taking cleanup back; fed by `DictationController` with every inserted dictation, shown in a panel like the quick actions' (`ClickOverlay`) |
 
 The planned structure of the menu bar menu and the settings window is in `docs/UI.md`.
 
@@ -252,6 +254,21 @@ speech model as a prompt hint where the engine supports it, and to Claude as
 - Timeout 4 seconds, then insert the raw transcript and show a brief notice in the overlay.
 - No API key or no network: the app works fully in Raw behaviour and says so once.
 
+### Taking cleanup back
+
+Cleanup is not a black box: after a dictation that it changed, the user can see what it
+changed and put what was said in its place.
+
+- When the inserted text differs from the transcript, the capsule "Cleaned up" appears where the label was, with **Undo** and **Changes**, for about six seconds and longer while the pointer is on it. It is in a panel that takes clicks but never keyboard focus, placed like the quick actions' (section 13, The overlay takes clicks), with the same keys: ⌃⌥Z Undo, ⇧⌃⌥Z Redo, ⌃⌥D Changes, Esc closes the card. The next dictation, a quick action, Insert Last Dictation and a click elsewhere close it.
+- **Undo** takes the cleaned-up text out of the app and inserts the transcript the way the dictation was inserted, with the same space and capital rules (section 6). A pasted text is taken back with ⌘Z in the app; a typed text, as in a terminal, with as many Delete keys as characters were typed. The capsule then says "Inserted as spoken" and offers **Redo**, which does the same the other way round.
+- Undo is not offered where nothing can be taken back: text left on the clipboard, and text pasted into a terminal because it was too long to type. Changes is still there.
+- If another app is in front, or the app still has the text before the cursor after ⌘Z (it has no undo for a paste), nothing more is changed: the wanted text goes to the clipboard and the capsule says so.
+- **Changes** opens a card above the capsule with the words taken out, struck through, and the words put in, as after a quick action. Where the two texts share too little for that (less than about a third of their letters), as with a mode that writes in another language, the card shows what was said next to the cleaned-up text.
+- A text Claude wrote from what was said (a reply, a rewrite, writing from an instruction) is not offered: there the transcript is an instruction, not another version of the text.
+- When the overlay has a notice about the dictation to show, the capsule stays away.
+- The last dictation that cleanup changed is kept in memory, never on disk and never in the log. **Show Changes of Last Dictation** in the menu opens its card again; nothing can be taken back from there, because what the app would undo by then may be something else.
+- In the History tab, an entry that cleanup changed has a button that shows the same difference in place of the two texts.
+
 ### Context from selection and clipboard
 
 Two settings, each with one plain sentence next to it saying that this text is sent to
@@ -343,6 +360,7 @@ Known problem cases, all in the test matrix in `docs/TESTING.md`:
 - The API key is stored in the Keychain, never in the settings file or logs.
 - No analytics, no crash reporting service, no update pings beyond the update feed.
 - Logs contain states and timings, never transcript text, unless a debug toggle is on.
+- The last dictation that cleanup changed is kept in memory, with its transcript, so that cleanup can be taken back and its changes shown. It is replaced by the next dictation and gone when the app quits.
 - History of past dictations is off by default. If enabled, every dictation is kept locally, without a limit, and the history can be cleared. An entry holds the inserted text, the transcript when cleanup changed it, the mode and the time; never the captured context.
 - Personal style and example texts are stored with the modes on this Mac and sent to the Anthropic API with every cleanup in that mode.
 - A quick action sends the selected text and the action's instruction to the Anthropic API, and for a refinement the result shown and the spoken correction. The settings page says so below the instruction. The selected text and its results are kept in memory while the overlay is open, never logged, and not in the dictation history.
@@ -384,6 +402,7 @@ same change, so this document always describes the app as it is on `main`.
 
 - Unit tests for everything without hardware: state machine transitions, mode resolution, prompt assembly (with and without context), length guard, context limits and concealed-clipboard filtering, settings migration.
 - `Transcriber` and `Polisher` have fakes so the controller can be tested without a microphone or network.
+- Taking cleanup back: unit tests for the review controller with fakes for insertion and the target app, and for what insertion reports (pasted, typed, how many characters).
 - Quick actions: unit tests for the action files and the shipped library, the prompt, the word difference, the overlay's label, keys and placement, and the controller with fakes for the model, the selection, the keys of the action list and the spoken correction.
 - A manual test matrix in `docs/TESTING.md` for insertion: Ghostty, Terminal, Zed, VS Code, Chrome, Edge, Teams, Outlook, Slack, WhatsApp, Notes, a password field. Selection capture in Outlook, Mail, Teams, Chrome and Notes.
 - A small set of recorded audio fixtures (own voice, German, English, mixed) for transcription regression checks. Not committed if they contain anything personal.
@@ -588,7 +607,7 @@ limit of 45 seconds.
 | `ActionLibrary` | The shipped actions from the bundled `actions/` folder |
 | `ActionListKeys` | Protocol for the keyboard while the list is open; `SystemActionListKeys` implements it with hot keys that exist for that time |
 | `TextRewriter` | Protocol for the model call; `ClaudePolisher` implements it with `QuickActionPrompt` |
-| `SelectionTarget` | Remembers the focused element and its selection, restores it, moves behind it, posts undo and redo, reports the field's frame |
+| `SelectionTarget` | Remembers the focused element and its selection, restores it, moves behind it, posts undo and redo, reports the field's frame. Also used after a dictation: deletes typed characters and tells whether a text is still before the cursor |
 | `SpokenInput` | Protocol for a spoken correction; `DictationController` implements it |
 | `QuickActionHotkeys`, `QuickActionKeyMonitor` | The quick action key and the actions' own shortcuts, and the overlay's keys while it is open |
-| `QuickActionPresenter` | The clickable panel: placement, closing after a while or on a click elsewhere |
+| `QuickActionPresenter`, `ClickOverlay` | The clickable panel: placement, closing after a while or on a click elsewhere. `ClickOverlay` is the panel itself, shared with the review of a dictation |

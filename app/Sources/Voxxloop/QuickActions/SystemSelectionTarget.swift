@@ -16,6 +16,14 @@ final class SystemSelectionTarget: SelectionTarget {
     private(set) var isReadOnly = false
     /// How long an app gets to act on the arrow key that moves behind the selection.
     private static let keystrokeDelay: Duration = .milliseconds(60)
+    /// Delete keys go out in groups with a pause between them, so the app keeps up, as
+    /// typed text does.
+    private static let deleteGroup = 10
+    private static let deleteGroupDelay: Duration = .milliseconds(4)
+    /// How much of a text's end is compared with what is before the cursor, and how
+    /// short an end still says something.
+    static let comparedEnd = 12
+    static let shortestComparedEnd = 6
 
     func remember() {
         app = NSWorkspace.shared.frontmostApplication?.processIdentifier
@@ -26,7 +34,7 @@ final class SystemSelectionTarget: SelectionTarget {
         // field, and the text was copied from it. That is text to read, not to edit.
         isReadOnly = SelectionReader.selectedText() == .notReported
         Log.insertion.info(
-            "Quick action target: role \(self.role ?? "unknown", privacy: .public), selection of \(self.selection?.length ?? -1, privacy: .public) characters, read-only \(self.isReadOnly, privacy: .public)"
+            "Target: role \(self.role ?? "unknown", privacy: .public), selection of \(self.selection?.length ?? -1, privacy: .public) characters, read-only \(self.isReadOnly, privacy: .public)"
         )
     }
 
@@ -87,6 +95,28 @@ final class SystemSelectionTarget: SelectionTarget {
 
     func redo() -> Bool {
         CommandKeystroke.post("z", shift: true)
+    }
+
+    func deleteBackward(_ count: Int) async -> Bool {
+        for index in 0..<count {
+            guard CommandKeystroke.post(key: CGKeyCode(kVK_Delete)) else { return false }
+            if index % Self.deleteGroup == Self.deleteGroup - 1 {
+                try? await Task.sleep(for: Self.deleteGroupDelay)
+            }
+        }
+        return true
+    }
+
+    func endsBeforeCursor(with text: String) -> Bool {
+        guard case .after(let before) = FocusedTextReader.cursorContext() else { return false }
+        return Self.ends(before, with: text)
+    }
+
+    /// Whether `before` ends with the last characters of `text`. An end of only a few
+    /// characters says nothing: "ok." may have been there already.
+    static func ends(_ before: String, with text: String) -> Bool {
+        let end = text.trimmingCharacters(in: .whitespacesAndNewlines).suffix(comparedEnd)
+        return end.count >= shortestComparedEnd && before.hasSuffix(end)
     }
 
     private static func focusedElement() -> AXUIElement? {

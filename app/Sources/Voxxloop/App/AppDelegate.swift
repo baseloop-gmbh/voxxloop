@@ -21,7 +21,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let modeResolver: FrontmostAppModeResolver
     let controller: DictationController
     let quickActions: QuickActionController
+    let review: DictationReviewController
     private let selectionTarget = SystemSelectionTarget()
+    /// Where the last dictation went, apart from the selection a quick action works on.
+    private let dictationTarget = SystemSelectionTarget()
+    private var reviewOverlay: DictationReviewPresenter?
     private var quickActionHotkeys: QuickActionHotkeys?
     private var quickActionOverlay: QuickActionPresenter?
     private var onboarding: OnboardingWindow?
@@ -54,8 +58,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             listKeys: SystemActionListKeys(),
             vocabulary: { [vocabulary] in vocabulary.vocabulary.cleanHints }
         )
+        review = DictationReviewController(inserter: SystemTextInserter(), target: dictationTarget)
         super.init()
-        controller.onInserted = { [history] dictation in history.record(dictation) }
+        controller.onInserted = { [history, review, unowned controller] dictation in
+            history.record(dictation)
+            // A notice about the dictation is shown where the review's capsule would be.
+            review.offer(dictation, quietly: controller.notice != nil)
+        }
         controller.onSpokenAction = { [quickActions] transcript, context in
             guard let action = quickActions.action(spoken: transcript) else { return false }
             Task { await quickActions.run(action, captured: context) }
@@ -67,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard !TestEnvironment.isActive else { return }
 
         hotkey.start(isRecording: { [controller] in controller.state == .recording }) {
-            [controller, quickActions] action in
+            [controller, quickActions, review] action in
             // Not awaited, so later key presses still arrive while a dictation runs.
             Task {
                 switch action {
@@ -75,7 +84,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 case .start where quickActions.takesDictationKey: await quickActions.refine()
                 case .start: await controller.start()
                 case .startWriting: await controller.start(writing: true)
-                case .insertLast: await controller.insertLast()
+                case .insertLast:
+                    // What the app would undo afterwards is no longer the dictation.
+                    review.dismiss()
+                    await controller.insertLast()
                 case .stop: await controller.stop()
                 case .endHold: await controller.endHold()
                 case .discard: await controller.discard()
@@ -94,15 +106,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let quickActionOverlay = QuickActionPresenter(controller: quickActions, target: selectionTarget)
         quickActionOverlay.start()
         self.quickActionOverlay = quickActionOverlay
+        let reviewOverlay = DictationReviewPresenter(controller: review, target: dictationTarget)
+        reviewOverlay.start()
+        self.reviewOverlay = reviewOverlay
+        // A quick action takes the place of the review of the last dictation.
         let quickActionHotkeys = QuickActionHotkeys(
             store: quickActionStore,
-            onKey: { [quickActions] event in
+            onKey: { [quickActions, review] event in
                 switch event {
-                case .keyDown: quickActions.keyDown()
+                case .keyDown:
+                    review.dismiss()
+                    quickActions.keyDown()
                 case .keyUp: quickActions.keyUp()
                 }
             },
-            onRun: { [quickActions] id in Task { await quickActions.run(id: id) } })
+            onRun: { [quickActions, review] id in
+                review.dismiss()
+                Task { await quickActions.run(id: id) }
+            })
         quickActionHotkeys.start()
         self.quickActionHotkeys = quickActionHotkeys
 
@@ -128,6 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // A dictation takes the overlay; a spoken correction keeps the preview.
                 if !controller.isListeningForAction {
                     quickActions.dictationStarted()
+                    review.dismiss()
                 }
                 cancelKey.activate { [controller] in await controller.cancel() }
                 menuBarPulse.run(followsVoice: true)

@@ -17,7 +17,7 @@ only one settings pane exists, the window shows it without a tab bar.
 - SF Symbols inside the menu. The menu bar icon is the voxxloop loop in brand blue: dimmed while the model loads, a progress ring while it downloads, pulsing with the voice while recording and breathing while transcribing. State shows there and in the glow along the bottom edge of the screen while a dictation runs.
 - The brand name is always written lowercase: voxxloop.
 - No confirmation dialogs except for deleting things (modes, quick actions, history, a downloaded model).
-- The overlay of a quick action is the dictation's label grown: the same capsule, with small rounded buttons once there is something to click, and cards of the same material above it for the list of actions, the preview, the changes and the menu of Again. In the list the highlighted action is filled in brand blue, as the selected page in the settings is. A filled brand-blue button is the main choice or shows that what it opened is on screen. Removed words are orange and struck through, added words blue. The overlay takes clicks but never keyboard focus (SPEC section 13).
+- The overlay of a quick action is the dictation's label grown: the same capsule, with small rounded buttons once there is something to click, and cards of the same material above it for the list of actions, the preview, the changes and the menu of Again. In the list the highlighted action is filled in brand blue, as the selected page in the settings is. A filled brand-blue button is the main choice or shows that what it opened is on screen. Removed words are orange and struck through, added words blue. After a dictation that cleanup changed, the same capsule says so and offers Undo and Changes, with the same card for the changes (SPEC section 5). The overlay takes clicks but never keyboard focus (SPEC section 13).
 - Opening Settings activates the app so the window comes to the front. Closing it hands focus back to the previously active app.
 
 ## Menu bar menu
@@ -27,6 +27,8 @@ Ready · Press ⌥Space to dictate              status, disabled         M1
 Start Dictation                     ⌥Space                            M1
 Write from Instruction              ⌥⇧Space   only while idle         M7
 Insert Last Dictation               ⌃⌥V       disabled until one      M7
+Show Changes of Last Dictation                disabled unless cleanup  #3
+                                             changed the last one
 Mode                                     ▸   Automatic (Email) ✓       M4
                                              Raw, Default, Agents & IDEs,
                                              Message, Email
@@ -60,7 +62,7 @@ window does not change size when switching pages; longer pages scroll. The sideb
 | Vocabulary | `character.book.closed.fill` | **Hints:** one term per line, with a note that short lists work best. **Replacements:** two-column table, spoken form → written form | M4 |
 | Claude | `text.badge.checkmark` | **Cleanup:** on/off with privacy note, API key (stored in the Keychain, shown masked, with a test button), model ID for cleanup and for writing (M7). **Context:** use selected text, always include the clipboard, each with its privacy note | M3, M5 |
 | Speech Model | `waveform` | Four Whisper models (large-v3 turbo, its compressed version, small, base) with download size and a one-line trade-off; Download / Use / Delete, which one is in use, storage location with Show in Finder | M6 |
-| History | `clock.arrow.circlepath` | Keep recent dictations on/off (off by default; off stops recording and keeps what is there), the kept dictations with date, mode and a copy button (with cleanup: what was spoken and the cleaned-up text), a search field, a period menu (any time, today, last 7 or 30 days, or a date range picked in a popover) and a filter (all, cleaned up, per mode), both of fixed width so the search field never moves; 100 at a time with Show More; Clear History | M4 |
+| History | `clock.arrow.circlepath` | Keep recent dictations on/off (off by default; off stops recording and keeps what is there), the kept dictations with date, mode and a copy button (with cleanup: what was spoken and the cleaned-up text, and a button that shows the difference between them instead), a search field, a period menu (any time, today, last 7 or 30 days, or a date range picked in a popover) and a filter (all, cleaned up, per mode), both of fixed width so the search field never moves; 100 at a time with Show More; Clear History | M4 |
 
 Updates (automatic checks on/off) is in General, shown only in builds that can update (M8).
 

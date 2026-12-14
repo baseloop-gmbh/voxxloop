@@ -135,6 +135,48 @@ struct OverlaySnapshotTests {
         try await render(views, prefix: "quickaction", appearance: appearance, directory: directory)
     }
 
+    /// The capsule and the changes after a cleaned-up dictation.
+    @Test(.enabled(if: directory != nil), arguments: [NSAppearance.Name.aqua, .darkAqua])
+    func rendersDictationReview(_ appearance: NSAppearance.Name) async throws {
+        let directory = try #require(Self.directory)
+        let cleaned = InsertedDictation(
+            text:
+                "Ich bin nicht damit einverstanden, dass wir das Release auf Montag verschieben. Lass uns morgen kurz dazu sprechen.",
+            transcript:
+                "Also ich bin, äh, nicht damit einverstanden, dass wir das Release auf Montag verschieben, lass uns morgen kurz dazu sprechen",
+            modeName: "Message", insertion: .pasted)
+        let translated = InsertedDictation(
+            text: "I do not agree with moving the release to Monday. Let's talk about it briefly tomorrow.",
+            transcript: cleaned.transcript, modeName: "Email", insertion: .pasted)
+        let views: [(String, AnyView)] = [
+            (
+                "cleaned",
+                AnyView(QuickActionCapsuleView(text: "Cleaned up", buttons: [.undo, .changes]))
+            ),
+            (
+                "spoken",
+                AnyView(QuickActionCapsuleView(text: "Inserted as spoken", buttons: [.redo]))
+            ),
+            (
+                "changes",
+                AnyView(
+                    VStack(spacing: 10) {
+                        DictationChangesCard(dictation: cleaned)
+                        QuickActionCapsuleView(text: "Cleaned up", buttons: [.undo, .changes], card: .changes)
+                    })
+            ),
+            (
+                "changes-other-language",
+                AnyView(
+                    VStack(spacing: 10) {
+                        DictationChangesCard(dictation: translated)
+                        QuickActionCapsuleView(text: "Last dictation")
+                    })
+            ),
+        ]
+        try await render(views, prefix: "review", appearance: appearance, directory: directory)
+    }
+
     private func render(
         _ views: [(String, AnyView)], prefix: String, appearance: NSAppearance.Name, directory: String
     ) async throws {

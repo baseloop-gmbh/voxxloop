@@ -12,6 +12,7 @@ struct VoxxloopApp: App {
                 hotkey: appDelegate.hotkey,
                 modeResolver: appDelegate.modeResolver,
                 history: appDelegate.history,
+                review: appDelegate.review,
                 updater: appDelegate.updater,
                 showOnboarding: { appDelegate.showOnboarding() }
             )

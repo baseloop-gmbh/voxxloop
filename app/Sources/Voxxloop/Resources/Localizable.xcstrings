@@ -91,6 +91,16 @@
         }
       }
     },
+    "Cleaned up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereinigt"
+          }
+        }
+      }
+    },
     "Copy": {
       "localizations": {
         "de": {
@@ -181,6 +191,16 @@
         }
       }
     },
+    "Inserted as spoken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie gesprochen eingefügt"
+          }
+        }
+      }
+    },
     "Inserting…": {
       "localizations": {
         "de": {
@@ -217,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Letzte 7 Tage"
+          }
+        }
+      }
+    },
+    "Last dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Diktat"
           }
         }
       }
@@ -421,6 +451,16 @@
         }
       }
     },
+    "Show Changes of Last Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen des letzten Diktats zeigen"
+          }
+        }
+      }
+    },
     "Show More": {
       "localizations": {
         "de": {
@@ -587,6 +627,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Text konnte nicht eingefügt werden."
+          }
+        }
+      }
+    },
+    "The text could not be taken back here. The cleaned-up text is on the clipboard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text ließ sich hier nicht zurücknehmen. Der bereinigte Text liegt in der Zwischenablage."
+          }
+        }
+      }
+    },
+    "The text could not be taken back here. What you said is on the clipboard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text ließ sich hier nicht zurücknehmen. Was du gesagt hast, liegt in der Zwischenablage."
           }
         }
       }

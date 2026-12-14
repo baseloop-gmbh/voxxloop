@@ -182,3 +182,31 @@ a German paragraph, press ⌃⌥T.
 | 8.45 | Mail, text of a received message selected; Preview, text of a PDF selected | Hold ⌥A, pick Summarise | As 8.44 | |
 | 8.46 | Notes, a paragraph selected | Hold ⌥A, pick Summarise, click Apply | The preview's button says Apply; the summary is inserted on a line of its own after the paragraph, which stays | |
 | 8.47 | Chrome, focus on a web page, nothing selected, Use selected text on | Dictate into a text field afterwards; and start a dictation with the focus on the page | No beep and no stray text; the clipboard is as before | |
+
+## 9. Taking cleanup back (#3)
+
+Claude is on with a working API key. "Dictate with fillers" means: dictate a sentence with
+an "äh" or "um" in it, in a mode with cleanup, so that the inserted text differs from what
+was said.
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 9.1 | Notes or TextEdit | Dictate with fillers | The cleaned-up text is inserted; the capsule "Cleaned up" with Undo and Changes appears for about six seconds and stays while the pointer is on it | |
+| 9.2 | Right after 9.1 | Click Undo, then type a letter | The text is replaced by what was said, fillers included; the capsule says "Inserted as spoken" with Redo; the letter lands in the document, so focus never left it | |
+| 9.3 | After Undo | Click Redo | The cleaned-up text is back; the capsule says "Cleaned up" again | |
+| 9.4 | After a dictation with fillers | ⌃⌥Z, then ⇧⌃⌥Z | As Undo and Redo | |
+| 9.5 | After a dictation with fillers | Click Changes (or ⌃⌥D), then Esc | A card "Cleanup · n changes" with the fillers orange and struck through and added words blue; it stays until closed; Esc closes the card and the capsule keeps its buttons | |
+| 9.6 | Dictate in the middle of a sentence, after a word | Undo | What was said is inserted with the same space before it and a small first letter where the cleaned-up text had one | |
+| 9.7 | Ghostty, Claude Code prompt and plain zsh prompt | Dictate with fillers, click Undo, then Redo | The typed text is deleted and what was said is typed in its place, on one line; nothing is submitted; text that was at the prompt before stays | |
+| 9.8 | Zed, Claude desktop prompt, Safari text field, Chrome multi-line field, Teams, WhatsApp, Outlook new mail | Dictate with fillers, Undo, Redo in each | As 9.2 and 9.3; where an app does not take the paste back, the capsule says that what was said is on the clipboard and the text in the app is unchanged | |
+| 9.9 | After a dictation with fillers | Switch to another app, then ⌃⌥Z | Nothing changes in either app; the capsule says that what was said is on the clipboard; ⌘V gives it | |
+| 9.10 | A mode without cleanup (Terminal with cleanup off, Raw), and a sentence cleanup leaves as it is | Dictate | No capsule | |
+| 9.11 | Mail, a message selected, a mode with Selected text: can be answered | Dictate "antworte, dass ich zusage" | A reply is written; no capsule with Undo | |
+| 9.12 | Capsule on screen | Tap the dictation key; and with the capsule on screen again, press ⌥A on selected text | The capsule closes and the dictation or the quick action runs as usual | |
+| 9.13 | Capsule on screen | Click into the document | The capsule closes; the click places the cursor | |
+| 9.14 | After the capsule has gone | Menu > Show Changes of Last Dictation; then the x | The card opens under "Last dictation" without Undo; the x closes all of it | |
+| 9.15 | Right after launch, and after a dictation cleanup left as it was | Open the menu | Show Changes of Last Dictation is greyed out | |
+| 9.16 | Settings > Modes > Email, Output language English | Dictate a German sentence, click Changes | The card shows what was said next to the English text, not a word difference | |
+| 9.17 | Settings > History, Keep recent dictations on, after 9.1 | Click the ± button of the entry, then again | The two texts give way to one text with the removed words struck through and the added ones blue, and come back | |
+| 9.18 | Claude desktop prompt or Teams with the window at the bottom of the screen | Dictate with fillers | The capsule sits just above the text field, not on it | |
+| 9.19 | Light and dark appearance | Dictate with fillers, click Changes | Capsule and card are readable | |

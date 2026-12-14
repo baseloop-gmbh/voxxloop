@@ -4,6 +4,11 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+- Cleanup can be taken back: after a dictation that Claude cleaned up, the overlay says
+  "Cleaned up" and offers Undo and Changes. Undo (⌃⌥Z) puts what you said in place of the
+  cleaned-up text, in a terminal too; Redo brings the cleaned-up text back. Changes (⌃⌥D)
+  shows the words cleanup took out and put in. The menu has Show Changes of Last Dictation,
+  and an entry in the history can show the same difference.
 - In German the feature is called Quick Actions too, instead of Schnellaktionen.
 - Settings: empty shortcut fields show their whole German placeholder, “Kurzbefehl
   aufnehmen”, instead of cutting it short.

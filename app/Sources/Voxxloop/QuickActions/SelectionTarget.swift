@@ -1,7 +1,8 @@
 import CoreGraphics
 
-/// Where the selected text of a quick action is: remembers the selection when the action
-/// starts, puts it back before the result is inserted and undoes the change.
+/// Where the text is that a quick action or a dictation changed: remembers the app, the
+/// focused element and the selection, puts the selection back before a result is
+/// inserted and takes a change back.
 @MainActor
 protocol SelectionTarget {
     /// Remembers the frontmost app, its focused element and the selection in it. Called
@@ -28,4 +29,10 @@ protocol SelectionTarget {
     /// Takes back the last change in the app. Returns `false` if that could not be asked.
     func undo() -> Bool
     func redo() -> Bool
+    /// Deletes this many characters before the cursor, for text that was typed: a
+    /// terminal has no undo for it. Returns `false` if that could not be asked.
+    func deleteBackward(_ count: Int) async -> Bool
+    /// Whether the app says that the text before the cursor ends with the end of `text`:
+    /// an undo did not take it back. `false` when the app does not tell.
+    func endsBeforeCursor(with text: String) -> Bool
 }

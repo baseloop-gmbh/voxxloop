@@ -12,6 +12,9 @@ final class FakeSelectionTarget: SelectionTarget {
     var isMultiline = false
     var fieldFrame: CGRect?
     var canUndo = true
+    /// As if the app had no undo for a paste: the text is still before the cursor.
+    var keepsTextAfterUndo = false
+    private(set) var deleted: [Int] = []
     /// What happened, in order: "remember", "restore", "end", "undo", "redo".
     private(set) var calls: [String] = []
 
@@ -29,4 +32,12 @@ final class FakeSelectionTarget: SelectionTarget {
         calls.append("redo")
         return canUndo
     }
+
+    func deleteBackward(_ count: Int) async -> Bool {
+        calls.append("delete")
+        deleted.append(count)
+        return canUndo
+    }
+
+    func endsBeforeCursor(with text: String) -> Bool { keepsTextAfterUndo }
 }
