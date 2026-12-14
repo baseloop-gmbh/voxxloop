@@ -66,7 +66,7 @@ install with `brew install baseloop-gmbh/tap/voxxloop`.
    `app/build/release/updates/voxxloop-x.y.z.md`, taken from the changelog entry. They are
    embedded in the appcast.
 3. `make release VERSION=x.y.z` (takes a few minutes, mostly notarization).
-4. Install the DMG from `app/build/release/x.y.z/` on the Mac and run the key scenario.
+4. Install the DMG from `app/build/release/x.y.z/` on the Mac and try what the release changes, and one dictation into the app you use most.
 5. Run the printed commands: tag, GitHub release with the three DMGs, the delta files the
    appcast links and `appcast.xml`,
    cask into the tap.

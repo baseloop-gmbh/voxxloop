@@ -17,16 +17,10 @@ make lint     # swift-format lint
 
 Never edit `*.xcodeproj` by hand. Change `project.yml` and run `make gen`.
 
-## The one scenario that must always work
-
-Paste an error into the Claude Code prompt in Ghostty, tap Fn, speak, tap Fn: the spoken
-text appears after the pasted text and nothing is submitted. Check this by hand after any
-change to hotkeys, recording or insertion.
-
 ## Rules
 
 - Planned work is in `ROADMAP.md` in the repository root, one GitHub issue per feature. Work on one issue at a time per branch or worktree; commits reference it (`Closes #N` when it is done).
-- `main` is always releasable. Push only what builds, passes `make test` and `make lint`, and, for changes to hotkeys, recording or insertion, has passed the key scenario by hand. Unfinished features stay on their branch.
+- `main` is always releasable. Push only what builds, passes `make test` and `make lint`, and, for changes to hotkeys, recording, the overlay or insertion, has been tried by hand where the change shows (`docs/TESTING.md` has the cases). Unfinished features stay on their branch.
 - Pushing to `main` is not a release. Releases bundle what has collected on `main` and are made deliberately (`docs/RELEASING.md`): fixes soon as a patch version, features batched into the next minor version.
 - Every user-facing change adds a line under "Unreleased" in `CHANGELOG.md` in the same commit.
 - A feature that changes how the app works updates the matching section of `SPEC.md` in the same change.
