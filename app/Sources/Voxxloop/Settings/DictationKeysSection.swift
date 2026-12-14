@@ -15,18 +15,18 @@ struct DictationKeysSection: View {
 
         Section {
             LabeledContent("Shortcut") {
-                KeyboardShortcuts.Recorder(for: .dictation) { _ in
+                ShortcutRecorder(for: .dictation) { _ in
                     hotkey.refresh()
                 }
             }
             Toggle("Globe key (fn)", isOn: $hotkey.isFnKeyEnabled)
             LabeledContent("Write from instruction") {
-                KeyboardShortcuts.Recorder(for: .write) { _ in
+                ShortcutRecorder(for: .write) { _ in
                     hotkey.refresh()
                 }
             }
             LabeledContent("Insert last dictation") {
-                KeyboardShortcuts.Recorder(for: .insertLast)
+                ShortcutRecorder(for: .insertLast)
             }
             if hotkey.isFnKeyEnabled, hotkey.fnKeyStatus == .needsPermission {
                 SettingsHint(

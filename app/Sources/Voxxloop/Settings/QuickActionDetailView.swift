@@ -32,7 +32,7 @@ struct QuickActionDetailView: View {
                     }
                 }
                 LabeledContent("Own shortcut") {
-                    KeyboardShortcuts.Recorder(shortcut: shortcut)
+                    ShortcutRecorder(shortcut: shortcut)
                         .shortcutValidation(validate)
                 }
                 Picker("Output", selection: $action.output) {

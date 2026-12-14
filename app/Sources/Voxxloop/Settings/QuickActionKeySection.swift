@@ -12,7 +12,7 @@ struct QuickActionKeySection: View {
             HStack {
                 Text("Quick action key")
                 Spacer()
-                KeyboardShortcuts.Recorder(for: .quickActions)
+                ShortcutRecorder(for: .quickActions)
                     .shortcutValidation(validate)
             }
             .padding(.horizontal, SettingsPage.rowInset)

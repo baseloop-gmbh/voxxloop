@@ -4,6 +4,10 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+- In German the feature is called Quick Actions too, instead of Schnellaktionen.
+- Settings: empty shortcut fields show their whole German placeholder, “Kurzbefehl
+  aufnehmen”, instead of cutting it short.
+
 ## 0.10.0 (2026-12-14)
 
 - Quick actions: select text in any app and press the quick action key (⌥A) to rework it
