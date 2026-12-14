@@ -58,4 +58,18 @@ struct ContextTests {
         #expect(OverlayLabel.text(for: .writing, mode: .email) != nil)
         #expect(OverlayLabel.text(for: .writing, mode: .email) != Mode.email.name)
     }
+
+    // MARK: Selections outside text fields
+
+    @Test(arguments: ["AXTextField", "AXTextArea", "AXComboBox"])
+    func aTextFieldThatReportsNoSelectionIsBelieved(_ role: String) {
+        // Some apps copy the whole line on Cmd+C when nothing is selected.
+        #expect(SelectionReader.emptySelection(role: role) == .text(""))
+    }
+
+    @Test(arguments: ["AXWebArea", "AXStaticText", "AXGroup", nil] as [String?])
+    func elsewhereNoReportedSelectionSaysLittleSoItIsCopied(_ role: String?) {
+        // A web page reports none although text on it is selected.
+        #expect(SelectionReader.emptySelection(role: role) == .notReported)
+    }
 }

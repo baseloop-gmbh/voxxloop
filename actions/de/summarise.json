@@ -4,7 +4,8 @@
   "action": {
     "id": "summarise",
     "name": "Zusammenfassen",
-    "instruction": "Fasse den Text in drei Stichpunkten zusammen. Jeder Punkt ist ein kurzer Satz in einer eigenen Zeile, die mit \"- \" beginnt. Schreibe in der Sprache des Textes.",
-    "output": "insert-after"
+    "instruction": "Fasse den Text in einem kurzen Absatz von zwei bis vier Sätzen zusammen: worum es geht und was am wichtigsten ist. Fließtext, keine Liste und keine Überschrift. Schreibe in der Sprache des Textes.",
+    "output": "insert-after",
+    "apply": "preview"
   }
 }

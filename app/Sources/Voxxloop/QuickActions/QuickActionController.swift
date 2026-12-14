@@ -82,6 +82,12 @@ final class QuickActionController {
         self.undoDelay = undoDelay
     }
 
+    /// Whether Apply in the preview copies the result: the action says so, or the
+    /// selected text is where nothing can be inserted, such as a web page.
+    var appliesToClipboard: Bool {
+        session?.action.output == .copyToClipboard || target.isReadOnly
+    }
+
     /// Whether the dictation key records a correction now instead of a dictation.
     var takesDictationKey: Bool { state == .preview }
 
@@ -567,10 +573,10 @@ final class QuickActionController {
     }
 
     /// Puts the result where the action says. It goes to the clipboard instead when the
-    /// text cannot be edited: in a terminal, in read-only text, or when another app has
-    /// come to the front meanwhile.
+    /// text cannot be edited: in a terminal, in read-only text such as a web page, or
+    /// when another app has come to the front meanwhile.
     private func insert(_ text: String, of session: QuickActionSession) async throws -> QuickActionOutcome {
-        guard session.action.output != .copyToClipboard, target.isTargetFrontmost,
+        guard session.action.output != .copyToClipboard, target.isTargetFrontmost, !target.isReadOnly,
             modeResolver.automaticMode().insertion != .type
         else {
             inserter.leaveOnClipboard(text)
@@ -587,7 +593,13 @@ final class QuickActionController {
             }
             return .replaced
         case .insertAfter:
-            target.moveToEndOfSelection()
+            await target.moveToEndOfSelection()
+            // Still selected: the cursor could not go behind it, so nothing can be
+            // inserted there either.
+            if target.isStillSelected(session.original) {
+                inserter.leaveOnClipboard(text)
+                return .copied
+            }
             try await inserter.insertVerbatim(
                 Self.textAfterSelection(text, session: session, multiline: target.isMultiline))
             return .insertedAfter

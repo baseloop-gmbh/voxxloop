@@ -18,6 +18,10 @@ struct QuickActionPreviewCard: View {
     var onAgainMenu: () -> Void = {}
     var onRefine: () -> Void = {}
     var onApply: () -> Void = {}
+    /// Whether Apply copies the result instead of putting it into the app.
+    var copies = false
+
+    private var applyTitle: LocalizedStringKey { copies ? "Copy" : "Apply" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -96,7 +100,7 @@ struct QuickActionPreviewCard: View {
             }
             .buttonStyle(OverlayPillButtonStyle(kind: isListening ? .active : .quiet, height: 25))
             .disabled(isBusy)
-            Button("Apply", action: onApply)
+            Button(applyTitle, action: onApply)
                 .buttonStyle(OverlayPillButtonStyle(kind: .prominent, height: 25))
                 .disabled(isListening || isBusy)
         }

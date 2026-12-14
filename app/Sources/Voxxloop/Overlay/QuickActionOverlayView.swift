@@ -62,7 +62,8 @@ struct QuickActionOverlayView: View {
                     onAgain: { Task { await controller.again() } },
                     onAgainMenu: { controller.toggleAgainMenu() },
                     onRefine: { Task { await controller.refine() } },
-                    onApply: { Task { await controller.apply() } })
+                    onApply: { Task { await controller.apply() } },
+                    copies: controller.appliesToClipboard)
             } else if controller.card == .changes, let version = session.appliedVersion {
                 QuickActionChangesCard(original: session.original, version: version) {
                     controller.closeCard()

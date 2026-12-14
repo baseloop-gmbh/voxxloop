@@ -4,7 +4,8 @@
   "action": {
     "id": "summarise",
     "name": "Summarise",
-    "instruction": "Summarise the text in three bullet points. Each point is one short sentence on a line of its own that starts with \"- \". Write in the language of the text.",
-    "output": "insert-after"
+    "instruction": "Summarise the text in one short paragraph of two to four sentences: what it is about and what matters most. Plain running text, no list and no heading. Write in the language of the text.",
+    "output": "insert-after",
+    "apply": "preview"
   }
 }

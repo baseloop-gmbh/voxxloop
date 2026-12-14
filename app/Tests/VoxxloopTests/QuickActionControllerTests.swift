@@ -362,6 +362,52 @@ struct QuickActionControllerTests {
         #expect(parts.inserter.leftOnClipboard == ["The text."])
     }
 
+    @Test func onAWebPageNothingIsPastedAndTheResultIsCopied() async {
+        let parts = make()
+        parts.target.isReadOnly = true
+        await parts.controller.run(.fixSpelling)
+
+        #expect(parts.controller.state == .done(.copied))
+        #expect(parts.inserter.leftOnClipboard == ["The text."])
+        #expect(parts.inserter.insertedVerbatim.isEmpty)
+        // The page keeps its selection: no cursor is moved and nothing is selected again.
+        #expect(parts.target.calls == ["remember"])
+    }
+
+    @Test func aSummaryOfAWebPageIsShownAndApplyCopiesIt() async {
+        let parts = make(rewriter: FakeTextRewriter(results: [.success("A summary.")]))
+        parts.target.isReadOnly = true
+        var summarise = QuickAction.summarise
+        summarise.apply = .preview
+        await parts.controller.run(summarise)
+
+        #expect(parts.controller.state == .preview)
+        #expect(parts.controller.appliesToClipboard)
+        #expect(parts.inserter.leftOnClipboard.isEmpty)
+
+        await parts.controller.apply()
+        #expect(parts.controller.state == .done(.copied))
+        #expect(parts.inserter.leftOnClipboard == ["A summary."])
+        #expect(parts.inserter.insertedVerbatim.isEmpty)
+    }
+
+    @Test func aResultThatCannotGoBehindTheSelectionIsCopied() async {
+        let parts = make()
+        // The selection is still there after the cursor was sent behind it.
+        parts.target.stillSelected = true
+        await parts.controller.run(.summarise)
+
+        #expect(parts.controller.state == .done(.copied))
+        #expect(parts.inserter.leftOnClipboard == ["The text."])
+        #expect(parts.inserter.insertedVerbatim.isEmpty)
+    }
+
+    @Test func applyInsertsWhereTextCanBeEdited() async {
+        let parts = make()
+        await parts.controller.run(preview())
+        #expect(!parts.controller.appliesToClipboard)
+    }
+
     @Test func ifAnotherAppCameToTheFrontTheResultIsCopied() async {
         let parts = make()
         parts.target.isTargetFrontmost = false

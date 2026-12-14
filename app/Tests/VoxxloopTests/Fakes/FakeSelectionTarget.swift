@@ -5,6 +5,8 @@ import CoreGraphics
 @MainActor
 final class FakeSelectionTarget: SelectionTarget {
     var isTargetFrontmost = true
+    /// As if the selection were on a web page.
+    var isReadOnly = false
     /// As if a paste did not replace the selection: the text is read-only.
     var stillSelected = false
     var isMultiline = false
@@ -15,7 +17,7 @@ final class FakeSelectionTarget: SelectionTarget {
 
     func remember() { calls.append("remember") }
     func restoreSelection() { calls.append("restore") }
-    func moveToEndOfSelection() { calls.append("end") }
+    func moveToEndOfSelection() async { calls.append("end") }
     func isStillSelected(_ text: String) -> Bool { stillSelected }
 
     func undo() -> Bool {

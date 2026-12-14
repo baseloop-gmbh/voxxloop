@@ -72,7 +72,10 @@ struct ActionLibraryTests {
         // Only Translate has a shortcut of its own.
         #expect(library.actions.filter { $0.shortcut != nil }.map(\.id) == ["translate"])
         #expect(library.action(id: "translate")?.languages == ["de", "en"])
+        // A summary is read first: on a web page it cannot be inserted anyway.
         #expect(library.action(id: "summarise")?.output == .insertAfter)
+        #expect(library.action(id: "summarise")?.apply == .preview)
+        #expect(library.action(id: "summarise")?.instruction.contains("no list") == true)
         #expect(library.action(id: "extract-tasks")?.output == .insertAfter)
         for id in ["draft-reply", "decline-politely"] {
             #expect(library.action(id: id)?.output == .insertAfter)

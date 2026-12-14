@@ -140,7 +140,7 @@ a German paragraph, press ⌃⌥T.
 | 8.7 | Nothing selected | ⌃⌥T | "Select some text first.", no glow, nothing changes | |
 | 8.8 | Zed, Claude desktop prompt, Safari text field, Chrome multi-line field, Edge, Teams, WhatsApp, Outlook new mail | Translate in each, then click Undo | Replaced by the translation; one click on Undo brings the original back | |
 | 8.9 | Ghostty, text selected | ⌃⌥T | Nothing is typed; capsule "Translation copied · ⌘V to paste" with Again only | |
-| 8.10 | Safari, text of a web page selected (not in a field) | ⌃⌥T | The page is unchanged; the translation is on the clipboard and the capsule says so | |
+| 8.10 | Safari, Chrome and Edge, text of a web page selected (not in a field) | ⌃⌥T | The selection is found (no "Select some text first."); the page is unchanged and keeps its selection; the translation is on the clipboard and the capsule says so; the clipboard held `CLIPBOARD-CHECK` until then | |
 | 8.11 | Settings > Quick Actions | + > New Action, name it, write an instruction, record ⌃⌥P as its own shortcut; without restarting select text in Notes and press ⌃⌥P | The action runs | |
 | 8.12 | Translate set to Preview first | Translate, look at the document, click Discard; translate again, click Apply | The result is in a card and the document is unchanged until Apply; Discard leaves it unchanged; Apply inserts the text shown | |
 | 8.13 | Preview open | Click Again twice, click chip 1, click Apply | Three chips; the text of version 1 is inserted | |
@@ -174,3 +174,7 @@ a German paragraph, press ⌃⌥T.
 | 8.41 | macOS in German, new installation | Open Settings > Schnellaktionen | Du/Sie wechseln is among the active actions and names and instructions are German | |
 | 8.42 | Draft reply added from the library, a message selected in Mail | Hold ⌥A, pick Draft reply | A preview with a reply draft; Apply inserts it after the message | |
 | 8.43 | Light and dark appearance | Hold ⌥A with text selected | The list is readable, the highlighted row is brand blue with white text | |
+| 8.44 | Safari and Chrome, a few paragraphs of a web page selected | Hold ⌥A, pick Summarise | A preview with one short paragraph, not a list; the button says Copy; Copy puts the summary on the clipboard, Discard closes it; the page is unchanged | |
+| 8.45 | Mail, text of a received message selected; Preview, text of a PDF selected | Hold ⌥A, pick Summarise | As 8.44 | |
+| 8.46 | Notes, a paragraph selected | Hold ⌥A, pick Summarise, click Apply | The preview's button says Apply; the summary is inserted on a line of its own after the paragraph, which stays | |
+| 8.47 | Chrome, focus on a web page, nothing selected, Use selected text on | Dictate into a text field afterwards; and start a dictation with the focus on the page | No beep and no stray text; the clipboard is as before | |

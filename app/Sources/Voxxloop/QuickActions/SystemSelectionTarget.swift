@@ -13,14 +13,20 @@ final class SystemSelectionTarget: SelectionTarget {
     private var element: AXUIElement?
     private var selection: CFRange?
     private var role: String?
+    private(set) var isReadOnly = false
+    /// How long an app gets to act on the arrow key that moves behind the selection.
+    private static let keystrokeDelay: Duration = .milliseconds(60)
 
     func remember() {
         app = NSWorkspace.shared.frontmostApplication?.processIdentifier
         element = Self.focusedElement()
         selection = element.flatMap(Self.selectedRange(of:))
         role = element.flatMap { Self.copyAttribute(kAXRoleAttribute, of: $0) as? String }
+        // A selection was read, and the element says there is none: it is not a text
+        // field, and the text was copied from it. That is text to read, not to edit.
+        isReadOnly = SelectionReader.selectedText() == .notReported
         Log.insertion.info(
-            "Quick action target: role \(self.role ?? "unknown", privacy: .public), selection of \(self.selection?.length ?? -1, privacy: .public) characters"
+            "Quick action target: role \(self.role ?? "unknown", privacy: .public), selection of \(self.selection?.length ?? -1, privacy: .public) characters, read-only \(self.isReadOnly, privacy: .public)"
         )
     }
 
@@ -37,7 +43,7 @@ final class SystemSelectionTarget: SelectionTarget {
         Log.insertion.info("Selection restored before inserting: \(restored, privacy: .public)")
     }
 
-    func moveToEndOfSelection() {
+    func moveToEndOfSelection() async {
         if let element, let selection {
             let end = CFRange(location: selection.location + selection.length, length: 0)
             if Self.select(end, in: element), Self.selectedRange(of: element)?.length == 0 {
@@ -46,6 +52,7 @@ final class SystemSelectionTarget: SelectionTarget {
         }
         // Where the selection cannot be set, the right arrow moves behind it.
         _ = CommandKeystroke.post(key: CGKeyCode(kVK_RightArrow))
+        try? await Task.sleep(for: Self.keystrokeDelay)
     }
 
     func isStillSelected(_ text: String) -> Bool {

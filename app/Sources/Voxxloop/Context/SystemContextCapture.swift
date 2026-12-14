@@ -16,7 +16,7 @@ final class SystemContextCapture: ContextCapture {
             let current = text.trimmingCharacters(in: .whitespacesAndNewlines)
             // The captured selection may have been cut to the context limit.
             return !current.isEmpty && current.hasPrefix(selection)
-        case .unknown:
+        case .unknown, .notReported:
             return true
         }
     }
@@ -32,9 +32,11 @@ final class SystemContextCapture: ContextCapture {
             switch SelectionReader.selectedText() {
             case .text(let text):
                 selection = text
-            case .unknown:
-                // Only when Accessibility cannot tell. An app that reports an empty
-                // selection is believed: some copy the whole line on Cmd+C instead.
+            case .unknown, .notReported:
+                // Only when Accessibility cannot tell, which includes text that is not
+                // in a text field, such as a web page. A text field that reports an
+                // empty selection is believed: some apps copy the whole line on Cmd+C
+                // instead.
                 selection = await CopiedSelection.read(from: pasteboard)
             }
         }

@@ -115,7 +115,7 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 | `AudioRecorder` | Captures the selected input device into a 16 kHz mono float buffer | `AVAudioEngine`; the system default or a fixed device chosen in Settings (a disconnected one falls back to the default). After a device change mid-recording, recording continues on the device that is there now; only when no input is left does it end, and what was recorded is still inserted |
 | `Transcriber` | `func transcribe(_ audio: [Float], language: Language?) async throws -> String` | Model stays loaded in memory between dictations |
 | `ModeResolver` | Maps frontmost app bundle ID to a `Mode` | Falls back to the default mode |
-| `ContextCapture` | Reads the selected text of the frontmost app and, if enabled, the clipboard, at the moment recording starts | Accessibility API (`kAXSelectedTextAttribute`) first, synthetic Cmd+C with pasteboard restore as fallback; never delays the start of recording |
+| `ContextCapture` | Reads the selected text of the frontmost app and, if enabled, the clipboard, at the moment recording starts | Accessibility API (`kAXSelectedTextAttribute`) first, synthetic Cmd+C with pasteboard restore as fallback: when the app does not tell, and when an element that is not a text field reports no selection, as a web page does although text on it is selected. A text field that reports none is believed, because some apps copy the whole line instead. Never delays the start of recording |
 | `Polisher` | `func polish(_ text: String, mode: Mode, context: DictationContext?, vocabulary: [String]) async throws -> String` | Streaming; timeout falls back to the raw transcript (see section 5 for the instruction case) |
 | `TextInserter` | Puts text at the cursor of the frontmost app | Pasteboard + synthetic Cmd+V, restores the previous pasteboard content |
 | `ModeStore`, `VocabularyStore`, `DictationHistory`, `GeneralSettings`, `CleanupSettings` | Modes, vocabulary, history, language, cleanup | Modes and vocabulary as JSON files, history as JSON Lines (appended), in Application Support/voxxloop; small switches in UserDefaults; API key in the Keychain |
@@ -475,7 +475,7 @@ Active after installation, in this order (`initial` in the index):
 | Shorten | Same statement, about half the length | Replace selection |
 | Make formal | Formal register | Replace selection |
 | Switch du/Sie | German text moved to the other form of address | Replace selection |
-| Summarise | Three bullet points | Insert after selection |
+| Summarise | A short paragraph of two to four sentences | Insert after selection, preview first |
 | Agent prompt | A loose note becomes a task with goal, context, limits and done criterion | Replace selection |
 
 In the library (`library` in the index):
@@ -497,7 +497,7 @@ In the library (`library` in the index):
 
 ### Flow
 
-1. The user selects text and presses the quick action key or an action's own shortcut. The app is asked to describe its text fields, as for a dictation, and the selection is read the way context is (section 5): Accessibility first, ⌘C as the fallback.
+1. The user selects text and presses the quick action key or an action's own shortcut. The app is asked to describe its text fields, as for a dictation, and the selection is read the way context is (section 3, `ContextCapture`): Accessibility first, ⌘C as the fallback, which is what reads a selection on a web page.
 2. With nothing selected nothing runs and the capsule says "Select some text first." A selection over 20,000 characters is refused, because a result made from part of it would replace all of it.
 3. The capsule above the glow names the action and where the text is processed ("Translate · Deutsch → English · Anthropic API"), with the calm glow of transcribing. Escape stops the request; nothing changes.
 4. The result replaces the selection by a paste, exactly as Claude gave it, with the whitespace the selection began and ended with left in place. If the app dropped the selection meanwhile, it is selected again first (`kAXSelectedTextRangeAttribute`).
@@ -516,10 +516,17 @@ text switched on.
 - **Again** runs the action once more on the original text; the change is taken back first. The arrow next to it opens the same list of actions, to run one of them on the original text instead; the action that ran last does there what Again does.
 - **Changes** shows what changed: the words taken out and put in for text in the same language, the text before and after for a translation.
 
-Where the text cannot be edited, the result goes to the clipboard and the capsule says
-so, without Undo: in apps whose mode inserts by typing (terminals), in read-only text
-(the selection is still there after the paste), and when another app came to the front
-while Claude worked.
+Quick actions work on any text that can be selected, not only in text fields: on a web
+page, in a received email, in a PDF. Where the text cannot be edited, the result goes to
+the clipboard and the capsule says so, without Undo:
+
+- in text outside a text field whose selection had to be copied because the element reported none, such as a web page: nothing is pasted there and the selection stays;
+- in other read-only text: the selection is still there after the paste, or after the cursor was sent behind it for a result that goes after the selection;
+- in apps whose mode inserts by typing (terminals);
+- when another app came to the front while Claude worked.
+
+With Preview first the result is read in the card, which is the point of Summarise on a
+web page; where Apply would copy, the button says Copy.
 
 ### Preview first
 
