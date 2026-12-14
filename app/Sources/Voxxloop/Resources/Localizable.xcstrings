@@ -2229,7 +2229,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Datei ist keine Schnellaktion von voxxloop."
+            "value": "Diese Datei ist keine Quick Action von voxxloop."
           }
         }
       }
@@ -2249,7 +2249,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schnellaktionen brauchen Claude. Schalte es unter Einstellungen > Claude ein."
+            "value": "Quick Actions brauchen Claude. Schalte es unter Einstellungen > Claude ein."
           }
         }
       }
@@ -2259,7 +2259,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hinterlege in den Einstellungen einen Anthropic-API-Schlüssel, um Schnellaktionen zu nutzen."
+            "value": "Hinterlege in den Einstellungen einen Anthropic-API-Schlüssel, um Quick Actions zu nutzen."
           }
         }
       }
@@ -2269,7 +2269,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Markierung ist zu lang für eine Schnellaktion. Markiere weniger Text."
+            "value": "Die Markierung ist zu lang für eine Quick Action. Markiere weniger Text."
           }
         }
       }
@@ -2659,7 +2659,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schnellaktionen"
+            "value": "Quick Actions"
           }
         }
       }
@@ -2969,7 +2969,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schnellaktionstaste"
+            "value": "Quick-Action-Taste"
           }
         }
       }
@@ -2989,7 +2989,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Schnellaktionstaste braucht eine Sondertaste wie ⌃ oder ⌥."
+            "value": "Die Quick-Action-Taste braucht eine Sondertaste wie ⌃ oder ⌥."
           }
         }
       }
@@ -3069,7 +3069,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Standardaktion läuft, wenn du die Schnellaktionstaste drückst und loslässt. Mit „Erst Vorschau“ ändert sich in der App nichts, bis du auf „Übernehmen“ klickst."
+            "value": "Die Standardaktion läuft, wenn du die Quick-Action-Taste drückst und loslässt. Mit „Erst Vorschau“ ändert sich in der App nichts, bis du auf „Übernehmen“ klickst."
           }
         }
       }
@@ -3089,7 +3089,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lege zuerst in den Einstellungen eine Schnellaktion an."
+            "value": "Lege zuerst in den Einstellungen eine Quick Action an."
           }
         }
       }

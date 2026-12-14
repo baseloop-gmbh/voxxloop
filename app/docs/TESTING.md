@@ -175,7 +175,7 @@ a German paragraph, press ⌃⌥T.
 | 8.38 | Settings > Quick Actions > Shorten | Change its instruction, click Reset to Original | The instruction is the shipped one again and the button is gone | |
 | 8.39 | Settings > Quick Actions > Summarise | Delete it | It is in the library again and can be added back | |
 | 8.40 | Settings > Quick Actions, the recorder of the quick action key | Record ⌥K; try ⌃⌥T and ⌃⌥Z; then select text in Notes and hold ⌥K | ⌥K is taken, the other two are refused with a sentence; the list opens on ⌥K without a restart | |
-| 8.41 | macOS in German, new installation | Open Settings > Schnellaktionen | Du/Sie wechseln is among the active actions and names and instructions are German | |
+| 8.41 | macOS in German, new installation | Open Settings > Quick Actions | Du/Sie wechseln is among the active actions and names and instructions are German | |
 | 8.42 | Draft reply added from the library, a message selected in Mail | Hold ⌥A, pick Draft reply | A preview with a reply draft; Apply inserts it after the message | |
 | 8.43 | Light and dark appearance | Hold ⌥A with text selected | The list is readable, the highlighted row is brand blue with white text | |
 | 8.44 | Safari and Chrome, a few paragraphs of a web page selected | Hold ⌥A, pick Summarise | A preview with one short paragraph, not a list; the button says Copy; Copy puts the summary on the clipboard, Discard closes it; the page is unchanged | |
