@@ -47,7 +47,7 @@ struct QuickActionDetailView: View {
                 TextField("Model", text: $action.model, prompt: Text("As in Claude settings"))
             } footer: {
                 Text(
-                    "The default action runs when the quick action key is pressed and released. With Preview first, nothing in the app changes until you click Apply."
+                    "The default action runs when the quick action key is pressed and let go. With Preview first, nothing in the app changes until you click Apply."
                 )
                 .settingsFooter()
             }

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The list of quick actions above the capsule, in the order of the settings. Opened by
-/// the quick action key, with the action highlighted that runs when the modifiers are
-/// released; and as the menu of Again, to run an action on the original text.
+/// holding the quick action key, with the action highlighted that Return runs; and as
+/// the menu of Again, to run an action on the original text.
 struct QuickActionListCard: View {
     /// With more actions than this the list scrolls.
     static let visibleRows = 12

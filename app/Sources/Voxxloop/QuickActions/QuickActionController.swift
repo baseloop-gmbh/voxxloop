@@ -3,14 +3,17 @@ import Observation
 
 /// Runs one quick action at a time on the text selected in the frontmost app:
 /// `idle → running → inserting → done`, or with Preview first
-/// `idle → running → preview → inserting → done`. The quick action key puts `choosing`
-/// in front, while its list is open. Knows the whole quick action pipeline, as
+/// `idle → running → preview → inserting → done`. The quick action key, held, puts
+/// `choosing` in front, while its list is open. Knows the whole quick action pipeline, as
 /// `DictationController` knows the dictation's.
 @MainActor
 @Observable
 final class QuickActionController {
     /// How long Claude may take for one result.
     static let timeout: Duration = .seconds(45)
+    /// How long the quick action key is held before the list opens, the time a dictation
+    /// key is held for push-to-talk.
+    static let holdDuration = HotkeyGesture.holdThreshold
     /// How long the app gets to take a change back before the action runs again.
     static let undoDelay: Duration = .milliseconds(200)
 
@@ -36,6 +39,7 @@ final class QuickActionController {
     @ObservationIgnored private let vocabulary: @MainActor () -> [String]
     @ObservationIgnored private let detectLanguage: (String, [String]) -> String?
     @ObservationIgnored private let timeout: Duration
+    @ObservationIgnored private let holdDuration: Duration
     @ObservationIgnored private let undoDelay: Duration
     /// Increases with every step and every cancel, so that a late result of an abandoned
     /// step is dropped.
@@ -43,6 +47,10 @@ final class QuickActionController {
     @ObservationIgnored private var request: Task<String, any Error>?
     /// The selection the open list is about.
     @ObservationIgnored private var pending: CapturedContext?
+    /// Whether the quick action key is down right now.
+    @ObservationIgnored var isQuickKeyDown = false
+    /// The wait that decides between a press and a hold of the quick action key.
+    @ObservationIgnored private var hold: Task<Void, Never>?
 
     init(
         store: QuickActionStore,
@@ -56,6 +64,7 @@ final class QuickActionController {
         vocabulary: @escaping @MainActor () -> [String] = { [] },
         detectLanguage: @escaping (String, [String]) -> String? = LanguageDetector.language(of:among:),
         timeout: Duration = QuickActionController.timeout,
+        holdDuration: Duration = QuickActionController.holdDuration,
         undoDelay: Duration = QuickActionController.undoDelay
     ) {
         self.store = store
@@ -69,6 +78,7 @@ final class QuickActionController {
         self.vocabulary = vocabulary
         self.detectLanguage = detectLanguage
         self.timeout = timeout
+        self.holdDuration = holdDuration
         self.undoDelay = undoDelay
     }
 
@@ -82,10 +92,23 @@ final class QuickActionController {
 
     // MARK: The quick action key
 
-    /// The quick action key was pressed: reads the selection and opens the list of
-    /// actions with the default highlighted. If the key's modifiers are up again by
-    /// then, the default action runs at once, so press and release is one gesture.
-    /// Pressed again while the list is open, it moves the highlight on.
+    /// The quick action key went down. What follows depends on how long it stays down,
+    /// see `openList()`.
+    func keyDown() {
+        isQuickKeyDown = true
+        Task { await openList() }
+    }
+
+    func keyUp() {
+        isQuickKeyDown = false
+        hold?.cancel()
+    }
+
+    /// Reads the selection, then waits to see what the press of the quick action key
+    /// becomes. Let go within `holdDuration`: the default action runs, and the list is
+    /// never shown. Still down after it: the list of actions opens with the default
+    /// highlighted, and stays open when the key is let go.
+    /// Pressed again while the list is open, the key moves the highlight on.
     func openList() async {
         if state == .choosing {
             await pressed(.next)
@@ -96,21 +119,33 @@ final class QuickActionController {
             state = .notice(String(localized: "Add a quick action in Settings first."))
             return
         }
+        let pressedAt = ContinuousClock.now
         guard let context = await captureSelection() else { return }
+        let current = step
         listed = store.actions
         highlighted = listed.firstIndex { $0.id == preselected.id } ?? 0
         pending = context
-        let opens = listKeys.start { [weak self] key in
+
+        let remaining = holdDuration - (ContinuousClock.now - pressedAt)
+        if isQuickKeyDown, remaining > .zero {
+            // `keyUp()` ends the wait early.
+            let wait = Task<Void, Never> { try? await Task.sleep(for: remaining) }
+            hold = wait
+            await wait.value
+        }
+        // Something else ended it meanwhile, such as an action's own shortcut.
+        guard current == step, pending != nil else { return }
+        guard isQuickKeyDown else {
+            await choose(highlighted)
+            return
+        }
+        listKeys.start { [weak self] key in
             // Handled as it arrives, so keys take effect in the order they were pressed.
             guard let self, self.handle(key) else { return }
             Task { await self.perform(.action) }
         }
-        if opens {
-            state = .choosing
-            Log.quickActions.info("State: choosing (\(self.listed.count, privacy: .public) actions)")
-        } else {
-            await choose(highlighted)
-        }
+        state = .choosing
+        Log.quickActions.info("State: choosing (\(self.listed.count, privacy: .public) actions)")
     }
 
     /// A key of the open list.
@@ -121,7 +156,7 @@ final class QuickActionController {
     }
 
     /// Runs the action at this position of the list on the selection the list was
-    /// opened for. Called for a click, and when the key was pressed and released.
+    /// opened for. Called for a click, and when the key was pressed and let go.
     func choose(_ index: Int) async {
         if take(index) {
             await perform(.action)
@@ -139,7 +174,7 @@ final class QuickActionController {
             highlighted = (highlighted + listed.count - 1) % listed.count
         case .digit(let position):
             return take(position - 1)
-        case .released:
+        case .run:
             return take(highlighted)
         case .escape:
             dismiss()
@@ -158,6 +193,8 @@ final class QuickActionController {
 
     private func closeList() {
         listKeys.stop()
+        hold?.cancel()
+        hold = nil
         pending = nil
         listed = []
         highlighted = 0

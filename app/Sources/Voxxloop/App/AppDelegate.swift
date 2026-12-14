@@ -96,7 +96,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.quickActionOverlay = quickActionOverlay
         let quickActionHotkeys = QuickActionHotkeys(
             store: quickActionStore,
-            onList: { [quickActions] in Task { await quickActions.openList() } },
+            onKey: { [quickActions] event in
+                switch event {
+                case .keyDown: quickActions.keyDown()
+                case .keyUp: quickActions.keyUp()
+                }
+            },
             onRun: { [quickActions] id in Task { await quickActions.run(id: id) } })
         quickActionHotkeys.start()
         self.quickActionHotkeys = quickActionHotkeys

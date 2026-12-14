@@ -10,7 +10,7 @@ enum QuickActionLabel {
         case .idle:
             return nil
         case .choosing:
-            return String(localized: "Release to run · Esc to close")
+            return String(localized: "↑↓ to choose · ↩ to run · Esc to close")
         case .running, .inserting:
             guard let session else { return nil }
             return ([session.action.name] + [session.direction?.label].compactMap { $0 } + [processor])

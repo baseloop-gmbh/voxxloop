@@ -1,47 +1,49 @@
 import AppKit
-import CoreGraphics
 import KeyboardShortcuts
 
-/// The keyboard of the action list on a real Mac: an event tap for as long as the list
-/// is open.
+/// The keys of the action list on a real Mac: global hot keys that exist only while the
+/// list is open, the way Escape is taken during a recording. Every other key goes on to
+/// the frontmost app.
 @MainActor
 final class SystemActionListKeys: ActionListKeys {
-    private var tap: ActionListKeyTap?
+    /// The keys and what they do. None needs a modifier: the list stays open after the
+    /// quick action key is let go.
+    static let keys: [(key: KeyboardShortcuts.Key, meaning: ActionListKey)] = [
+        (.downArrow, .next), (.upArrow, .previous), (.return, .run), (.keypadEnter, .run), (.escape, .escape),
+        (.one, .digit(1)), (.two, .digit(2)), (.three, .digit(3)), (.four, .digit(4)), (.five, .digit(5)),
+        (.six, .digit(6)), (.seven, .digit(7)), (.eight, .digit(8)), (.nine, .digit(9)),
+    ]
 
-    func start(onKey: @escaping @MainActor (ActionListKey) -> Void) -> Bool {
+    private var tasks: [Task<Void, Never>] = []
+
+    func start(onKey: @escaping @MainActor (ActionListKey) -> Void) {
         stop()
-        guard let shortcut = KeyboardShortcuts.getShortcut(for: .quickActions) else { return false }
-        let modifiers = Self.eventFlags(for: shortcut.modifiers)
-        // Pressed and released in one go: the selection was read meanwhile.
-        guard !modifiers.isEmpty, ActionListKeyTap.areHeld(modifiers) else { return false }
-        let tap = ActionListKeyTap(keyCode: shortcut.carbonKeyCode, modifiers: modifiers) { key in
-            // The main queue keeps the keys in the order they were pressed.
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated { onKey(key) }
-            }
+        for shortcut in Self.shortcuts(held: KeyboardShortcuts.getShortcut(for: .quickActions)?.modifiers ?? []) {
+            tasks.append(
+                Task {
+                    for await event in KeyboardShortcuts.events(for: shortcut.shortcut) where event == .keyDown {
+                        onKey(shortcut.meaning)
+                    }
+                })
         }
-        guard tap.start() else { return false }
-        // Released while the tap was being set up: it will never see that.
-        guard ActionListKeyTap.areHeld(modifiers) else {
-            tap.stop()
-            return false
-        }
-        self.tap = tap
-        return true
     }
 
     func stop() {
-        tap?.stop()
-        tap = nil
+        for task in tasks {
+            task.cancel()
+        }
+        tasks = []
     }
 
-    /// The modifiers of a shortcut as an event tap sees them.
-    static func eventFlags(for modifiers: NSEvent.ModifierFlags) -> CGEventFlags {
-        var flags: CGEventFlags = []
-        if modifiers.contains(.control) { flags.insert(.maskControl) }
-        if modifiers.contains(.option) { flags.insert(.maskAlternate) }
-        if modifiers.contains(.command) { flags.insert(.maskCommand) }
-        if modifiers.contains(.shift) { flags.insert(.maskShift) }
-        return flags
+    /// Every key twice: on its own, and with the modifiers of the quick action key, for
+    /// a user who has not let go of them yet. Otherwise that key press would reach the
+    /// app and, as an arrow key, lose the selection.
+    static func shortcuts(
+        held: NSEvent.ModifierFlags
+    ) -> [(shortcut: KeyboardShortcuts.Shortcut, meaning: ActionListKey)] {
+        let variants: [NSEvent.ModifierFlags] = held.isEmpty ? [[]] : [[], held]
+        return variants.flatMap { modifiers in
+            keys.map { (KeyboardShortcuts.Shortcut($0.key, modifiers: modifiers), $0.meaning) }
+        }
     }
 }

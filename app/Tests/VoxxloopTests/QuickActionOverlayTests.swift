@@ -1,4 +1,3 @@
-import Carbon.HIToolbox
 import CoreGraphics
 import KeyboardShortcuts
 import Testing
@@ -130,46 +129,41 @@ struct QuickActionOverlayTests {
 
     // MARK: The action list
 
-    @Test func theListSaysHowToRunAndHowToClose() {
-        #expect(QuickActionLabel.text(for: .choosing, session: nil) == "Release to run · Esc to close")
+    @Test func theListSaysHowToChooseRunAndClose() {
+        #expect(QuickActionLabel.text(for: .choosing, session: nil) == "↑↓ to choose · ↩ to run · Esc to close")
         #expect(QuickActionLabel.buttons(for: .choosing).isEmpty)
     }
 
-    @Test func theQuickActionKeyMovesThroughTheListAndShiftMovesBack() {
-        #expect(ActionListKey(keyCode: kVK_ANSI_A, shift: false, quickKey: kVK_ANSI_A) == .next)
-        #expect(ActionListKey(keyCode: kVK_ANSI_A, shift: true, quickKey: kVK_ANSI_A) == .previous)
-        #expect(ActionListKey(keyCode: kVK_DownArrow, shift: false, quickKey: kVK_ANSI_A) == .next)
-        #expect(ActionListKey(keyCode: kVK_UpArrow, shift: false, quickKey: kVK_ANSI_A) == .previous)
-        #expect(ActionListKey(keyCode: kVK_Escape, shift: false, quickKey: kVK_ANSI_A) == .escape)
-    }
-
-    @Test func digitsFromOneToNineRunAnAction() {
-        let row = [
-            kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8,
-            kVK_ANSI_9,
-        ]
-        for (index, code) in row.enumerated() {
-            #expect(ActionListKey(keyCode: code, shift: false, quickKey: kVK_ANSI_A) == .digit(index + 1))
+    @Test func theListsKeysNeedNoModifier() {
+        let keys = SystemActionListKeys.shortcuts(held: [])
+        #expect(keys.allSatisfy { $0.shortcut.modifiers.isEmpty })
+        func meaning(_ key: KeyboardShortcuts.Key) -> ActionListKey? {
+            keys.first { $0.shortcut == .init(key) }?.meaning
         }
-        #expect(ActionListKey(keyCode: kVK_ANSI_Keypad3, shift: false, quickKey: kVK_ANSI_A) == .digit(3))
-        #expect(ActionListKey(keyCode: kVK_ANSI_0, shift: false, quickKey: kVK_ANSI_A) == nil)
+        #expect(meaning(.downArrow) == .next)
+        #expect(meaning(.upArrow) == .previous)
+        #expect(meaning(.return) == .run)
+        #expect(meaning(.escape) == .escape)
+        #expect(meaning(.one) == .digit(1))
+        #expect(meaning(.nine) == .digit(9))
+        // Every other key goes on to the app.
+        #expect(meaning(.zero) == nil)
+        #expect(meaning(.a) == nil)
+        #expect(meaning(.space) == nil)
     }
 
-    @Test func everyOtherKeyGoesOnToTheApp() {
-        for code in [kVK_ANSI_B, kVK_Return, kVK_Space, kVK_Tab, kVK_LeftArrow, kVK_Delete] {
-            #expect(ActionListKey(keyCode: code, shift: false, quickKey: kVK_ANSI_A) == nil)
-        }
+    @Test func theKeysAlsoWorkWhileTheModifiersOfTheQuickActionKeyAreStillDown() {
+        let keys = SystemActionListKeys.shortcuts(held: [.option])
+        #expect(keys.count == 2 * SystemActionListKeys.keys.count)
+        #expect(keys.first { $0.shortcut == .init(.downArrow, modifiers: [.option]) }?.meaning == .next)
+        #expect(keys.first { $0.shortcut == .init(.two, modifiers: [.option]) }?.meaning == .digit(2))
+        #expect(keys.first { $0.shortcut == .init(.downArrow) }?.meaning == .next)
     }
 
-    @Test func theModifiersOfTheKeyAreWatchedAsTheTapSeesThem() {
-        #expect(SystemActionListKeys.eventFlags(for: [.control, .option]) == [.maskControl, .maskAlternate])
-        #expect(SystemActionListKeys.eventFlags(for: [.command, .shift]) == [.maskCommand, .maskShift])
-        #expect(SystemActionListKeys.eventFlags(for: []).isEmpty)
-    }
-
-    @Test func theQuickActionKeyStartsAsControlOptionA() {
-        #expect(KeyboardShortcuts.Name.quickActions.initialShortcut == .init(.a, modifiers: [.control, .option]))
-        #expect(!QuickActionKey.isReserved(.init(.a, modifiers: [.control, .option])))
+    @Test func theQuickActionKeyStartsAsOptionA() {
+        #expect(KeyboardShortcuts.Name.quickActions.initialShortcut == .init(.a, modifiers: [.option]))
+        #expect(!QuickActionKey.isReserved(.init(.a, modifiers: [.option])))
+        #expect(QuickActionController.holdDuration == HotkeyGesture.holdThreshold)
     }
 
     @Test func theOverlayKeysAreAllDifferentAndReserved() {

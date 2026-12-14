@@ -4,10 +4,10 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
-- Quick actions: select text in any app and press the quick action key (⌃⌥A) to rework it
-  in place. Press and release runs the default action, Fix spelling and grammar. Keep the
-  modifier keys held to see the list: the key again, an arrow key or a digit picks another
-  action, releasing runs it. Seven actions are active from the start, among them Translate
+- Quick actions: select text in any app and press the quick action key (⌥A) to rework it
+  in place. Press and let go runs the default action, Fix spelling and grammar. Hold the
+  key for a moment to open the list of actions; it stays open, and ↑ ↓ with Return or a
+  digit picks another action. Seven actions are active from the start, among them Translate
   (also on ⌃⌥T, between two languages you choose), Shorten, Summarise and Agent prompt;
   seven more wait in the library in Settings > Quick Actions. There you also write your own
   actions, drag them into order, choose the default, give an action a shortcut of its own,

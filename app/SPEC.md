@@ -56,9 +56,9 @@ main use case is speaking for a while without holding a key.
 
 ### Quick actions
 
-With text selected, the quick action key (⌃⌥A) works on it in place. Pressed and
-released, it runs the default action, Fix spelling and grammar. Held, it opens the list
-of actions: the key again or a digit picks another one, releasing runs it. The capsule
+With text selected, the quick action key (⌥A) works on it in place. Pressed and let
+go, it runs the default action, Fix spelling and grammar. Held for a moment, it opens the
+list of actions, which stays open: ↑ ↓ and Return or a digit pick another one. The capsule
 above the glow then offers Undo, Again and Changes. Actions also run by saying their
 name during a dictation with text selected. Section 13 has the details.
 
@@ -433,26 +433,30 @@ an action already there replaces it; a shortcut another action already uses is l
 
 ### Quick action key and action list
 
-One global key, ⌃⌥A unless the user records another in Settings > Quick Actions. It
-needs at least one modifier, because the list is open for as long as the modifiers are
-held. It works like the app switcher (⌘Tab):
+One global key, ⌥A unless the user records another in Settings > Quick Actions: two
+keys, pressed with one hand. It needs at least one modifier. What it does depends on how
+long it is held, with the threshold of push-to-talk (about 300 ms):
 
-1. Pressing the key reads the selection (as in the flow below). With nothing selected the list does not open and the capsule says "Select some text first."
-2. If the modifiers are up again by then, the default action runs at once: press and release is one gesture, and the list is never shown.
-3. Otherwise the list opens in a card above the capsule, with the default action highlighted where it stands. It shows the user's actions in the order of the settings, each with its digit (the first nine) and its own shortcut if it has one.
-4. While the modifiers are held: the key again moves the highlight to the next action and wraps at the end, with ⇧ it moves back, and ↓ and ↑ move it too. A digit from 1 to 9 runs the action at that position at once. A click on an entry runs it.
-5. Releasing the modifiers runs the highlighted action. Escape, or a click outside the list, closes it and changes nothing.
+1. Pressing the key reads the selection (as in the flow below). With nothing selected nothing opens and the capsule says "Select some text first."
+2. **Pressed and let go:** the default action runs at once. The list is never shown.
+3. **Held:** the list opens in a card above the capsule and stays open when the key is let go. Nothing has to be held from then on. It shows the user's actions in the order of the settings, each with its digit (the first nine) and its own shortcut if it has one, with the default action highlighted where it stands.
+4. In the open list, single keys without modifiers: ↓ and ↑ move the highlight and wrap at the ends, the quick action key again moves it on too. Return runs the highlighted action. A digit from 1 to 9 runs the action at that position at once. A click on an entry runs it.
+5. Escape, or a click outside the list, closes it and changes nothing.
 
 Exactly one action is the default: the one chosen in the settings, Fix spelling and
 grammar after installation, or the first action if the chosen one was deleted. The
 default and the order are read when the key is pressed, so a change needs no restart.
 
-The overlay does not take keyboard focus for the list. An event tap (`ActionListKeyTap`)
-exists only while the list is open: it keeps the keys above from the frontmost app,
-passes every other key through, and reports when a modifier of the quick action key is
-released. Carbon hot keys cannot do this, because the keys count whatever else is held
-and a release is not a key press. Without Accessibility access there is no tap; the
-default action then runs without the list.
+The overlay does not take keyboard focus for the list. Its keys are global hot keys that
+are registered only while the list is open (`SystemActionListKeys`), the way Escape is
+taken during a recording; every other key goes on to the frontmost app, and all of them
+do again as soon as the list closes. Each key is registered a second time with the
+modifiers of the quick action key, for a user who has not let go of them yet: otherwise
+⌥↓ would reach the app and lose the selection.
+
+The first version worked like the app switcher: the list was open for as long as the
+modifiers were held, and letting go ran the highlighted action. Holding three keys while
+pressing a fourth turned out to be too awkward, so the list stays open instead.
 
 ### Built-in actions and library
 
@@ -572,7 +576,7 @@ limit of 45 seconds.
 | `QuickActionController` | State machine `idle → (choosing) → running → (preview) → inserting → done`, with `undone`, `notice` and `failed`; knows the quick action pipeline |
 | `QuickActionStore` | The user's actions, their order and default, import and export, finding an action by its spoken name |
 | `ActionLibrary` | The shipped actions from the bundled `actions/` folder |
-| `ActionListKeys` | Protocol for the keyboard while the list is open; `SystemActionListKeys` implements it with `ActionListKeyTap` |
+| `ActionListKeys` | Protocol for the keyboard while the list is open; `SystemActionListKeys` implements it with hot keys that exist for that time |
 | `TextRewriter` | Protocol for the model call; `ClaudePolisher` implements it with `QuickActionPrompt` |
 | `SelectionTarget` | Remembers the focused element and its selection, restores it, moves behind it, posts undo and redo, reports the field's frame |
 | `SpokenInput` | Protocol for a spoken correction; `DictationController` implements it |

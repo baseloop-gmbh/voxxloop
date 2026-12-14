@@ -126,7 +126,7 @@ struct OverlaySnapshotTests {
                 AnyView(
                     VStack(spacing: 10) {
                         QuickActionListCard(actions: ActionLibrary.bundled.initialActions, highlighted: 0)
-                        QuickActionCapsuleView(text: "Release to run · Esc to close")
+                        QuickActionCapsuleView(text: "↑↓ to choose · ↩ to run · Esc to close")
                     })
             ))
         for (name, view) in views {

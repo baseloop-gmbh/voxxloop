@@ -42,7 +42,7 @@ struct QuickActionOverlayView: View {
         }
         if controller.card == .againMenu {
             // The same list, for the original text. Digits and shortcuts belong to the
-            // quick action key and to a new selection, so they are not shown here.
+            // list of the quick action key and to a new selection, so they are not shown.
             QuickActionListCard(actions: controller.store.actions, header: "Run on the original", showsKeys: false) {
                 index in
                 let action = controller.store.actions[index]

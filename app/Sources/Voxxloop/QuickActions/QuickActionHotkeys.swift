@@ -6,29 +6,29 @@ import Observation
 @MainActor
 final class QuickActionHotkeys {
     private let store: QuickActionStore
-    private let onList: @MainActor () -> Void
+    private let onKey: @MainActor (KeyboardShortcuts.EventType) -> Void
     private let onRun: @MainActor (QuickAction.ID) -> Void
     private var listTask: Task<Void, Never>?
     private var tasks: [QuickAction.ID: (shortcut: ActionShortcut, task: Task<Void, Never>)] = [:]
 
     /// - Parameters:
-    ///   - onList: The quick action key was pressed.
+    ///   - onKey: The quick action key went down or up.
     ///   - onRun: The shortcut of this action was pressed.
     init(
-        store: QuickActionStore, onList: @escaping @MainActor () -> Void,
+        store: QuickActionStore, onKey: @escaping @MainActor (KeyboardShortcuts.EventType) -> Void,
         onRun: @escaping @MainActor (QuickAction.ID) -> Void
     ) {
         self.store = store
-        self.onList = onList
+        self.onKey = onKey
         self.onRun = onRun
     }
 
     func start() {
         if listTask == nil {
             // By name: follows the shortcut the user records in the settings.
-            listTask = Task { [onList] in
-                for await event in KeyboardShortcuts.events(for: .quickActions) where event == .keyDown {
-                    onList()
+            listTask = Task { [onKey] in
+                for await event in KeyboardShortcuts.events(for: .quickActions) {
+                    onKey(event)
                 }
             }
         }

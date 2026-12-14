@@ -2974,12 +2974,12 @@
         }
       }
     },
-    "Press and release to run the default action. Keep the modifier keys held to choose another: press the key again, an arrow key or a digit, then release.": {
+    "Press and let go to run the default action. Hold it for a moment to open the list of actions, then let go: choose with ↑ ↓ and Return, or press a digit. Esc closes the list.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drücken und loslassen führt die Standardaktion aus. Halte die Sondertasten gedrückt, um eine andere zu wählen: die Taste erneut drücken, eine Pfeiltaste oder eine Ziffer, dann loslassen."
+            "value": "Drücken und loslassen führt die Standardaktion aus. Kurz halten öffnet die Liste der Aktionen, dann loslassen: mit ↑ ↓ und Return wählen oder eine Ziffer drücken. Esc schließt die Liste."
           }
         }
       }
@@ -3064,7 +3064,7 @@
         }
       }
     },
-    "The default action runs when the quick action key is pressed and released. With Preview first, nothing in the app changes until you click Apply.": {
+    "The default action runs when the quick action key is pressed and let go. With Preview first, nothing in the app changes until you click Apply.": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3074,12 +3074,12 @@
         }
       }
     },
-    "Release to run · Esc to close": {
+    "↑↓ to choose · ↩ to run · Esc to close": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loslassen zum Ausführen · Esc schließt"
+            "value": "↑↓ wählen · ↩ ausführen · Esc schließt"
           }
         }
       }

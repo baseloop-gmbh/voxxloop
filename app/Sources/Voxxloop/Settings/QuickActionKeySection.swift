@@ -16,7 +16,7 @@ struct QuickActionKeySection: View {
                     .shortcutValidation(validate)
             }
             Text(
-                "Press and release to run the default action. Keep the modifier keys held to choose another: press the key again, an arrow key or a digit, then release."
+                "Press and let go to run the default action. Hold it for a moment to open the list of actions, then let go: choose with ↑ ↓ and Return, or press a digit. Esc closes the list."
             )
             .settingsFooter()
         }
@@ -24,8 +24,8 @@ struct QuickActionKeySection: View {
         .padding(.vertical, 12)
     }
 
-    /// The key needs a modifier, because the list is open for as long as it is held, and
-    /// it cannot do what another shortcut already does.
+    /// The key needs a modifier, or it could not be typed any more, and it cannot do
+    /// what another shortcut already does.
     private func validate(_ shortcut: KeyboardShortcuts.Shortcut) -> KeyboardShortcuts.ValidationResult {
         if shortcut.modifiers.isDisjoint(with: [.control, .option, .command, .shift]) {
             return .disallow(reason: String(localized: "The quick action key needs a modifier key such as ⌃ or ⌥."))

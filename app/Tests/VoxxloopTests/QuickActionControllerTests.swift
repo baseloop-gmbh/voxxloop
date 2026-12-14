@@ -21,7 +21,8 @@ struct QuickActionControllerTests {
         rewriter: FakeTextRewriter = FakeTextRewriter(results: [.success("The text.")]),
         inserter: FakeTextInserter = FakeTextInserter(),
         mode: Mode = .standard,
-        timeout: Duration = .seconds(5)
+        timeout: Duration = .seconds(5),
+        holdDuration: Duration = .zero
     ) -> Parts {
         let target = FakeSelectionTarget()
         let speech = FakeSpokenInput()
@@ -38,6 +39,7 @@ struct QuickActionControllerTests {
             vocabulary: { ["voxxloop"] },
             detectLanguage: { _, _ in "de" },
             timeout: timeout,
+            holdDuration: holdDuration,
             undoDelay: .zero
         )
         return Parts(
@@ -52,20 +54,52 @@ struct QuickActionControllerTests {
 
     // MARK: The quick action key
 
-    @Test func pressAndReleaseRunsTheDefaultAction() async {
-        let parts = make()
-        parts.keys.opens = false
+    /// Opens the list the way holding the quick action key does.
+    private func hold(_ parts: Parts) async {
+        parts.controller.isQuickKeyDown = true
+        await parts.controller.openList()
+        parts.controller.keyUp()
+    }
+
+    @Test func pressAndLetGoRunsTheDefaultAction() async {
+        let parts = make(holdDuration: .seconds(5))
+        // The key is up again before the selection is read.
         await parts.controller.openList()
 
         #expect(parts.controller.state == .done(.replaced))
         #expect(parts.rewriter.requests.map(\.action.id) == ["fix-spelling"])
         #expect(parts.inserter.insertedVerbatim == ["The text."])
         #expect(parts.controller.listed.isEmpty)
+        #expect(!parts.keys.isWatching)
+    }
+
+    @Test func lettingGoWithinTheHoldTimeRunsTheDefaultAction() async {
+        let parts = make(holdDuration: .seconds(5))
+        parts.controller.isQuickKeyDown = true
+        let press = Task { await parts.controller.openList() }
+        #expect(await eventually { parts.target.calls == ["remember"] })
+        #expect(parts.controller.state == .idle)
+
+        parts.controller.keyUp()
+        await press.value
+
+        #expect(parts.controller.state == .done(.replaced))
+        #expect(parts.rewriter.requests.map(\.action.id) == ["fix-spelling"])
+        #expect(!parts.keys.isWatching)
+    }
+
+    @Test func theListStaysOpenWhenTheKeyIsLetGo() async {
+        let parts = make()
+        await hold(parts)
+
+        #expect(parts.controller.state == .choosing)
+        #expect(parts.keys.isWatching)
+        #expect(parts.rewriter.requests.isEmpty)
     }
 
     @Test func holdingOpensTheListWithTheDefaultHighlighted() async {
         let parts = make()
-        await parts.controller.openList()
+        await hold(parts)
 
         #expect(parts.controller.state == .choosing)
         #expect(parts.controller.listed.map(\.id) == ["translate", "fix-spelling", "shorten", "make-formal"])
@@ -80,7 +114,7 @@ struct QuickActionControllerTests {
         let parts = make()
         parts.controller.store.move(fromOffsets: [3], toOffset: 0)
         parts.controller.store.setDefault(id: "shorten")
-        await parts.controller.openList()
+        await hold(parts)
 
         #expect(parts.controller.listed.map(\.id) == ["make-formal", "translate", "fix-spelling", "shorten"])
         #expect(parts.controller.highlighted == 3)
@@ -88,8 +122,9 @@ struct QuickActionControllerTests {
 
     @Test func theKeyAgainMovesTheHighlightOnAndWraps() async {
         let parts = make()
-        await parts.controller.openList()
+        await hold(parts)
 
+        // The key again, while the list is open.
         await parts.controller.openList()
         #expect(parts.controller.highlighted == 2)
         await parts.controller.pressed(.next)
@@ -102,11 +137,11 @@ struct QuickActionControllerTests {
         #expect(parts.rewriter.requests.isEmpty)
     }
 
-    @Test func releasingTheModifiersRunsTheHighlightedAction() async {
+    @Test func returnRunsTheHighlightedAction() async {
         let parts = make()
-        await parts.controller.openList()
+        await hold(parts)
         await parts.controller.pressed(.next)
-        await parts.controller.pressed(.released)
+        await parts.controller.pressed(.run)
 
         #expect(parts.rewriter.requests.map(\.action.id) == ["shorten"])
         #expect(parts.rewriter.requests.first?.text == "Teh text.")
@@ -118,7 +153,7 @@ struct QuickActionControllerTests {
 
     @Test func aDigitRunsTheActionAtThatPositionAtOnce() async {
         let parts = make()
-        await parts.controller.openList()
+        await hold(parts)
         // There is no ninth action: nothing happens.
         await parts.controller.pressed(.digit(9))
         #expect(parts.controller.state == .choosing)
@@ -130,7 +165,7 @@ struct QuickActionControllerTests {
 
     @Test func clickingAnEntryRunsIt() async {
         let parts = make()
-        await parts.controller.openList()
+        await hold(parts)
         await parts.controller.choose(0)
 
         #expect(parts.rewriter.requests.map(\.action.id) == ["translate"])
@@ -139,21 +174,21 @@ struct QuickActionControllerTests {
 
     @Test func escapeClosesTheListAndChangesNothing() async {
         let parts = make()
-        await parts.controller.openList()
+        await hold(parts)
         await parts.controller.pressed(.escape)
 
         #expect(parts.controller.state == .idle)
         #expect(!parts.keys.isWatching)
         #expect(parts.rewriter.requests.isEmpty)
         #expect(parts.inserter.insertedVerbatim.isEmpty)
-        // A late release finds nothing to run.
-        await parts.controller.pressed(.released)
+        // A late Return finds nothing to run.
+        await parts.controller.pressed(.run)
         #expect(parts.rewriter.requests.isEmpty)
     }
 
     @Test func withNothingSelectedTheListDoesNotOpen() async {
         let parts = make(context: .empty)
-        await parts.controller.openList()
+        await hold(parts)
 
         #expect(parts.controller.state == .notice("Select some text first."))
         #expect(!parts.keys.isWatching)
@@ -162,7 +197,7 @@ struct QuickActionControllerTests {
 
     @Test func aDictationClosesTheList() async {
         let parts = make()
-        await parts.controller.openList()
+        await hold(parts)
         parts.controller.dictationStarted()
 
         #expect(parts.controller.state == .idle)
@@ -171,7 +206,7 @@ struct QuickActionControllerTests {
 
     @Test func anActionsOwnShortcutClosesTheListAndRunsThatAction() async {
         let parts = make()
-        await parts.controller.openList()
+        await hold(parts)
         await parts.controller.run(id: "translate")
 
         #expect(parts.rewriter.requests.map(\.action.id) == ["translate"])
@@ -185,7 +220,7 @@ struct QuickActionControllerTests {
         let running = Task { await parts.controller.run(.fixSpelling) }
         #expect(await eventually { parts.controller.state == .running })
 
-        await parts.controller.openList()
+        await hold(parts)
         #expect(parts.controller.state == .running)
         #expect(!parts.keys.isWatching)
 

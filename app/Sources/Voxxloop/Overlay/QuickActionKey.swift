@@ -2,7 +2,7 @@ import KeyboardShortcuts
 
 /// The keys that work while the overlay of a quick action is open, next to its buttons.
 /// They are taken from the frontmost app only for that time. The keys of the action list
-/// are not among them: they depend on what is held, see `ActionListKey`.
+/// are not among them, see `SystemActionListKeys`.
 enum QuickActionKey: CaseIterable, Sendable {
     case undo, redo, again, changes, apply, escape
 
