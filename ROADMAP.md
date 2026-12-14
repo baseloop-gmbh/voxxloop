@@ -6,7 +6,6 @@ criteria. Order and scope may change.
 ## Now
 
 - [ ] Support the macOS 27.3 permission model (#2)
-- [ ] Transparent cleanup: show changes and revert to the raw transcript (#3)
 - [ ] Audio in the dictation history and reprocessing (#4)
 - [ ] Model selection for cleanup (#13)
 
