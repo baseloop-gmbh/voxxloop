@@ -62,12 +62,16 @@ install with `brew install baseloop-gmbh/tap/voxxloop`.
 1. In `CHANGELOG.md`, turn "Unreleased" into `## x.y.z (YYYY-MM-DD)` and start a new,
    empty "Unreleased" section above it. Commit everything; the build number is the commit
    count, so it always grows.
-2. Optional: release notes for the update dialog as Markdown in
+2. If the release changes the cleanup prompt, a built-in mode or the default model:
+   `make cleanup-check`. It sends the fixture dictations through the real model with the
+   API key from the Keychain (60 requests) and fails if cleanup answers a question, follows
+   an instruction or drops a negation.
+3. Optional: release notes for the update dialog as Markdown in
    `app/build/release/updates/voxxloop-x.y.z.md`, taken from the changelog entry. They are
    embedded in the appcast.
-3. `make release VERSION=x.y.z` (takes a few minutes, mostly notarization).
-4. Install the DMG from `app/build/release/x.y.z/` on the Mac and try what the release changes, and one dictation into the app you use most.
-5. Run the printed commands: tag, GitHub release with the three DMGs, the delta files the
+4. `make release VERSION=x.y.z` (takes a few minutes, mostly notarization).
+5. Install the DMG from `app/build/release/x.y.z/` on the Mac and try what the release changes, and one dictation into the app you use most.
+6. Run the printed commands: tag, GitHub release with the three DMGs, the delta files the
    appcast links and `appcast.xml`,
    cask into the tap.
 
