@@ -841,6 +841,38 @@ struct DictationControllerTests {
         #expect(controller.state == .idle)
     }
 
+    @Test func theLastDictationFollowsWhatWasPutInItsPlace() async {
+        let inserter = FakeTextInserter()
+        let controller = await makeController(inserter: inserter)
+        await controller.start()
+        await controller.stop()
+
+        // Not the text that is in the app: nothing changes.
+        controller.replaceLast("Something else.", with: "um hello world")
+        #expect(controller.lastText == "Hello world.")
+
+        controller.replaceLast("Hello world.", with: "um hello world")
+        await controller.insertLast()
+        #expect(inserter.inserted == ["Hello world.", "um hello world"])
+    }
+
+    @Test func cleanupThatCameBackTooLongIsSaidToBeDiscarded() async {
+        let inserter = FakeTextInserter()
+        let answer = String(repeating: "This is an answer to what was asked. ", count: 8)
+        let controller = await makeController(inserter: inserter, polisher: FakePolisher(result: .success(answer)))
+        var reported: [InsertedDictation] = []
+        controller.onInserted = { reported.append($0) }
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["Hello world."])
+        #expect(controller.notice == "Cleanup came back much longer than what you said. The text is unedited.")
+        // Nothing of Claude's is in the app, so there is nothing to review.
+        #expect(reported.map(\.wasCleanedUp) == [false])
+        #expect(reported.map(\.wasLeftUnchanged) == [false])
+    }
+
     // MARK: Push-to-talk on a slow microphone
 
     @Test func releasingBeforeTheMicrophoneStartedKeepsRecording() async throws {

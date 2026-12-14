@@ -20,6 +20,10 @@ final class DictationReviewController {
     /// itself, it goes with the capsule.
     private(set) var keepsChangesOpen = false
 
+    /// Called when one version of the dictation was put in place of the other in the
+    /// app, with the text that was taken out and the one that is there now.
+    @ObservationIgnored var onExchanged: (@MainActor (_ old: String, _ new: String) -> Void)?
+
     @ObservationIgnored private let inserter: any TextInserter
     @ObservationIgnored private let target: any SelectionTarget
     @ObservationIgnored private let undoDelay: Duration
@@ -183,6 +187,8 @@ final class DictationReviewController {
             Log.dictation.error("Review: insertion failed (\(String(describing: type(of: error)), privacy: .public))")
             return
         }
+        // The other text is in the app now, whatever the overlay has moved on to.
+        onExchanged?(inApp, text)
         guard current == step else { return }
         self.dictation = dictation
         state = wanted == .spoken ? .spoken : .cleaned

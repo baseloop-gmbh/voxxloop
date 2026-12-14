@@ -13,6 +13,8 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
   show the difference too. When cleanup found nothing to change, the overlay says so.
 - Changes after a quick action shows the text before and after next to each other, like
   the comparison after a dictation.
+- When Claude's cleanup comes back much longer than what you said and is discarded, the
+  overlay now says that the text is unedited.
 - Cleanup is told never to drop a negation ("not", "nicht", "kein").
 - In German the feature is called Quick Actions too, instead of Schnellaktionen.
 - Settings: empty shortcut fields show their whole German placeholder, “Kurzbefehl

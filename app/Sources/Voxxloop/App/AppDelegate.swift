@@ -67,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // A notice about the dictation is shown where the review's capsule would be.
             review.offer(dictation, quietly: controller.notice != nil)
         }
+        review.onExchanged = { [controller] old, new in controller.replaceLast(old, with: new) }
         controller.onSpokenAction = { [quickActions] transcript, context in
             guard let action = quickActions.action(spoken: transcript) else { return false }
             Task { await quickActions.run(action, captured: context) }

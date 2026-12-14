@@ -330,6 +330,13 @@ final class DictationController {
         onInserted?(dictation)
     }
 
+    /// Called when the text of the last dictation in the app was exchanged for another
+    /// version of it, so that Insert Last Dictation inserts what is there now.
+    func replaceLast(_ old: String, with text: String) {
+        guard lastText == old else { return }
+        lastText = text
+    }
+
     /// Inserts the last dictated text again at the cursor, the way the frontmost app's
     /// mode inserts text.
     func insertLast() async {
@@ -456,6 +463,8 @@ final class DictationController {
             guard writing || PolishGuard.accepts(result.text, for: transcript, hasStyle: mode.hasStyle) else {
                 // Most likely an answer to a dictated question: insert what was said.
                 Log.cleanup.info("Cleanup output rejected by the length guard")
+                notice = String(
+                    localized: "Cleanup came back much longer than what you said. The text is unedited.")
                 return unchanged
             }
             cleanupApplied = true

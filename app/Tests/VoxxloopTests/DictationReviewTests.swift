@@ -185,6 +185,30 @@ struct DictationReviewTests {
         #expect(inserter.inserted.isEmpty)
     }
 
+    @Test func everyExchangeReportsWhichTextIsInTheAppNow() async {
+        let controller = makeController()
+        var exchanged: [[String]] = []
+        controller.onExchanged = { exchanged.append([$0, $1]) }
+        controller.offer(cleaned())
+
+        await controller.undo()
+        await controller.redo()
+
+        #expect(exchanged == [["Hello, world.", "um hello world"], ["um hello world", "Hello, world."]])
+    }
+
+    @Test func anExchangeThatDidNotHappenIsNotReported() async {
+        let controller = makeController()
+        var exchanged: [[String]] = []
+        controller.onExchanged = { exchanged.append([$0, $1]) }
+        target.isTargetFrontmost = false
+        controller.offer(cleaned())
+
+        await controller.undo()
+
+        #expect(exchanged.isEmpty)
+    }
+
     @Test func inAnotherAppNothingIsUndoneAndWhatWasSaidIsCopied() async {
         let controller = makeController()
         controller.offer(cleaned())

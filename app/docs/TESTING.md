@@ -202,6 +202,8 @@ was said.
 | 9.7 | Ghostty, Claude Code prompt and plain zsh prompt | Dictate with fillers, click Undo, then Redo | The typed text is deleted and what was said is typed in its place, on one line; nothing is submitted; text that was at the prompt before stays | |
 | 9.8 | Zed, Claude desktop prompt, Safari text field, Chrome multi-line field, Teams, WhatsApp, Outlook new mail | Dictate with fillers, Undo, Redo in each | As 9.2 and 9.3; where an app does not take the paste back, the capsule says that what was said is on the clipboard and the text in the app is unchanged | |
 | 9.9 | After a dictation with fillers | Switch to another app, then ⌃⌥Z | Nothing changes in either app; the capsule says that what was said is on the clipboard; ⌘V gives it | |
+| 9.5c | A mode with cleanup | Dictate a question that Claude would answer at length, such as "what is the difference between a mutex and a semaphore" | Usually the question is inserted, cleaned up. If Claude answers it, the question is inserted as spoken and the overlay says "Cleanup came back much longer than what you said. The text is unedited." | |
+| 9.5d | After a dictation with fillers | Click Undo, click into another text field, press ⌃⌥V | What was said is inserted, not the cleaned-up text; after Redo, ⌃⌥V inserts the cleaned-up text | |
 | 9.10 | A mode without cleanup (Terminal with cleanup off, Raw) | Dictate | No capsule | |
 | 9.11 | Mail, a message selected, a mode with Selected text: can be answered | Dictate "antworte, dass ich zusage" | A reply is written; no capsule with Undo | |
 | 9.12 | Capsule on screen | Tap the dictation key; and with the capsule on screen again, press ⌥A on selected text | The capsule closes and the dictation or the quick action runs as usual | |

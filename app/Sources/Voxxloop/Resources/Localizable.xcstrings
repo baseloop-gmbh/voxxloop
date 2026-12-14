@@ -101,6 +101,16 @@
         }
       }
     },
+    "Cleanup came back much longer than what you said. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung war deutlich länger als das Gesprochene. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
     "Cleanup changed nothing": {
       "localizations": {
         "de": {
