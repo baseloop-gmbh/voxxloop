@@ -110,6 +110,7 @@ line. That takes about five minutes of speech, so the unit tests cover it.
 | 6.21 | Settings > History with several entries | Type a word from a spoken text into Search, then pick Cleaned Up and a mode in the filter, then Today and a Date Range that excludes today | Only matching entries are listed; a search with no match says No matching dictations | |
 | 6.22 | History kept by 0.9.0 before this change (history.json) | Start the new version, open the History tab | The earlier entries are listed; Application Support/voxxloop has history.jsonl and no history.json | |
 | 6.23 | Settings window, light and dark | Open Settings, click through every page in the sidebar, then History > period menu > Date Range… | The sidebar shows the icon, version and model status, the selected page in blue; the window keeps its size; the date range opens in a popover and the search field and the list do not move | |
+| 6.24 | Settings > Modes and Settings > Quick Actions, in light and in dark appearance | Look at the list on the left; select entries, add and delete one | The list is a box like the sections on the right, not a lighter strip next to the sidebar; it starts on the line of the first section and ends 20 points above the window's bottom edge, with its buttons inside; the first row and the first row on the right stand on one line; the page title stands where it stands on the other pages | |
 
 ## 7. Speed
 

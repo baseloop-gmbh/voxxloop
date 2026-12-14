@@ -8,38 +8,28 @@ struct ModesSettingsTab: View {
     @State private var isConfirmingDelete = false
 
     var body: some View {
-        HStack(spacing: 0) {
-            VStack(spacing: 0) {
-                List(selection: $selection) {
-                    ForEach(store.modes) { mode in
-                        Text(mode.name).tag(mode.id)
-                    }
-                }
-                .listStyle(.sidebar)
-                Divider()
-                HStack(spacing: 0) {
-                    Button {
-                        selection = store.add().id
-                    } label: {
-                        Image(systemName: "plus").frame(width: 24, height: 22)
-                    }
-                    .help("Add Mode")
-                    Button {
-                        isConfirmingDelete = true
-                    } label: {
-                        Image(systemName: "minus").frame(width: 24, height: 22)
-                    }
-                    .help("Delete Mode")
-                    .disabled(selectedMode?.isDefault ?? true)
-                    Spacer()
-                }
-                .buttonStyle(.borderless)
-                .padding(4)
+        SettingsListDetail(selection: $selection) {
+            ForEach(store.modes) { mode in
+                Text(mode.name)
+                    .lineLimit(1)
+                    .tag(mode.id)
             }
-            .frame(width: 180)
-
-            Divider()
-
+        } buttons: {
+            Button {
+                selection = store.add().id
+            } label: {
+                Image(systemName: "plus").frame(width: 24, height: 22)
+            }
+            .help("Add Mode")
+            Button {
+                isConfirmingDelete = true
+            } label: {
+                Image(systemName: "minus").frame(width: 24, height: 22)
+            }
+            .help("Delete Mode")
+            .disabled(selectedMode?.isDefault ?? true)
+            Spacer()
+        } detail: {
             if let id = selectedMode?.id {
                 ModeDetailView(mode: binding(for: id))
                     .id(id)
@@ -49,7 +39,6 @@ struct ModesSettingsTab: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .settingsPage()
         .confirmationDialog(
             "Delete “\(selectedMode?.name ?? "")”?", isPresented: $isConfirmingDelete
         ) {

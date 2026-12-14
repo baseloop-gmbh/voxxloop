@@ -17,6 +17,8 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
   dictation runs it too. Actions work on any text you can select, also on a web page: there
   the result is shown or copied instead of inserted.
 - Modes have an output language: Claude writes the text in it, whatever language you speak.
+- Settings: the list in Modes is a box in line with the sections next to it and no longer
+  looks like a second sidebar. Quick Actions uses the same layout.
 
 ## 0.9.1 (2026-12-13)
 

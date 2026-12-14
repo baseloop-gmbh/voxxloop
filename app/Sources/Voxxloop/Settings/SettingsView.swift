@@ -20,7 +20,8 @@ struct SettingsView: View {
     let context: ContextSettings
     let history: DictationHistory
 
-    @State private var tab: SettingsTab = .general
+    /// The page shown first. Set by the snapshot tests to render another one.
+    @State var tab: SettingsTab = .general
 
     /// The height of the page title, which sits level with the window buttons.
     private static let titleHeight: CGFloat = 52
@@ -33,7 +34,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(tab.title)
                     .font(.title2.weight(.semibold))
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, SettingsPage.margin + SettingsPage.rowInset)
                     .frame(height: Self.titleHeight, alignment: .bottom)
                 page
             }

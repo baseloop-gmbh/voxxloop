@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The quick action key on top; below it the user's actions and the library on the
-/// left, the selected action on the right.
+/// The quick action key on top; below it the user's actions and the library in the list
+/// on the left, the selected action on the right.
 struct QuickActionsSettingsTab: View {
     let store: QuickActionStore
 
@@ -18,21 +18,15 @@ struct QuickActionsSettingsTab: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        SettingsListDetail(selection: $selection) {
             QuickActionKeySection(actions: store.actions)
-            Divider()
-            HStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    list
-                    Divider()
-                    buttons
-                }
-                .frame(width: 200)
-                Divider()
-                detail
-            }
+        } rows: {
+            rows
+        } buttons: {
+            buttons
+        } detail: {
+            detail
         }
-        .settingsPage()
         .confirmationDialog(
             "Delete “\(selectedAction?.name ?? "")”?", isPresented: $isConfirmingDelete
         ) {
@@ -53,81 +47,77 @@ struct QuickActionsSettingsTab: View {
 
     /// The user's actions in the order of the action list, changed by dragging; then
     /// the shipped actions that can be added.
-    private var list: some View {
-        List(selection: $selection) {
-            Section {
-                ForEach(store.actions) { action in
+    @ViewBuilder private var rows: some View {
+        Section {
+            ForEach(store.actions) { action in
+                HStack(spacing: 4) {
+                    Text(verbatim: action.name)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    if action.id == store.defaultAction?.id {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 9))
+                            .foregroundStyle(.secondary)
+                            .help("Default action")
+                            .accessibilityLabel(Text("Default action"))
+                    }
+                }
+                .tag(action.id)
+            }
+            .onMove { store.move(fromOffsets: $0, toOffset: $1) }
+        }
+        if !store.libraryActions.isEmpty {
+            Section("Library") {
+                ForEach(store.libraryActions) { action in
                     HStack(spacing: 4) {
                         Text(verbatim: action.name)
                             .lineLimit(1)
+                            .foregroundStyle(.secondary)
                         Spacer(minLength: 0)
-                        if action.id == store.defaultAction?.id {
-                            Image(systemName: "star.fill")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.secondary)
-                                .help("Default action")
-                                .accessibilityLabel(Text("Default action"))
+                        Button {
+                            add(action)
+                        } label: {
+                            Image(systemName: "plus.circle")
                         }
+                        .buttonStyle(.borderless)
+                        .help("Add to My Actions")
                     }
                     .tag(action.id)
                 }
-                .onMove { store.move(fromOffsets: $0, toOffset: $1) }
-            }
-            if !store.libraryActions.isEmpty {
-                Section("Library") {
-                    ForEach(store.libraryActions) { action in
-                        HStack(spacing: 4) {
-                            Text(verbatim: action.name)
-                                .lineLimit(1)
-                                .foregroundStyle(.secondary)
-                            Spacer(minLength: 0)
-                            Button {
-                                add(action)
-                            } label: {
-                                Image(systemName: "plus.circle")
-                            }
-                            .buttonStyle(.borderless)
-                            .help("Add to My Actions")
-                        }
-                        .tag(action.id)
-                    }
-                }
             }
         }
-        .listStyle(.sidebar)
     }
 
-    private var buttons: some View {
-        HStack(spacing: 0) {
-            Menu {
-                Button("New Action") { selection = store.add().id }
-                Button("New Translation") { selection = store.add(translation: true).id }
-            } label: {
-                Image(systemName: "plus").frame(width: 24, height: 22)
-            }
-            .help("Add Action")
-            Button {
-                isConfirmingDelete = true
-            } label: {
-                Image(systemName: "minus").frame(width: 24, height: 22)
-            }
-            .help("Delete Action")
-            .disabled(selectedAction == nil)
-            Spacer()
-            Menu {
-                Button("Import…", action: importAction)
-                Button("Export…", action: exportAction)
-                    .disabled(selectedAction == nil)
-            } label: {
-                Image(systemName: "ellipsis").frame(width: 24, height: 22)
-            }
-            .help("Import and Export")
+    /// A menu draws its symbol this much further out than a button does. Made up for,
+    /// so that the buttons under the list stand where those of Modes stand.
+    private static let menuSymbolOffset: CGFloat = 2.5
+
+    @ViewBuilder private var buttons: some View {
+        Menu {
+            Button("New Action") { selection = store.add().id }
+            Button("New Translation") { selection = store.add(translation: true).id }
+        } label: {
+            Image(systemName: "plus").frame(width: 24, height: 22)
         }
-        .buttonStyle(.borderless)
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(4)
+        .padding(.leading, Self.menuSymbolOffset)
+        .help("Add Action")
+        Button {
+            isConfirmingDelete = true
+        } label: {
+            Image(systemName: "minus").frame(width: 24, height: 22)
+        }
+        .help("Delete Action")
+        .disabled(selectedAction == nil)
+        Spacer()
+        Menu {
+            Button("Import…", action: importAction)
+            Button("Export…", action: exportAction)
+                .disabled(selectedAction == nil)
+        } label: {
+            Image(systemName: "ellipsis").frame(width: 24, height: 22)
+        }
+        .padding(.trailing, Self.menuSymbolOffset)
+        .help("Import and Export")
     }
 
     @ViewBuilder private var detail: some View {
