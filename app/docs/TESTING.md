@@ -138,8 +138,8 @@ a German paragraph, press ⌃⌥T.
 | 8.1 | Notes or TextEdit | Translate | Capsule "Translate · Deutsch → English · Anthropic API" over a calm glow; the paragraph is replaced by its English translation and the paragraphs around it stay apart; capsule "Translated" with Undo, Again, Changes; ⌘V afterwards gives `CLIPBOARD-CHECK` | |
 | 8.2 | Right after 8.1 | Click Undo, then Redo, then type a letter | One click brings the German text back ("Original text restored"), Redo the translation; the letter lands in the document: focus never left the app | |
 | 8.3 | After a translation | ⌃⌥Z, then ⇧⌃⌥Z | As Undo and Redo | |
-| 8.4 | After a translation | Click Changes, then the x | A card with the text before and after; it stays until closed; the capsule keeps its buttons | |
-| 8.5 | A paragraph with typos | Run Fix spelling and grammar (give it a shortcut first), click Changes | Removed words orange and struck through, added words blue, "n changes" in the header | |
+| 8.4 | After a translation | Click Changes, then the x | A card with the text before on the left and after on the right, without marks; it stays until closed; the capsule keeps its buttons | |
+| 8.5 | A paragraph with typos | Run Fix spelling and grammar (give it a shortcut first), click Changes | Two columns: Before with the removed words orange and struck through, After with the added words blue, "n changes" in the header | |
 | 8.6 | After a translation | Click Again; then the arrow next to Again and Shorten | Again translates once more in place; the arrow opens the list of actions in the order of the settings, and Shorten replaces the original German text with a shorter German one | |
 | 8.7 | Nothing selected | ⌃⌥T | "Select some text first.", no glow, nothing changes | |
 | 8.8 | Zed, Claude desktop prompt, Safari text field, Chrome multi-line field, Edge, Teams, WhatsApp, Outlook new mail | Translate in each, then click Undo | Replaced by the translation; one click on Undo brings the original back | |

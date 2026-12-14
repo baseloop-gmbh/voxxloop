@@ -540,7 +540,7 @@ text switched on.
 
 - **Undo** takes the change back with ⌘Z in the app, **Redo** puts the result back with ⇧⌘Z.
 - **Again** runs the action once more on the original text; the change is taken back first. The arrow next to it opens the same list of actions, to run one of them on the original text instead; the action that ran last does there what Again does.
-- **Changes** shows what changed: the words taken out and put in for text in the same language, the text before and after for a translation.
+- **Changes** shows the text before on the left and the text after on the right, in the card a cleaned-up dictation gets too (section 5, Taking cleanup back): the words taken out are struck through on the left, the words put in are blue on the right. For a translation, and where the action rewrote the text, the two texts stand without marks.
 
 Quick actions work on any text that can be selected, not only in text fields: on a web
 page, in a received email, in a PDF. Where the text cannot be edited, the result goes to

@@ -1,34 +1,29 @@
 import SwiftUI
 
-/// What changed between two texts, after a quick action or a cleaned-up dictation.
+/// What changed between two texts, after a quick action or a cleaned-up dictation: the
+/// text before on the left with what was taken out marked, the text after on the right
+/// with what was put in marked. Where the two share too little for a difference, as with
+/// a translation, they stand next to each other as they are.
 struct ChangesCard: View {
-    enum Layout: Equatable, Sendable {
-        /// One text with the words taken out struck through and the words put in marked.
-        case inline
-        /// The text before on the left with what was taken out marked, the text after on
-        /// the right with what was put in marked.
-        case columns
-        /// The two texts next to each other as they are, where they share too little for
-        /// a difference, as with a translation.
-        case plainColumns
-    }
-
     /// What made the change: the name of the action, or the cleanup.
     let name: String
-    /// Shown next to the name in place of the number of changes, such as the direction
-    /// of a translation.
+    /// Shown next to the name where the texts stand without marks, in place of the
+    /// number of changes: the direction of a translation, or the mode that rewrote.
     var detail: String?
     let before: String
     let after: String
-    var layout = Layout.inline
+    /// Whether the two texts are in different languages, so that a difference in words
+    /// says nothing.
+    var isTranslation = false
     var beforeTitle: LocalizedStringKey = "Before"
     var afterTitle: LocalizedStringKey = "After"
     var onClose: () -> Void = {}
 
     var body: some View {
-        let segments = layout == .plainColumns ? [] : WordDiff.segments(from: before, to: after)
+        let segments = isTranslation ? [] : WordDiff.segments(from: before, to: after)
+        let marked = !isTranslation && !WordDiff.isRewrite(segments)
         VStack(alignment: .leading, spacing: 0) {
-            QuickActionCardHeader(name: name, detail: detail ?? Self.count(segments)) {
+            QuickActionCardHeader(name: name, detail: marked ? Self.count(segments) : detail) {
                 Button(action: onClose) {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .bold))
@@ -38,19 +33,13 @@ struct ChangesCard: View {
                 .accessibilityLabel(Text("Close"))
             }
             ScrollView {
-                Group {
-                    switch layout {
-                    case .inline:
-                        Text(ChangesText.attributed(segments))
-                            .font(.system(size: 13))
-                            .lineSpacing(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    case .columns:
-                        columns(ChangesText.before(segments), ChangesText.after(segments))
-                    case .plainColumns:
-                        columns(AttributedString(before), AttributedString(after))
-                    }
+                HStack(alignment: .top, spacing: 16) {
+                    column(
+                        beforeTitle, marked ? ChangesText.before(segments) : AttributedString(before),
+                        secondary: true)
+                    column(
+                        afterTitle, marked ? ChangesText.after(segments) : AttributedString(after),
+                        secondary: false)
                 }
                 .padding(.horizontal, 14)
                 .padding(.bottom, 14)
@@ -64,13 +53,6 @@ struct ChangesCard: View {
     static func count(_ segments: [WordDiff.Segment]) -> String {
         let count = WordDiff.changeCount(segments)
         return count == 1 ? String(localized: "1 change") : String(localized: "\(count) changes")
-    }
-
-    private func columns(_ before: AttributedString, _ after: AttributedString) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            column(beforeTitle, before, secondary: true)
-            column(afterTitle, after, secondary: false)
-        }
     }
 
     private func column(_ title: LocalizedStringKey, _ text: AttributedString, secondary: Bool) -> some View {
