@@ -57,6 +57,16 @@ final class SystemTextInserter: TextInserter {
     }
 
     func insert(_ text: String, method: InsertionMethod) async throws {
+        try await insert(text, method: method, adjusting: true)
+    }
+
+    func insertVerbatim(_ text: String) async throws {
+        try await insert(text, method: .paste, adjusting: false)
+    }
+
+    /// - Parameter adjusting: Fit the text to what is before the cursor: a space after a
+    ///   word, a small letter in the middle of a sentence.
+    private func insert(_ text: String, method: InsertionMethod, adjusting: Bool) async throws {
         guard !isSecureInputEnabled() else {
             ClipboardFallback.leave(text, on: pasteboard)
             Log.insertion.info("Secure input is on, text left on the pasteboard")
@@ -91,10 +101,13 @@ final class SystemTextInserter: TextInserter {
 
         // Terminals do not report what is before the cursor. A space is needed after
         // text pasted into the prompt and harmless at an empty one.
-        let context = revealed?.context ?? cursorContext()
-        let continued = SentenceStart.adjust(text, after: context)
-        let needsSpace = LeadingSpace.isNeeded(before: continued, context: context, whenUnknown: method == .type)
-        let spaced = needsSpace ? " " + continued : continued
+        var spaced = text
+        if adjusting {
+            let context = revealed?.context ?? cursorContext()
+            let continued = SentenceStart.adjust(text, after: context)
+            let needsSpace = LeadingSpace.isNeeded(before: continued, context: context, whenUnknown: method == .type)
+            spaced = needsSpace ? " " + continued : continued
+        }
 
         switch method {
         case .type where spaced.count <= Self.maxTypedLength:

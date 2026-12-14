@@ -10,6 +10,10 @@ struct CapturedContext: Equatable, Sendable {
     var clipboard: String?
     /// Whether a source was longer than `maxLength` and was cut.
     var wasShortened: Bool
+    /// The whitespace the selection began and ended with before it was trimmed. A quick
+    /// action that replaces the selection puts it back.
+    var selectionLeading = ""
+    var selectionTrailing = ""
 
     /// Trims both sources, drops empty ones and cuts long ones. The clipboard is left out
     /// when it holds the same text as the selection.
@@ -23,12 +27,18 @@ struct CapturedContext: Equatable, Sendable {
             shortened = true
             return String(text.prefix(maxLength))
         }
+        let raw = selection
         let selection = prepare(selection)
         var clipboard = prepare(clipboard)
         if clipboard == selection {
             clipboard = nil
         }
-        return CapturedContext(selection: selection, clipboard: clipboard, wasShortened: shortened)
+        var context = CapturedContext(selection: selection, clipboard: clipboard, wasShortened: shortened)
+        if let raw, context.selection != nil {
+            context.selectionLeading = String(raw.prefix { $0.isWhitespace })
+            context.selectionTrailing = String(String(raw.reversed().prefix { $0.isWhitespace }).reversed())
+        }
+        return context
     }
 
     var isEmpty: Bool { selection == nil && clipboard == nil }

@@ -7,6 +7,7 @@ final class FakeTextInserter: TextInserter {
     private(set) var methods: [InsertionMethod] = []
     private(set) var preparedCount = 0
     private(set) var leftOnClipboard: [String] = []
+    private(set) var insertedVerbatim: [String] = []
 
     init(error: (any Error)? = nil) {
         self.error = error
@@ -24,5 +25,10 @@ final class FakeTextInserter: TextInserter {
         if let error { throw error }
         inserted.append(text)
         methods.append(method)
+    }
+
+    func insertVerbatim(_ text: String) async throws {
+        if let error { throw error }
+        insertedVerbatim.append(text)
     }
 }

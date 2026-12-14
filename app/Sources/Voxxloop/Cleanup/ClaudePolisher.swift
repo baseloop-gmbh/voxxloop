@@ -11,8 +11,8 @@ final class ClaudePolisher: Polisher {
         return url
     }()
 
-    private let keyStore: any APIKeyStore
-    private let settings: CleanupSettings
+    let keyStore: any APIKeyStore
+    let settings: CleanupSettings
     private let session: URLSession
 
     init(keyStore: any APIKeyStore, settings: CleanupSettings, session: URLSession = .shared) {
@@ -42,6 +42,28 @@ final class ClaudePolisher: Polisher {
             structured: polishRequest.isWriting
         )
 
+        let text = try await complete(request)
+        let result: PolishResult
+        if polishRequest.isWriting {
+            guard let written = WrittenResult.decode(text) else {
+                Log.cleanup.error("Written result was not the expected JSON")
+                throw PolisherError.unusableResponse
+            }
+            result = written
+        } else {
+            result = PolishResult(text: CleanupPrompt.clean(text))
+        }
+        guard !result.text.isEmpty else { throw PolisherError.unusableResponse }
+        return result
+    }
+
+    /// Sends a request and returns the text of the finished reply. Throws for an HTTP or
+    /// stream error, a refusal and a reply cut off at the token limit.
+    /// - Parameter timing: The names the two timings are logged under.
+    func complete(
+        _ request: URLRequest,
+        timing: (firstToken: StaticString, complete: StaticString) = ("cleanup first token", "cleanup complete")
+    ) async throws -> String {
         let start = ContinuousClock.now
         let (bytes, response): (URLSession.AsyncBytes, URLResponse)
         do {
@@ -61,14 +83,14 @@ final class ClaudePolisher: Polisher {
                 let hadText = parser.hasText
                 parser.consume(line: line)
                 if !hadText, parser.hasText {
-                    Log.timing("cleanup first token", since: start, logger: Log.cleanup)
+                    Log.timing(timing.firstToken, since: start, logger: Log.cleanup)
                 }
                 if parser.isFinished { break }
             }
         } catch {
             throw Self.map(error)
         }
-        Log.timing("cleanup complete", since: start, logger: Log.cleanup)
+        Log.timing(timing.complete, since: start, logger: Log.cleanup)
 
         if let errorType = parser.errorType {
             Log.cleanup.error("Cleanup stream error: \(errorType, privacy: .public)")
@@ -79,18 +101,7 @@ final class ClaudePolisher: Polisher {
             Log.cleanup.error("Cleanup stopped: \(parser.stopReason ?? "unknown", privacy: .public)")
             throw PolisherError.unusableResponse
         }
-        let result: PolishResult
-        if polishRequest.isWriting {
-            guard let written = WrittenResult.decode(parser.text) else {
-                Log.cleanup.error("Written result was not the expected JSON")
-                throw PolisherError.unusableResponse
-            }
-            result = written
-        } else {
-            result = PolishResult(text: CleanupPrompt.clean(parser.text))
-        }
-        guard !result.text.isEmpty else { throw PolisherError.unusableResponse }
-        return result
+        return parser.text
     }
 
     /// Sends a short sample to check the key and the model, for the Settings window.
