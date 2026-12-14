@@ -7,9 +7,14 @@ transcribed on your Mac. If you add an Anthropic API key, Claude tidies up the
 transcript to fit the app you are in: a clear instruction in the terminal, a short
 message in Teams, a proper email in Outlook.
 
+With an API key, voxxloop also reworks text that is already there. Select it in any app
+and press ⌥A: a quick action corrects, translates, shortens or summarises it in place. You
+can write your own actions.
+
 Website: [voxxloop.com](https://voxxloop.com) · auf Deutsch: [voxxloop.de](https://voxxloop.de)
 
-> Status: beta, version 0.9.0. Details may still change before 1.0.
+> Status: beta. Details may still change before 1.0. The current version is on the
+> [Releases](https://github.com/baseloop-gmbh/voxxloop/releases/latest) page.
 
 See [ROADMAP.md](ROADMAP.md) for planned work, [CHANGELOG.md](CHANGELOG.md) for what changed
 in each version and [`app/SPEC.md`](app/SPEC.md) for how the app works.
@@ -17,7 +22,7 @@ in each version and [`app/SPEC.md`](app/SPEC.md) for how the app works.
 ## Why another dictation app
 
 - **Open source and free.** MIT-licensed, no account, no subscription.
-- **Audio stays on your Mac.** Only the transcribed text goes to the API, and only if you turn cleanup on.
+- **Audio stays on your Mac.** Only text goes to the API, and only if you turn cleanup on or run a quick action.
 - **Built for working with AI agents.** Dictated prompts keep file paths, identifiers and technical terms intact.
 - **German, English and both mixed.**
 
@@ -25,14 +30,12 @@ in each version and [`app/SPEC.md`](app/SPEC.md) for how the app works.
 
 - Apple Silicon Mac, macOS 14 or later
 - About 1.6 GB of disk for the default speech model, downloaded on first start
-- Optional: an Anthropic API key for cleanup (billed by Anthropic per use)
+- Optional: an Anthropic API key for cleanup and quick actions (billed by Anthropic per use)
 
 While idle, voxxloop uses about 90 MB of memory (Activity Monitor, default speech model
 loaded).
 
 ## Install
-
-Once the first release is out:
 
 ```
 brew install baseloop-gmbh/tap/voxxloop
@@ -58,8 +61,10 @@ Releases are built with `make release`, see [`app/docs/RELEASING.md`](app/docs/R
 
 ## Privacy
 
-Audio is processed in memory and never stored or uploaded. With cleanup enabled,
-the transcript text is sent to the Anthropic API. There is no telemetry.
+Audio is processed in memory and never stored or uploaded. With cleanup enabled, the
+transcript is sent to the Anthropic API, together with the selected text or the clipboard
+if you let voxxloop use them. A quick action sends the selected text and its instruction.
+There is no telemetry.
 
 ## Contributing
 

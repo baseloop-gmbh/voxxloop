@@ -28,8 +28,8 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
-    # Ad-hoc signing until M7 (Developer ID, notarization). A local identity can be
-    # set in Local.mk, see the Makefile.
+    # Debug builds are signed ad hoc; `scripts/release.sh` signs releases with the
+    # Developer ID. A local identity can be set in Local.mk, see the Makefile.
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
     DEVELOPMENT_TEAM: ""
