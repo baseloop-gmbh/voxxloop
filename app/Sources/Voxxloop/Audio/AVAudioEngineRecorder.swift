@@ -73,7 +73,9 @@ actor AVAudioEngineRecorder: AudioRecorder {
             throw AudioRecorderError.engineFailed
         }
 
-        // Small buffers keep the overlay's level display smooth (about 20 ms each).
+        // The smallest buffers the engine gives are a tenth of a second, whatever is asked
+        // for here: that is how often the overlay's level display gets a new value, and
+        // how much audio is still on its way when the stop key is pressed.
         input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(for: accumulator))
         Log.timing("audio setup", since: setupStart, logger: Log.audio)
 
