@@ -2294,16 +2294,6 @@
         }
       }
     },
-    "Claude gave no usable result. Your text is unchanged.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude hat kein brauchbares Ergebnis geliefert. Dein Text ist unverändert."
-          }
-        }
-      }
-    },
     "The change could not be taken back. Press ⌘Z in the app.": {
       "localizations": {
         "de": {
@@ -3184,16 +3174,6 @@
         }
       }
     },
-    "Nothing you say leaves this Mac. The model is downloaded once and needs a Mac with 16 GB of memory.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nichts, was du sagst, verlässt diesen Mac. Das Modell wird einmal geladen und braucht einen Mac mit 16 GB Arbeitsspeicher."
-          }
-        }
-      }
-    },
     "Apple's model: nothing to download and nothing leaves this Mac. It changes less and misses more.": {
       "localizations": {
         "de": {
@@ -3210,36 +3190,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du kannst später in den Einstellungen eine Bereinigung wählen."
-          }
-        }
-      }
-    },
-    "Quick actions need Claude. Turn it on in Settings > Cleanup.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick Actions brauchen Claude. Schalte es unter Einstellungen > Bereinigung ein."
-          }
-        }
-      }
-    },
-    "Quick actions need Claude. Cleanup is set to run on this Mac.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick Actions brauchen Claude. Die Bereinigung ist auf diesen Mac eingestellt."
-          }
-        }
-      }
-    },
-    "Quick actions are off while “Local only” is on.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick Actions sind aus, solange „Nur lokal“ an ist."
           }
         }
       }
@@ -3554,32 +3504,12 @@
         }
       }
     },
-    "Nothing you dictate is sent anywhere. Writing and quick actions are off.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nichts, was du diktierst, wird irgendwohin gesendet. Schreiben und Quick Actions sind aus."
-          }
-        }
-      }
-    },
     "Choose a cleanup on this Mac above. Until then, text is inserted as recognised.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wähle oben eine Bereinigung auf diesem Mac. Bis dahin wird der Text so eingefügt, wie er erkannt wurde."
-          }
-        }
-      }
-    },
-    "Removes filler words and fixes punctuation. A mode can name its own cleanup. Writing (replies, rewrites, texts from an instruction) and quick actions always need Claude.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entfernt Füllwörter und korrigiert die Zeichensetzung. Ein Modus kann eine eigene Bereinigung nennen. Schreiben (Antworten, Umformulierungen, Texte aus einer Anweisung) und Quick Actions brauchen immer Claude."
           }
         }
       }
@@ -3660,6 +3590,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nichts, was du sagst, verlässt diesen Mac. Markierter Text und die Zwischenablage werden nicht verwendet."
+          }
+        }
+      }
+    },
+    "The text is too long for the model on this Mac. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text ist zu lang für das Modell auf diesem Mac. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Nothing you say leaves this Mac, and quick actions run there too. The model is downloaded once and needs a Mac with 16 GB of memory.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts, was du sagst, verlässt diesen Mac, und Quick Actions laufen dort ebenfalls. Das Modell wird einmal geladen und braucht einen Mac mit 16 GB Arbeitsspeicher."
+          }
+        }
+      }
+    },
+    "Quick actions need cleanup. Turn it on in Settings > Cleanup.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Actions brauchen die Bereinigung. Schalte sie unter Einstellungen > Bereinigung ein."
+          }
+        }
+      }
+    },
+    "Apple's model does not run quick actions. Choose another cleanup in Settings > Cleanup.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apples Modell führt keine Quick Actions aus. Wähle unter Einstellungen > Bereinigung eine andere Bereinigung."
+          }
+        }
+      }
+    },
+    "With “Local only” on, quick actions need the cleanup model on this Mac. Choose it in Settings > Cleanup.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Nur lokal“ brauchen Quick Actions das Bereinigungsmodell auf diesem Mac. Wähle es unter Einstellungen > Bereinigung."
+          }
+        }
+      }
+    },
+    "The cleanup model is not downloaded yet. Download it in Settings > Cleanup.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigungsmodell ist noch nicht geladen. Lade es unter Einstellungen > Bereinigung."
+          }
+        }
+      }
+    },
+    "The cleanup model is still downloading. Try again when it is there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigungsmodell wird noch geladen. Versuch es noch einmal, wenn es da ist."
+          }
+        }
+      }
+    },
+    "The selection is too long for the model on this Mac. Select up to %lld characters.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Markierung ist zu lang für das Modell auf diesem Mac. Markiere höchstens %lld Zeichen."
+          }
+        }
+      }
+    },
+    "No usable result came back. Your text is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es kam kein brauchbares Ergebnis zurück. Dein Text ist unverändert."
+          }
+        }
+      }
+    },
+    "Nothing you dictate or select is sent anywhere. Writing is off; quick actions run on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts, was du diktierst oder markierst, wird irgendwohin gesendet. Schreiben ist aus; Quick Actions laufen auf diesem Mac."
+          }
+        }
+      }
+    },
+    "Removes filler words and fixes punctuation. A mode can name its own cleanup. Writing (replies, rewrites, texts from an instruction) always needs Claude. Quick actions run with Claude or with Qwen on this Mac, not with Apple's model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt Füllwörter und korrigiert die Zeichensetzung. Ein Modus kann eine eigene Bereinigung nennen. Schreiben (Antworten, Umformulierungen, Texte aus einer Anweisung) braucht immer Claude. Quick Actions laufen mit Claude oder mit Qwen auf diesem Mac, nicht mit Apples Modell."
+          }
+        }
+      }
+    },
+    "Cleaned up by this model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von diesem Modell bereinigt"
+          }
+        }
+      }
+    },
+    "The selected text and this instruction stay on this Mac. The model there translates and corrects well and rewords less well than Claude. It takes selections of up to %lld characters.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der markierte Text und diese Anweisung bleiben auf diesem Mac. Das Modell dort übersetzt und korrigiert gut und formuliert schwächer um als Claude. Es nimmt Markierungen bis %lld Zeichen."
           }
         }
       }

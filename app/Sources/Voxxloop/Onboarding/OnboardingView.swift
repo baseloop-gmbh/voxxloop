@@ -207,7 +207,9 @@ struct OnboardingView: View {
                 "The best cleanup, in a style that fits the app; it also writes replies and runs quick actions. The transcript goes to the Anthropic API, billed by Anthropic per use."
             )
         case .localMLX:
-            Text("Nothing you say leaves this Mac. The model is downloaded once and needs a Mac with 16 GB of memory.")
+            Text(
+                "Nothing you say leaves this Mac, and quick actions run there too. The model is downloaded once and needs a Mac with 16 GB of memory."
+            )
         case .appleOnDevice:
             Text("Apple's model: nothing to download and nothing leaves this Mac. It changes less and misses more.")
         case nil:

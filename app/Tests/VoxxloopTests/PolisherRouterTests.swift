@@ -13,6 +13,7 @@ struct PolisherRouterTests {
     private let qwen = FakePolisher(result: .success("Hello, from Qwen."))
     private let apple = FakePolisher(result: .success("Hello, from Apple."))
     private let rewriter = FakeTextRewriter()
+    private let localRewriter = FakeTextRewriter(results: [.success("Local result")])
     private let router: PolisherRouter
     private let rewrite = RewriteRequest(action: .fixSpelling, text: "Teh text.")
 
@@ -23,7 +24,8 @@ struct PolisherRouterTests {
         settings = CleanupSettings(defaults: defaults)
         router = PolisherRouter(
             settings: settings, backends: [.claude: claude, .localMLX: qwen, .appleOnDevice: apple],
-            rewriter: rewriter, isKnownWord: { _ in false })
+            rewriters: [.claude: rewriter, .localMLX: localRewriter], isKnownWord: { _ in false })
+        localRewriter.backend = .localMLX
     }
 
     private func mode(_ backend: CleanupBackend?) -> Mode {
@@ -107,7 +109,7 @@ struct PolisherRouterTests {
     func otherWordsThanWhatWasSaidAreNotInserted(_ output: String) async {
         let stray = FakePolisher(result: .success(output))
         let router = PolisherRouter(
-            settings: settings, backends: [.localMLX: stray], rewriter: rewriter, isKnownWord: { _ in false })
+            settings: settings, backends: [.localMLX: stray], rewriters: [:], isKnownWord: { _ in false })
         let said = "uh yeah so I think we should push the release to friday"
 
         await #expect(throws: PolisherError.unusableResponse) {
@@ -176,17 +178,38 @@ struct PolisherRouterTests {
         #expect(router.availability == .noAPIKey)
     }
 
-    @Test func quickActionsAreOffWithABackendOnThisMac() async {
+    @Test func quickActionsRunOnThisMacWithTheModelThere() async throws {
         settings.backend = .localMLX
+        #expect(router.backend == .localMLX)
+        #expect(router.availability == .ready)
+        #expect(try await router.rewrite(rewrite) == "Local result")
+        #expect(rewriter.requests.isEmpty)
+
+        localRewriter.availability = .modelNotDownloaded
+        #expect(router.availability == .modelNotDownloaded)
+    }
+
+    @Test func quickActionsDoNotRunWithApplesModel() async {
+        settings.backend = .appleOnDevice
         #expect(router.availability == .needsAPIBackend)
         await #expect(throws: PolisherError.blockedByLocalOnly) { try await router.rewrite(rewrite) }
         #expect(rewriter.requests.isEmpty)
+        #expect(localRewriter.requests.isEmpty)
     }
 
-    @Test func quickActionsAreOffWhileLocalOnlyIsOn() async {
+    @Test func localOnlyKeepsQuickActionsOnThisMac() async throws {
         settings.isLocalOnly = true
+        // Claude is chosen: nothing may go there, and nothing on this Mac is chosen.
         #expect(router.availability == .blockedByLocalOnly)
         await #expect(throws: PolisherError.blockedByLocalOnly) { try await router.rewrite(rewrite) }
+
+        settings.backend = .appleOnDevice
+        #expect(router.availability == .blockedByLocalOnly)
+        await #expect(throws: PolisherError.blockedByLocalOnly) { try await router.rewrite(rewrite) }
+
+        settings.backend = .localMLX
+        #expect(router.availability == .ready)
+        #expect(try await router.rewrite(rewrite) == "Local result")
         #expect(rewriter.requests.isEmpty)
     }
 }

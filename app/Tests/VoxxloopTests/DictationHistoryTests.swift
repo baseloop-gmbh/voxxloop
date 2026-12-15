@@ -182,6 +182,44 @@ struct DictationHistoryTests {
             history.entries(matching: "anna", filter: .mode(id: "email", name: "Email")).map(\.text) == ["Hi, Anna."])
     }
 
+    @Test func keepsAndFiltersByTheModelThatCleanedUp() throws {
+        let setup = Setup()
+        defer { setup.remove() }
+        let history = setup.history()
+        history.isEnabled = true
+        history.record(
+            InsertedDictation(
+                text: "Hi, Anna.", transcript: "hi anna", modeID: "email", modeName: "Email",
+                cleanupModel: "claude-test-model"))
+        history.record(InsertedDictation(text: "git status", modeID: "terminal", modeName: "Terminal"))
+        history.record(
+            InsertedDictation(
+                text: "Thanks.", transcript: "thanks", modeID: "email", modeName: "Email", cleanupModel: "Qwen3.5 4B"))
+        // Cleanup ran and found nothing to change: the model is kept all the same.
+        history.record(InsertedDictation(text: "Fine.", cleanupApplied: true, cleanupModel: "Qwen3.5 4B"))
+
+        #expect(
+            history.filters == [
+                .all, .cleanedUp, .model("Qwen3.5 4B"), .model("claude-test-model"),
+                .mode(id: "email", name: "Email"), .mode(id: "terminal", name: "Terminal"),
+            ])
+        #expect(history.entries(matching: "", filter: .model("Qwen3.5 4B")).map(\.text) == ["Fine.", "Thanks."])
+        #expect(history.entries(matching: "", filter: .model("claude-test-model")).map(\.text) == ["Hi, Anna."])
+        // Kept in the file, so it is there after a restart.
+        #expect(setup.history().entries.map(\.cleanupModel) == ["Qwen3.5 4B", "Qwen3.5 4B", nil, "claude-test-model"])
+    }
+
+    @Test func entriesKeptBeforeTheModelWasRecordedAreRead() throws {
+        let line =
+            #"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","text":"Hi, Anna.","transcript":"hi anna","modeID":"email","modeName":"Email","date":786000000}"#
+        let entry = try JSONDecoder().decode(HistoryEntry.self, from: Data(line.utf8))
+
+        #expect(entry.text == "Hi, Anna.")
+        #expect(entry.cleanupModel == nil)
+        #expect(HistoryFilter.cleanedUp.includes(entry))
+        #expect(!HistoryFilter.model("Qwen3.5 4B").includes(entry))
+    }
+
     @Test func readsAnEntryOnceEvenIfItWasMovedTwice() throws {
         let setup = Setup()
         defer { setup.remove() }

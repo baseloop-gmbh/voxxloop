@@ -57,6 +57,7 @@ struct QuickActionOverlayView: View {
                     isBusy: controller.state == .running,
                     againMenuOpen: controller.card == .againMenu,
                     hasOtherActions: !controller.otherActions.isEmpty,
+                    canRefine: controller.canRefine,
                     onSelect: { controller.show(version: $0) },
                     onDiscard: { controller.discard() },
                     onAgain: { Task { await controller.again() } },

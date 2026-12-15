@@ -315,7 +315,8 @@ final class DictationController {
         let method = mode?.insertion ?? .paste
         var dictation = InsertedDictation(
             text: text, transcript: transcript, modeID: mode?.id, modeName: mode?.name, method: method,
-            isCleanup: result.kind == .cleaned, cleanupApplied: cleanupApplied)
+            isCleanup: result.kind == .cleaned, cleanupApplied: cleanupApplied,
+            cleanupModel: cleanupApplied ? result.model : nil)
 
         // A reply pasted now would overwrite the email it answers, which is still
         // selected. The user puts it where it belongs.

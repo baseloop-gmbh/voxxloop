@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One kept dictation in the History tab: when and in which mode, what was said if
+/// One kept dictation in the History tab: when, in which mode and by which model, what was said if
 /// cleanup changed it, the inserted text, and buttons to copy that text and to see what
 /// cleanup changed.
 struct HistoryEntryRow: View {
@@ -18,6 +18,11 @@ struct HistoryEntryRow: View {
                     if let mode = entry.modeName {
                         Text(verbatim: "·")
                         Text(verbatim: mode)
+                    }
+                    if let model = entry.cleanupModel {
+                        Text(verbatim: "·")
+                        Text(verbatim: model)
+                            .help("Cleaned up by this model")
                     }
                 }
                 .font(.footnote)

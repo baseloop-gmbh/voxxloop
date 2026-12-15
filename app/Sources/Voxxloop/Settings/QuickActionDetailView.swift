@@ -2,9 +2,11 @@ import KeyboardShortcuts
 import SwiftUI
 
 /// Everything about one quick action: name, whether the quick action key runs it by
-/// default, a shortcut of its own, where the result goes, and the instruction for Claude.
+/// default, a shortcut of its own, where the result goes, and the instruction for the model.
 struct QuickActionDetailView: View {
     @Binding var action: QuickAction
+    /// Says where quick actions run; `nil` shows the action as Claude runs it.
+    var cleanup: CleanupSettings?
     /// The other actions, whose shortcuts this one cannot take.
     var others: [QuickAction] = []
     /// Whether the quick action key runs this action when it is pressed and released.
@@ -45,6 +47,8 @@ struct QuickActionDetailView: View {
                     Text("Preview first").tag(QuickActionApply.preview)
                 }
                 TextField("Model", text: $action.model, prompt: Text("As in Cleanup settings"))
+                    // A model ID of Claude's; the model on this Mac is the one there is.
+                    .disabled(backend != .claude)
             } footer: {
                 Text(
                     "The default action runs when the quick action key is pressed and let go. With Preview first, nothing in the app changes until you click Apply."
@@ -83,11 +87,32 @@ struct QuickActionDetailView: View {
             } header: {
                 Text("Instruction")
             } footer: {
-                Text("The selected text and this instruction are sent to the Anthropic API.")
+                Text(verbatim: processingNote)
                     .settingsFooter()
             }
         }
         .formStyle(.grouped)
+    }
+
+    /// Where quick actions run, as the Cleanup settings have it.
+    private var backend: CleanupBackend { cleanup?.backend ?? .claude }
+
+    /// Where the selected text goes, or why quick actions do not run.
+    private var processingNote: String {
+        if cleanup?.isLocalOnly == true, backend != .localMLX {
+            return QuickActionError.blockedByLocalOnly.errorDescription ?? ""
+        }
+        switch backend {
+        case .claude:
+            return String(localized: "The selected text and this instruction are sent to the Anthropic API.")
+        case .localMLX:
+            return String(
+                localized:
+                    "The selected text and this instruction stay on this Mac. The model there translates and corrects well and rewords less well than Claude. It takes selections of up to \(MLXPolisher.maximumSelection) characters."
+            )
+        case .appleOnDevice:
+            return QuickActionError.needsAPIBackend.errorDescription ?? ""
+        }
     }
 
     private var languagesFooter: LocalizedStringKey {

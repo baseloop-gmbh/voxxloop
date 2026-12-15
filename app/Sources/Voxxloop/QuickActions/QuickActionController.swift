@@ -89,7 +89,11 @@ final class QuickActionController {
     }
 
     /// Whether the dictation key records a correction now instead of a dictation.
-    var takesDictationKey: Bool { state == .preview }
+    var takesDictationKey: Bool { state == .preview && canRefine }
+
+    /// Whether the result shown can be corrected by voice. Only Claude is asked to: a
+    /// correction is an instruction, and the model on this Mac follows those too poorly.
+    var canRefine: Bool { session?.backend.isLocal == false }
 
     /// The other actions, for the menu of Again.
     var otherActions: [QuickAction] {
@@ -250,7 +254,13 @@ final class QuickActionController {
         case .blockedByLocalOnly:
             fail(with: .blockedByLocalOnly)
             return nil
-        case .needsAPIBackend, .modelNotDownloaded, .downloading, .appleIntelligenceUnavailable:
+        case .modelNotDownloaded:
+            fail(with: .modelNotDownloaded)
+            return nil
+        case .downloading:
+            fail(with: .modelDownloading)
+            return nil
+        case .needsAPIBackend, .appleIntelligenceUnavailable:
             fail(with: .needsAPIBackend)
             return nil
         case .ready:
@@ -291,7 +301,7 @@ final class QuickActionController {
         guard let selection = context.selection else { return false }
         session = QuickActionSession(
             action: action, direction: direction(of: action, for: selection), original: selection,
-            leading: context.selectionLeading, trailing: context.selectionTrailing)
+            leading: context.selectionLeading, trailing: context.selectionTrailing, backend: rewriter.backend)
         state = .running
         return true
     }
@@ -325,7 +335,7 @@ final class QuickActionController {
     func refine() async {
         switch state {
         case .preview:
-            guard session?.current != nil else { return }
+            guard session?.current != nil, canRefine else { return }
             card = nil
             session?.message = nil
             state = .listening
@@ -495,7 +505,7 @@ final class QuickActionController {
         }
     }
 
-    /// Asks Claude for one more version and shows or applies it.
+    /// Asks the model for one more version and shows or applies it.
     private func perform(_ origin: QuickActionVersion.Origin) async {
         guard var session else { return }
         step += 1
@@ -514,6 +524,7 @@ final class QuickActionController {
             rewrite.previous = session.current?.text
             rewrite.correction = correction
         }
+        if case .again = origin { rewrite.isRepeat = true }
         let rewriter = rewriter
         let limit = timeout
         let task = Task { [rewrite] in

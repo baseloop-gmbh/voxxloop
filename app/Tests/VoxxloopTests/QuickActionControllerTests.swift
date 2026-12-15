@@ -276,13 +276,71 @@ struct QuickActionControllerTests {
         (.noAPIKey, .noAPIKey),
         (.blockedByLocalOnly, .blockedByLocalOnly),
         (.needsAPIBackend, .needsAPIBackend),
+        (.appleIntelligenceUnavailable(.notEnabled), .needsAPIBackend),
+        (.modelNotDownloaded, .modelNotDownloaded),
+        (.downloading(0.4), .modelDownloading),
     ])
-    func withoutClaudeNothingIsRead(_ availability: PolisherAvailability, _ error: QuickActionError) async {
+    func withoutAModelNothingIsRead(_ availability: PolisherAvailability, _ error: QuickActionError) async {
         let parts = make(rewriter: FakeTextRewriter(availability: availability))
         await parts.controller.run(.fixSpelling)
 
         #expect(parts.controller.state == .failed(error.errorDescription ?? ""))
         #expect(parts.target.calls.isEmpty)
+    }
+
+    // MARK: On this Mac
+
+    private func local(_ results: [Result<String, any Error>] = [.success("The text.")]) -> FakeTextRewriter {
+        let rewriter = FakeTextRewriter(results: results)
+        rewriter.backend = .localMLX
+        return rewriter
+    }
+
+    @Test func theCapsuleSaysThatTheTextStaysOnThisMac() async {
+        let gate = Gate()
+        let rewriter = FakeTextRewriter(gate: gate)
+        rewriter.backend = .localMLX
+        let parts = make(rewriter: rewriter)
+        let run = Task { await parts.controller.run(.fixSpelling) }
+        #expect(await eventually { parts.controller.state == .running })
+
+        #expect(
+            QuickActionLabel.text(for: parts.controller.state, session: parts.controller.session)
+                == "Fix spelling and grammar · On this Mac")
+        await gate.open()
+        await run.value
+        #expect(parts.inserter.insertedVerbatim == ["Result"])
+    }
+
+    @Test func aCorrectionIsNotSpokenToTheModelOnThisMac() async {
+        let parts = make(rewriter: local())
+        await parts.controller.run(preview())
+
+        #expect(parts.controller.state == .preview)
+        #expect(!parts.controller.canRefine)
+        // The dictation key dictates as always.
+        #expect(!parts.controller.takesDictationKey)
+        await parts.controller.refine()
+        #expect(parts.controller.state == .preview)
+        #expect(!parts.speech.isListening)
+    }
+
+    @Test func againAsksForAnotherVersion() async {
+        let parts = make(rewriter: local([.success("One."), .success("Two.")]))
+        await parts.controller.run(preview())
+        await parts.controller.again()
+
+        #expect(parts.rewriter.requests.map(\.isRepeat) == [false, true])
+        #expect(parts.controller.session?.versions.map(\.text) == ["One.", "Two."])
+    }
+
+    @Test func aSelectionTooLongForThisMacSaysSo() async {
+        let parts = make(rewriter: local([.failure(PolisherError.textTooLong)]))
+        await parts.controller.run(.fixSpelling)
+
+        #expect(
+            parts.controller.state == .failed(QuickActionError.selectionTooLongForThisMac.errorDescription ?? ""))
+        #expect(parts.inserter.insertedVerbatim.isEmpty)
     }
 
     @Test func aFailedRequestLeavesTheTextUnchanged() async {
@@ -514,6 +572,7 @@ struct QuickActionControllerTests {
         #expect(parts.controller.state == .preview)
         #expect(parts.inserter.insertedVerbatim.isEmpty)
         #expect(parts.controller.session?.current?.text == "The text.")
+        #expect(parts.controller.canRefine)
         #expect(parts.controller.takesDictationKey)
 
         await parts.controller.apply()

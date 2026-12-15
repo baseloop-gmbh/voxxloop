@@ -56,7 +56,7 @@ struct SettingsView: View {
         case .modes:
             ModesSettingsTab(store: modes, cleanup: cleanup)
         case .quickActions:
-            QuickActionsSettingsTab(store: quickActions)
+            QuickActionsSettingsTab(store: quickActions, cleanup: cleanup)
         case .vocabulary:
             VocabularySettingsTab(store: vocabulary)
         case .cleanup:

@@ -41,14 +41,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     override init() {
         claudePolisher = ClaudePolisher(keyStore: apiKeys, settings: cleanup)
+        // Cleans up and runs quick actions with one loaded model.
+        let localPolisher = MLXPolisher(store: cleanupModels)
         polisher = PolisherRouter(
             settings: cleanup,
             backends: [
                 .claude: claudePolisher,
-                .localMLX: MLXPolisher(store: cleanupModels),
+                .localMLX: localPolisher,
                 .appleOnDevice: AppleOnDevicePolisher(),
             ],
-            rewriter: claudePolisher)
+            rewriters: [.claude: claudePolisher, .localMLX: localPolisher])
         modeResolver = FrontmostAppModeResolver(store: modes)
         controller = DictationController.live(
             polisher: polisher,

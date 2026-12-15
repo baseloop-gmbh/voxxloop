@@ -83,16 +83,29 @@ struct HistorySettingsTab: View {
             periodMenu
                 .frame(width: 210)
             Picker("Show", selection: $filter) {
-                ForEach(history.filters, id: \.self) { filter in
+                ForEach(history.filters.filter(\.isGeneral), id: \.self) { filter in
                     switch filter {
-                    case .all: Text("All Dictations").tag(filter)
                     case .cleanedUp: Text("Cleaned Up").tag(filter)
-                    case .mode(_, let name): Text(verbatim: name).tag(filter)
+                    case .all, .model, .mode: Text("All Dictations").tag(filter)
                     }
                 }
+                filterSection("Model", history.filters.filter(\.isModel))
+                filterSection("Mode", history.filters.filter(\.isMode))
             }
             .labelsHidden()
             .frame(width: 150)
+        }
+    }
+
+    /// The filters of one kind under their heading; nothing when there are none.
+    @ViewBuilder
+    private func filterSection(_ title: LocalizedStringKey, _ filters: [HistoryFilter]) -> some View {
+        if !filters.isEmpty {
+            Section(title) {
+                ForEach(filters, id: \.self) { filter in
+                    Text(verbatim: filter.name ?? "").tag(filter)
+                }
+            }
         }
     }
 

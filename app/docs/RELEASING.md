@@ -77,8 +77,8 @@ install with `brew install baseloop-gmbh/tap/voxxloop`.
    an instruction or drops a negation.
    If it changes the cleanup model, the prompt for small models or the MLX packages:
    `make eval-cleanup`. It runs cleanup on this Mac over the history on this Mac and the
-   edge cases in `Tools/CleanupEval` and checks the prompt tokens against the model's own
-   template. A new model is converted and published first, see
+   edge cases in `Tools/CleanupEval`, runs the shipped quick actions over the made-up texts
+   there, and checks the prompt tokens against the model's own template. A new model is converted and published first, see
    `Tools/ModelConversion/README.md`.
 3. Optional: release notes for the update dialog as Markdown in
    `app/build/release/updates/voxxloop-x.y.z.md`, taken from the changelog entry. They are

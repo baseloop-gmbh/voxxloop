@@ -33,7 +33,8 @@ final class CleanupSettings {
     }
 
     /// No cleanup request leaves this Mac: the API is never called, whatever a mode
-    /// asks for, and writing and quick actions are off (SPEC section 5, Local only).
+    /// asks for; writing is off, and quick actions run with the model on this Mac
+    /// (SPEC section 5, Local only).
     var isLocalOnly: Bool {
         didSet { defaults.set(isLocalOnly, forKey: Self.localOnlyKey) }
     }

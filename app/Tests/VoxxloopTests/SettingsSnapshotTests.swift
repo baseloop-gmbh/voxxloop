@@ -127,7 +127,7 @@ struct SettingsSnapshotTests {
                         text: "Bitte schick mir die Unterlagen bis Freitag, dann schaue ich sie mir am Wochenende an.",
                         transcript:
                             "äh bitte schick mir die unterlagen bis freitag dann schau ich sie mir am wochenende an",
-                        modeID: "email", modeName: "Email"))
+                        modeID: "email", modeName: "Email", cleanupModel: "Qwen3.5 4B"))
                 history.record(
                     InsertedDictation(
                         text: "The build fails because the signing identity is missing on the CI runner.",

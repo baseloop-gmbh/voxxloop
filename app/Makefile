@@ -80,10 +80,12 @@ eval-cleanup: gen
 	TEST_RUNNER_CLEANUP_EVAL_BACKEND=$(BACKEND) TEST_RUNNER_CLEANUP_EVAL_MODEL=$(MODEL) \
 	TEST_RUNNER_CLEANUP_EVAL_LIMIT=$(LIMIT) \
 		$(XCODEBUILD) $(SIGNING) -configuration Release ENABLE_TESTABILITY=YES test \
-		-only-testing:VoxxloopTests/CleanupEvalTests
+		-only-testing:VoxxloopTests/CleanupEvalTests -only-testing:VoxxloopTests/QuickActionEvalTests
 	@cat build/cleanup-eval/summary-$(if $(filter apple,$(BACKEND)),apple,qwen).txt
 ifneq ($(BACKEND),apple)
 	@uv run --quiet Tools/CleanupEval/check-tokens.py build/cleanup-eval/prompts-qwen.jsonl
+	@cat build/cleanup-eval/summary-quick-actions.txt
+	@uv run --quiet Tools/CleanupEval/check-tokens.py build/cleanup-eval/prompts-quick-actions.jsonl
 endif
 
 # Puts the debug build in place of /Applications/voxxloop.app and starts it. One path

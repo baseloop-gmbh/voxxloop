@@ -2,9 +2,6 @@ import Foundation
 
 /// The text and the buttons of the capsule for each state of a quick action.
 enum QuickActionLabel {
-    /// Where the selected text is processed, shown while Claude works on it.
-    static var processor: String { String(localized: "Anthropic API") }
-
     static func text(for state: QuickActionState, session: QuickActionSession?) -> String? {
         switch state {
         case .idle:
@@ -13,13 +10,13 @@ enum QuickActionLabel {
             return String(localized: "↑↓ to choose · ↩ to run · Esc to close")
         case .running, .inserting:
             guard let session else { return nil }
-            return ([session.action.name] + [session.direction?.label].compactMap { $0 } + [processor])
+            return ([session.action.name] + [session.direction?.label].compactMap { $0 } + [session.backend.location])
                 .joined(separator: " · ")
         case .preview:
             guard let session else { return nil }
             if let message = session.message { return message }
             return session.versions.count > 1
-                ? String(localized: "\(session.versions.count) versions · \(processor)")
+                ? String(localized: "\(session.versions.count) versions · \(session.backend.location)")
                 : String(localized: "Preview · Nothing changed yet")
         case .listening:
             return String(localized: "Refine · Say what to change")

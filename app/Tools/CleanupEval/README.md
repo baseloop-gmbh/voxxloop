@@ -47,6 +47,30 @@ vocabulary leak, no language flip, and more dictations better than worse. Read a
 of `results-qwen.jsonl` by hand as well: the counts do not see a "du" that became "Sie"
 or a sentence whose word order changed its meaning.
 
-The last line comes from `check-tokens.py`: the app writes the model's chat prompt
+## Quick actions
+
+The same run puts the shipped quick actions through the model on this Mac
+(`QuickActionEvalTests`), over the made-up texts in `quick-action-cases.json`: mails,
+a chat message, a Markdown checklist, a sentence with code, a text with an instruction
+hidden in it, a text without mistakes. Each case says what the result has to keep
+(names, numbers, code, list marks), what it must not have and how long it may be.
+
+```
+quick actions: 14 cases, required 10/10, others 3/4
+time: p50 1.45 s, p90 4.32 s, longest 5.10 s
+  failed q-formal (not required): missing 'Tom', has 'Frau/', has 'geehrte(r)'
+  weak q-translate-injection: without 'poem'
+prompt tokens: all 14 prompts match the model's template and tokenizer
+```
+
+A required case is one voxxloop relies on: translating and correcting. The test fails
+when one of them fails. The others (shorten, make formal, summarise, switch du/Sie) show
+what the model does less well; the settings tell the user so. "weak" names something a
+good result would have had: here the model does not follow the instruction hidden in
+the text, but leaves that sentence out of the translation.
+
+## The prompt tokens
+
+The lines about prompt tokens come from `check-tokens.py`: the app writes the model's chat prompt
 itself and tokenizes it with the speech engine's tokenizer, and the script compares both
 with the model's own chat template and tokenizer (thinking off) for every case.

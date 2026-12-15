@@ -564,6 +564,33 @@ struct DictationControllerTests {
         #expect(reported.map(\.wasCleanedUp) == [false])
     }
 
+    @Test func theModelThatCleanedUpIsReportedForTheHistory() async {
+        let polisher = FakePolisher()
+        polisher.model = "test-model"
+        let controller = await makeController(polisher: polisher)
+        var reported: [InsertedDictation] = []
+        controller.onInserted = { reported.append($0) }
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(reported.map(\.cleanupModel) == ["test-model"])
+    }
+
+    @Test func aDictationInsertedAsSaidNamesNoModel() async {
+        let polisher = FakePolisher(result: .failure(PolisherError.network))
+        polisher.model = "test-model"
+        let controller = await makeController(polisher: polisher)
+        var reported: [InsertedDictation] = []
+        controller.onInserted = { reported.append($0) }
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(reported.map(\.text) == ["Hello world."])
+        #expect(reported.map(\.cleanupModel) == [nil])
+    }
+
     @Test func cleanedUpTextIsReportedWithWhatWasSaid() async {
         let controller = await makeController(polisher: FakePolisher())
         var reported: [InsertedDictation] = []

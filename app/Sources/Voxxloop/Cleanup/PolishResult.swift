@@ -13,4 +13,7 @@ struct PolishResult: Equatable, Sendable {
 
     var text: String
     var kind: Kind = .cleaned
+    /// The model that wrote the text, as the history names it: Claude's model ID, or the
+    /// name of the model on this Mac.
+    var model: String?
 }

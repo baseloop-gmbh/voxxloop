@@ -34,6 +34,7 @@ final class DictationHistory {
             transcript: dictation.transcript == dictation.text ? nil : dictation.transcript,
             modeID: dictation.modeID,
             modeName: dictation.modeName,
+            cleanupModel: dictation.cleanupModel,
             date: date)
         entries.insert(entry, at: 0)
         log?.append(entry)
@@ -52,12 +53,17 @@ final class DictationHistory {
         }
     }
 
-    /// The filters that fit the kept entries: all, cleaned up if any were, and each mode
-    /// that occurs, by its newest name.
+    /// The filters that fit the kept entries: all, cleaned up if any were, each model
+    /// that occurs, newest first, and each mode that occurs, by its newest name.
     var filters: [HistoryFilter] {
         var filters: [HistoryFilter] = [.all]
         if entries.contains(where: \.wasCleanedUp) {
             filters.append(.cleanedUp)
+        }
+        var models: Set<String> = []
+        for entry in entries {
+            guard let model = entry.cleanupModel, models.insert(model).inserted else { continue }
+            filters.append(.model(model))
         }
         var seen: Set<String> = []
         for entry in entries {

@@ -39,7 +39,8 @@ struct ClaudePolisherTests {
         StubURLProtocol.respond = { _ in Self.streaming("Hello, world.") }
         let result = try await makePolisher().polish(PolishRequest(transcript: "um hello world", mode: .standard))
 
-        #expect(result == PolishResult(text: "Hello, world."))
+        // The result names the model that wrote it, for the history.
+        #expect(result == PolishResult(text: "Hello, world.", model: "claude-haiku-5-5"))
         let request = try #require(StubURLProtocol.lastRequest)
         #expect(request.url == ClaudePolisher.endpoint)
         #expect(request.httpMethod == "POST")
@@ -151,7 +152,8 @@ struct ClaudePolisherTests {
         let context = CapturedContext.make(selection: "Will you come?", clipboard: nil)
         let result = try await makePolisher().polish(
             PolishRequest(transcript: "say I will come", mode: mode, context: context))
-        #expect(result == PolishResult(text: "Hi Anna, I will come.", kind: kind))
+        #expect(result.text == "Hi Anna, I will come.")
+        #expect(result.kind == kind)
     }
 
     @Test func plainCleanupAsksForNoJSON() async throws {

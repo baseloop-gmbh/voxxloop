@@ -2,6 +2,8 @@ import Foundation
 
 /// Quick actions use the same Messages API request as cleanup, with their own prompt.
 extension ClaudePolisher: TextRewriter {
+    @MainActor var backend: CleanupBackend { .claude }
+
     func rewrite(_ rewriteRequest: RewriteRequest) async throws -> String {
         guard let key = keyStore.read() else { throw PolisherError.noAPIKey }
         let model = await MainActor.run {

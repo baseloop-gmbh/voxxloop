@@ -48,40 +48,64 @@ actor MLXPolisher: Polisher {
     }
 
     func polish(_ request: PolishRequest) async throws -> PolishResult {
-        let container = try await loaded()
         let user = SmallModelCleanupPrompt.user(transcript: request.transcript)
         let prompt = QwenChatPrompt.render(system: SmallModelCleanupPrompt.system(for: request), user: user)
+        // Greedy: the same dictation gives the same text.
+        let output = try await generate(
+            prompt: prompt, maxTokens: SmallModelCleanupPrompt.maxTokens(forUser: user), temperature: 0,
+            timing: ("local cleanup first token", "local cleanup complete"))
+
+        let text = SmallModelCleanupPrompt.clean(output.text)
+        guard !text.isEmpty else { throw PolisherError.unusableResponse }
+        return PolishResult(text: text, model: await modelName())
+    }
+
+    /// Runs the model on a prompt that is already in its chat format, for cleanup and
+    /// for quick actions.
+    /// - Returns: The text, and whether it ends where the token limit cut it off.
+    func generate(
+        prompt: String, maxTokens: Int, temperature: Float, timing: (first: StaticString, complete: StaticString)
+    ) async throws -> (text: String, reachedLimit: Bool) {
+        let container = try await loaded()
         let start = ContinuousClock.now
 
         // The markers in the prompt are the model's own tokens, so none are added.
         let tokens = await container.tokenizer.encode(text: prompt, addSpecialTokens: false)
-        // Greedy: the same dictation gives the same text.
-        let parameters = GenerateParameters(
-            maxTokens: SmallModelCleanupPrompt.maxTokens(forUser: user), temperature: 0)
+        let parameters = GenerateParameters(maxTokens: maxTokens, temperature: temperature)
         var output = ""
+        var reachedLimit = false
         var isFirst = true
         do {
             let stream = try await container.generate(input: LMInput(tokens: MLXArray(tokens)), parameters: parameters)
             for await event in stream {
-                guard case .chunk(let text) = event else { continue }
-                if isFirst {
-                    isFirst = false
-                    Log.timing("local cleanup first token", since: start, logger: Log.cleanup)
+                switch event {
+                case .chunk(let text):
+                    if isFirst {
+                        isFirst = false
+                        Log.timing(timing.first, since: start, logger: Log.cleanup)
+                    }
+                    output += text
+                case .info(let info):
+                    if case .length = info.stopReason { reachedLimit = true }
+                default:
+                    continue
                 }
-                output += text
             }
         } catch {
-            Log.cleanup.error("Local cleanup failed: \(String(describing: type(of: error)), privacy: .public)")
+            Log.cleanup.error("Local model failed: \(String(describing: type(of: error)), privacy: .public)")
             throw PolisherError.unusableResponse
         }
         // Stopped by the time limit: what there is of the text is not the whole text.
         guard !Task.isCancelled else { throw PolisherError.timedOut }
-        Log.timing("local cleanup complete", since: start, logger: Log.cleanup)
+        Log.timing(timing.complete, since: start, logger: Log.cleanup)
         scheduleUnload()
+        return (output, reachedLimit)
+    }
 
-        let text = SmallModelCleanupPrompt.clean(output)
-        guard !text.isEmpty else { throw PolisherError.unusableResponse }
-        return PolishResult(text: text)
+    /// The name of the model, as the history shows it.
+    private func modelName() async -> String? {
+        if let fixedDirectory { return fixedDirectory.lastPathComponent }
+        return await store?.model?.name
     }
 
     /// The memory MLX holds for the model and its work, now and at most so far, in bytes.

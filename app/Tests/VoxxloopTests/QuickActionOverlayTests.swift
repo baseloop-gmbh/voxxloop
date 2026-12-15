@@ -56,6 +56,15 @@ struct QuickActionOverlayTests {
         #expect(QuickActionLabel.text(for: .preview, session: session(versions: 3)) == "3 versions · Anthropic API")
     }
 
+    @Test func theCapsuleNamesThisMacWhenTheTextStaysThere() {
+        var local = session(.fixSpelling)
+        local.backend = .localMLX
+        #expect(QuickActionLabel.text(for: .running, session: local) == "Fix spelling and grammar · On this Mac")
+        var versions = session(versions: 2)
+        versions.backend = .localMLX
+        #expect(QuickActionLabel.text(for: .preview, session: versions) == "2 versions · On this Mac")
+    }
+
     @Test func nothingIsShownWhenIdle() {
         #expect(QuickActionLabel.text(for: .idle, session: nil) == nil)
     }

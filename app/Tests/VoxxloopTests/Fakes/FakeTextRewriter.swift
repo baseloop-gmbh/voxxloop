@@ -3,6 +3,7 @@
 @MainActor
 final class FakeTextRewriter: TextRewriter {
     var availability: PolisherAvailability
+    var backend: CleanupBackend = .claude
     /// The results of the requests, in order; the last one repeats.
     var results: [Result<String, any Error>]
     private let gate: Gate?

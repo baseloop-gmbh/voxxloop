@@ -32,7 +32,7 @@ struct CleanupEvalTests {
         let router = PolisherRouter(
             settings: settings,
             backends: [.localMLX: MLXPolisher(modelDirectory: directory), .appleOnDevice: AppleOnDevicePolisher()],
-            rewriter: claude)
+            rewriters: [.claude: claude])
 
         let cases =
             CleanupEvalData.historyCases(limit: environment["CLEANUP_EVAL_LIMIT"].flatMap(Int.init))

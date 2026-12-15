@@ -3,14 +3,19 @@ import Foundation
 /// Why a quick action did not run or gave no result. The text in the app is unchanged
 /// in every case.
 enum QuickActionError: Error, Equatable, LocalizedError {
-    /// Claude is switched off in the settings.
+    /// Cleanup is switched off in the settings, and quick actions with it.
     case needsClaude
-    /// Cleanup is set to run on this Mac, where quick actions do not run.
+    /// Cleanup is set to Apple's model, which does not run quick actions.
     case needsAPIBackend
-    /// "Local only" is on.
+    /// "Local only" is on and the cleanup model for this Mac is not the one chosen.
     case blockedByLocalOnly
     case noAPIKey
+    /// The cleanup model for this Mac is chosen and not downloaded.
+    case modelNotDownloaded
+    case modelDownloading
     case selectionTooLong
+    /// More than the model on this Mac is given at once.
+    case selectionTooLongForThisMac
     case invalidAPIKey
     case modelNotFound
     case rateLimited
@@ -36,6 +41,7 @@ enum QuickActionError: Error, Equatable, LocalizedError {
         case .network: self = .network
         case .timedOut: self = .timedOut
         case .blockedByLocalOnly: self = .blockedByLocalOnly
+        case .textTooLong: self = .selectionTooLongForThisMac
         case .unusableResponse, .modelUnavailable, nil: self = .unusableResponse
         }
     }
@@ -43,13 +49,25 @@ enum QuickActionError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .needsClaude:
-            String(localized: "Quick actions need Claude. Turn it on in Settings > Cleanup.")
+            String(localized: "Quick actions need cleanup. Turn it on in Settings > Cleanup.")
         case .needsAPIBackend:
-            String(localized: "Quick actions need Claude. Cleanup is set to run on this Mac.")
+            String(localized: "Apple's model does not run quick actions. Choose another cleanup in Settings > Cleanup.")
         case .blockedByLocalOnly:
-            String(localized: "Quick actions are off while “Local only” is on.")
+            String(
+                localized:
+                    "With “Local only” on, quick actions need the cleanup model on this Mac. Choose it in Settings > Cleanup."
+            )
         case .noAPIKey:
             String(localized: "Add an Anthropic API key in Settings to use quick actions.")
+        case .modelNotDownloaded:
+            String(localized: "The cleanup model is not downloaded yet. Download it in Settings > Cleanup.")
+        case .modelDownloading:
+            String(localized: "The cleanup model is still downloading. Try again when it is there.")
+        case .selectionTooLongForThisMac:
+            String(
+                localized:
+                    "The selection is too long for the model on this Mac. Select up to \(MLXPolisher.maximumSelection) characters."
+            )
         case .selectionTooLong:
             String(localized: "The selection is too long for a quick action. Select less text.")
         case .invalidAPIKey:
@@ -65,7 +83,7 @@ enum QuickActionError: Error, Equatable, LocalizedError {
         case .timedOut:
             String(localized: "That took too long. Your text is unchanged.")
         case .unusableResponse:
-            String(localized: "Claude gave no usable result. Your text is unchanged.")
+            String(localized: "No usable result came back. Your text is unchanged.")
         case .undoFailed:
             String(localized: "The change could not be taken back. Press ⌘Z in the app.")
         }

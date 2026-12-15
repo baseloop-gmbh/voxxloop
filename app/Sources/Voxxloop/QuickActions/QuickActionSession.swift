@@ -8,6 +8,8 @@ struct QuickActionSession: Equatable, Sendable {
     /// Whitespace the selection began and ended with. It stays where it was.
     var leading = ""
     var trailing = ""
+    /// Where the text of this session is processed, as it was when the action started.
+    var backend: CleanupBackend = .claude
     var versions: [QuickActionVersion] = []
     /// The index of the version the overlay shows.
     var shown = 0

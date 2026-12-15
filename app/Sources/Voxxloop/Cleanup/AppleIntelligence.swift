@@ -9,6 +9,9 @@ enum AppleIntelligence {
     /// System Settings > Apple Intelligence & Siri, where it is switched on.
     static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.Siri-Settings.extension")
 
+    /// What the history calls Apple's model; Apple gives it no other name.
+    static let modelName = "Apple Intelligence"
+
     /// `nil` when the model is ready.
     static var issue: AppleIntelligenceIssue? {
         #if canImport(FoundationModels)

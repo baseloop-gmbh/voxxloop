@@ -19,7 +19,7 @@ struct CleanupBackendSection: View {
                 .disabled(!cleanup.isEnabled)
             Toggle(isOn: $cleanup.isLocalOnly) {
                 Text("Local only")
-                Text("Nothing you dictate is sent anywhere. Writing and quick actions are off.")
+                Text("Nothing you dictate or select is sent anywhere. Writing is off; quick actions run on this Mac.")
             }
             if cleanup.isLocalOnly, cleanup.isEnabled, !cleanup.backend.isLocal {
                 Label(
@@ -33,7 +33,7 @@ struct CleanupBackendSection: View {
             Text("Cleanup")
         } footer: {
             Text(
-                "Removes filler words and fixes punctuation. A mode can name its own cleanup. Writing (replies, rewrites, texts from an instruction) and quick actions always need Claude."
+                "Removes filler words and fixes punctuation. A mode can name its own cleanup. Writing (replies, rewrites, texts from an instruction) always needs Claude. Quick actions run with Claude or with Qwen on this Mac, not with Apple's model."
             )
             .settingsFooter()
         }

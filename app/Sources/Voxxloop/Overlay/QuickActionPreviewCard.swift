@@ -12,6 +12,8 @@ struct QuickActionPreviewCard: View {
     var isBusy = false
     var againMenuOpen = false
     var hasOtherActions = true
+    /// Whether a correction can be spoken; not with the model on this Mac.
+    var canRefine = true
     var onSelect: (Int) -> Void = { _ in }
     var onDiscard: () -> Void = {}
     var onAgain: () -> Void = {}
@@ -95,11 +97,13 @@ struct QuickActionPreviewCard: View {
                 }
             }
             .disabled(isListening || isBusy)
-            Button(action: onRefine) {
-                Label(refineTitle, systemImage: "mic.fill")
+            if canRefine {
+                Button(action: onRefine) {
+                    Label(refineTitle, systemImage: "mic.fill")
+                }
+                .buttonStyle(OverlayPillButtonStyle(kind: isListening ? .active : .quiet, height: 25))
+                .disabled(isBusy)
             }
-            .buttonStyle(OverlayPillButtonStyle(kind: isListening ? .active : .quiet, height: 25))
-            .disabled(isBusy)
             Button(applyTitle, action: onApply)
                 .buttonStyle(OverlayPillButtonStyle(kind: .prominent, height: 25))
                 .disabled(isListening || isBusy)

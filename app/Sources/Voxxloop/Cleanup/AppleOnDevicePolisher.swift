@@ -60,7 +60,7 @@ actor AppleOnDevicePolisher: Polisher {
 
             let text = SmallModelCleanupPrompt.clean(output)
             guard !text.isEmpty else { throw PolisherError.unusableResponse }
-            return PolishResult(text: text)
+            return PolishResult(text: text, model: AppleIntelligence.modelName)
         #else
             throw PolisherError.modelUnavailable
         #endif

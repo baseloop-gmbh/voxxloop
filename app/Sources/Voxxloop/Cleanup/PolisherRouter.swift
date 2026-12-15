@@ -4,19 +4,21 @@
 final class PolisherRouter: Polisher, TextRewriter {
     private let settings: CleanupSettings
     private let backends: [CleanupBackend: any Polisher]
-    private let rewriter: any TextRewriter
+    private let rewriters: [CleanupBackend: any TextRewriter]
     private let isKnownWord: @MainActor (String) -> Bool
 
     /// - Parameter backends: The polisher of each backend. A backend without one cannot
     ///   be used.
-    /// - Parameter rewriter: Carries out quick actions with the API.
+    /// - Parameter rewriters: What carries out quick actions for a backend. A backend
+    ///   without one does not run them.
     init(
-        settings: CleanupSettings, backends: [CleanupBackend: any Polisher], rewriter: any TextRewriter,
+        settings: CleanupSettings, backends: [CleanupBackend: any Polisher],
+        rewriters: [CleanupBackend: any TextRewriter],
         isKnownWord: @escaping @MainActor (String) -> Bool = KnownWords.contains
     ) {
         self.settings = settings
         self.backends = backends
-        self.rewriter = rewriter
+        self.rewriters = rewriters
         self.isKnownWord = isKnownWord
     }
 
@@ -25,7 +27,7 @@ final class PolisherRouter: Polisher, TextRewriter {
     @MainActor func availability(in mode: Mode, writing: Bool) -> PolisherAvailability {
         guard settings.isEnabled else { return .disabled }
         guard let backend = settings.backend(for: mode) else { return .blockedByLocalOnly }
-        // Writing stays with the API: no model on this Mac was measured for it.
+        // Writing stays with the API: a small model writes too poorly from an instruction.
         if writing, backend.isLocal {
             return settings.isLocalOnly ? .blockedByLocalOnly : .needsAPIBackend
         }
@@ -73,20 +75,26 @@ final class PolisherRouter: Polisher, TextRewriter {
 
     // MARK: TextRewriter
 
-    /// Quick actions follow the backend in the settings; they have no mode.
+    /// Quick actions have no mode: they run where the settings clean up. Apple's model
+    /// does not run them; it translates and refuses where it should not.
+    @MainActor var backend: CleanupBackend { settings.backend }
+
     @MainActor var availability: PolisherAvailability {
         guard settings.isEnabled else { return .disabled }
-        if settings.isLocalOnly { return .blockedByLocalOnly }
-        if settings.backend.isLocal { return .needsAPIBackend }
+        let backend = settings.backend
+        if settings.isLocalOnly, !backend.isLocal { return .blockedByLocalOnly }
+        guard let rewriter = rewriters[backend] else {
+            return settings.isLocalOnly ? .blockedByLocalOnly : .needsAPIBackend
+        }
         return rewriter.availability
     }
 
     func rewrite(_ request: RewriteRequest) async throws -> String {
         // Asked again here, so that no path around `availability` reaches the API.
-        let availability = await availability
-        guard availability != .blockedByLocalOnly, availability != .needsAPIBackend else {
-            throw PolisherError.blockedByLocalOnly
-        }
+        let (availability, backend) = await (availability, backend)
+        guard availability != .blockedByLocalOnly, availability != .needsAPIBackend,
+            let rewriter = rewriters[backend]
+        else { throw PolisherError.blockedByLocalOnly }
         return try await rewriter.rewrite(request)
     }
 }

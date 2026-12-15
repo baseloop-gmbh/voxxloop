@@ -277,15 +277,16 @@ rest of the app talks to them as one `Polisher` and does not learn which one ans
 | Backend | `cleanupBackend` | The text goes to | Needs | Does |
 |---|---|---|---|---|
 | Claude | `claude` | the Anthropic API | the user's API key | cleanup in the mode's style, with context and output language; writing; quick actions |
-| On this Mac (Qwen3.5 4B) | `local-mlx` | nowhere | a download of 2.4 GB, a Mac with 16 GB of memory | cleanup |
+| On this Mac (Qwen3.5 4B) | `local-mlx` | nowhere | a download of 2.4 GB, a Mac with 16 GB of memory | cleanup; quick actions on selections of up to 3,000 characters (section 13) |
 | On this Mac, basic (Apple) | `apple-on-device` | nowhere | macOS 26 or later with Apple Intelligence switched on | basic cleanup: changes less, misses more |
 
 ### Backends
 
 - Settings > Cleanup has the switch for cleanup as a whole and the backend for all modes, Claude by default. A mode may name its own (section 4). `PolisherRouter` picks the backend for every dictation from the two.
 - A backend that cannot run says why in one sentence, once per launch and reason, and the transcript is inserted as it was said: no API key, the cleanup model is not downloaded yet, it is still downloading (said every time, because that passes), this Mac does not support Apple Intelligence, Apple Intelligence is switched off, Apple's model is not ready yet, the macOS is older than 26, "Local only" is on and no cleanup on this Mac is chosen.
-- Writing (replies and rewrites from selected text, writing from an instruction) and quick actions need Claude: no model on this Mac was measured for them. In a mode that is cleaned up on this Mac the write shortcut records nothing and says "Writing needs Claude. This mode is cleaned up on this Mac."; a dictation there is only ever cleaned up, also with text selected. Quick actions have no mode and follow the backend in the settings: with a backend on this Mac they say "Quick actions need Claude. Cleanup is set to run on this Mac."
-- A backend on this Mac gets what was said and nothing else. Selection and clipboard are not read at all in such a mode (`ContextCapture` does not run).
+- Writing (replies and rewrites from selected text, writing from an instruction) needs Claude: a small model writes too poorly from an instruction. In a mode that is cleaned up on this Mac the write shortcut records nothing and says "Writing needs Claude. This mode is cleaned up on this Mac."; a dictation there is only ever cleaned up, also with text selected.
+- Quick actions have no mode and follow the backend in the settings: Claude, or the Qwen model on this Mac with the limits in section 13 (Quick actions on this Mac). Apple's model does not run them.
+- For a dictation, a backend on this Mac gets what was said and nothing else. Selection and clipboard are not read at all in such a mode (`ContextCapture` does not run). A quick action gives the model on this Mac the selected text, which stays on the Mac.
 - The length guard and the timeout below hold for every backend.
 - What a backend on this Mac returns has to be what was said: when fewer than half of its words are words of the transcript, it is another text (a small model now and then translates a dictation, or writes that it cannot do this), and the transcript is inserted with "Cleanup failed. The text is unedited." Claude is not held to this, because a mode may ask it for another language.
 
@@ -295,7 +296,8 @@ A switch in Settings > Cleanup, off by default. While it is on, `PolisherRouter`
 calls the API, whatever a mode asks for:
 
 - A mode set to Claude is cleaned up by the backend on this Mac from the settings. If the settings name Claude too, nothing is cleaned up and the overlay says so once.
-- Writing and quick actions are off: "Writing is off while “Local only” is on." and "Quick actions are off while “Local only” is on." Nothing is recorded and no selection is read.
+- Writing is off: "Writing is off while “Local only” is on." Nothing is recorded and no selection is read.
+- Quick actions run with the Qwen model on this Mac and with nothing else. With Claude or Apple's model in the settings they do not run: "With “Local only” on, quick actions need the cleanup model on this Mac. Choose it in Settings > Cleanup."
 - The test of the key and the model in Settings is disabled.
 - The only connections left are the ones that carry no dictated text: the download of a speech model or the cleanup model, when the user starts it, and the update feed.
 
@@ -488,9 +490,9 @@ Known problem cases, all in the test matrix in `docs/TESTING.md`:
 - No analytics, no crash reporting service, no update pings beyond the update feed.
 - Logs contain states and timings, never transcript text, unless a debug toggle is on.
 - The last dictation that cleanup changed is kept in memory, with its transcript, so that cleanup can be taken back and its changes shown. It is replaced by the next dictation and gone when the app quits.
-- History of past dictations is off by default. If enabled, every dictation is kept locally, without a limit, and the history can be cleared. An entry holds the inserted text, the transcript when cleanup changed it, the mode and the time; never the captured context.
+- History of past dictations is off by default. If enabled, every dictation is kept locally, without a limit, and the history can be cleared. An entry holds the inserted text, the transcript when cleanup changed it, the mode, the model that cleaned it up or wrote it (Claude's model ID, "Qwen3.5 4B" or "Apple Intelligence"; none when the text was inserted as said) and the time; never the captured context. The History tab shows the model next to the mode and filters by it.
 - Personal style and example texts are stored with the modes on this Mac and sent to the Anthropic API with every cleanup by Claude in that mode. A backend on this Mac does not get them.
-- A quick action sends the selected text and the action's instruction to the Anthropic API, and for a refinement the result shown and the spoken correction. The settings page says so below the instruction. The selected text and its results are kept in memory while the overlay is open, never logged, and not in the dictation history.
+- A quick action with Claude sends the selected text and the action's instruction to the Anthropic API, and for a refinement the result shown and the spoken correction. With the model on this Mac the selected text stays on the Mac. The settings page says which of the two holds below the instruction, and the capsule says it while the action runs. The selected text and its results are kept in memory while the overlay is open, never logged, and not in the dictation history.
 
 ## 8. Permissions
 
@@ -531,7 +533,7 @@ same change, so this document always describes the app as it is on `main`.
 
 - Unit tests for everything without hardware: state machine transitions, mode resolution, prompt assembly (with and without context), length guard, context limits and concealed-clipboard filtering, settings migration.
 - `Transcriber` and `Polisher` have fakes so the controller can be tested without a microphone or network.
-- Cleanup backends: unit tests for the router (backend per mode, "Local only" never reaches the API, writing and quick actions off, no context for a backend on this Mac), the prompt for small models, the language line, the vocabulary corrector (exact hits, pairs, near misses, false friends) and the model download against a stub server (resume, SHA-256, delete). The models themselves are checked with `make eval-cleanup` (section 5), by hand.
+- Cleanup backends: unit tests for the router (backend per mode, "Local only" never reaches the API, writing off, quick actions only with the model on this Mac, no context for a backend on this Mac), the prompt for small models, the language line, the vocabulary corrector (exact hits, pairs, near misses, false friends) and the model download against a stub server (resume, SHA-256, delete). The models themselves are checked with `make eval-cleanup` (section 5), by hand.
 - Cleanup rules: a fixture set of made-up dictations with questions, instructions and negations; unit tests for the set and its checks, and `make cleanup-check` to run it against the real model (section 5).
 - Taking cleanup back: unit tests for the review controller with fakes for insertion and the target app, and for what insertion reports (pasted, typed, how many characters).
 - Quick actions: unit tests for the action files and the shipped library, the prompt, the word difference, the overlay's label, keys and placement, and the controller with fakes for the model, the selection, the keys of the action list and the spoken correction.
@@ -687,7 +689,7 @@ The result appears in a card above the capsule with Discard, Again, Refine and A
 Nothing in the app changes before Apply.
 
 - Every attempt is kept as a version until the overlay closes. Chips name them ("1 Translate", "2 Again", "3 Refine: more casual"); the user switches between them, and Apply inserts the one shown.
-- **Refine**: the user clicks Refine or taps the dictation key and says what should be different. The recording runs like a dictation (same keys, sounds and glow), but its transcript is not cleaned up or inserted: it goes back to Claude with the selected text and the version shown.
+- **Refine** (with Claude only): the user clicks Refine or taps the dictation key and says what should be different. The recording runs like a dictation (same keys, sounds and glow), but its transcript is not cleaned up or inserted: it goes back to Claude with the selected text and the version shown.
 - A failed attempt keeps the versions; the capsule says what went wrong.
 - After Apply the capsule offers Undo, Again and Changes as above.
 
@@ -729,6 +731,20 @@ what was said in `<correction>`. The tags are removed from the content, so selec
 cannot pose as a correction. Requests are streamed like cleanup, with effort `low` and a
 limit of 45 seconds.
 
+### Quick actions on this Mac
+
+Quick actions have no mode. They run where the Cleanup settings clean up (section 5):
+with Claude as described above, or with the Qwen model on this Mac.
+
+- `MLXPolisher` carries an action out with the same prompt, written in the model's chat format, without the vocabulary: a small model writes listed terms into texts they do not belong in. The first run is greedy, so the same text gives the same result; Again samples, so that it gives another one. An action's own model ID is Claude's and is not used.
+- The capsule says "On this Mac" where it says "Anthropic API" with Claude, and the action's page in the settings says that the text stays on the Mac.
+- A selection has 3,000 characters at most; a longer one is not given to the model: "The selection is too long for the model on this Mac. Select up to 3,000 characters." The model writes about 250 characters a second on a fast Mac, and the limit of 45 seconds has to hold on a slow one. A result that was cut off at the token limit is discarded.
+- A spoken correction (Refine) is not offered: the button is not there, and the dictation key dictates as always. A correction is an instruction, and the model follows those too poorly.
+- While the model is not downloaded or still downloading, the capsule says so and nothing is read.
+- With Apple's model in the settings, quick actions do not run: "Apple's model does not run quick actions. Choose another cleanup in Settings > Cleanup." In the evaluation of cleanup it translated and refused where it should not.
+- An action named during a dictation needs a mode that reads the selection (section 2), so it needs Claude.
+- What the model does well and less well is measured with made-up texts in `Tools/CleanupEval/quick-action-cases.json`, as part of `make eval-cleanup`: translating and correcting have to keep names, numbers, code and formatting marks, leave an instruction inside the text alone and leave a text without mistakes as it is. Rewording (shorten, make formal, summarise, switch du/Sie) is reported and not required: it is weaker than with Claude, and the settings say so. Measured in December 2026 on an M6: all 10 required cases pass, 3 of the 4 others (Make formal loses the name in the greeting), p50 1.5 s, the longest 5.1 s for 1,280 characters.
+
 ### Components
 
 | Component | Responsibility |
@@ -737,7 +753,7 @@ limit of 45 seconds.
 | `QuickActionStore` | The user's actions, their order and default, import and export, finding an action by its spoken name |
 | `ActionLibrary` | The shipped actions from the bundled `actions/` folder |
 | `ActionListKeys` | Protocol for the keyboard while the list is open; `SystemActionListKeys` implements it with hot keys that exist for that time |
-| `TextRewriter` | Protocol for the model call; `ClaudePolisher` implements it with `QuickActionPrompt` |
+| `TextRewriter` | Protocol for the model call. `ClaudePolisher` and `MLXPolisher` implement it with `QuickActionPrompt`; `PolisherRouter` is the one the controller gets and picks between them (section 5) |
 | `SelectionTarget` | Remembers the focused element and its selection, restores it, moves behind it, posts undo and redo, reports the field's frame. Also used after a dictation: deletes typed characters and tells whether a text is still before the cursor |
 | `SpokenInput` | Protocol for a spoken correction; `DictationController` implements it |
 | `QuickActionHotkeys`, `QuickActionKeyMonitor` | The quick action key and the actions' own shortcuts, and the overlay's keys while it is open |

@@ -6,6 +6,8 @@ final class FakePolisher: Polisher {
     /// What is answered when asked whether a text can be written; `nil` for `availability`.
     var writingAvailability: PolisherAvailability?
     var usesContext = true
+    /// The model the results name.
+    var model: String?
     private let result: Result<String, any Error>
     private let delay: Duration
     private let kind: PolishResult.Kind
@@ -43,6 +45,6 @@ final class FakePolisher: Polisher {
         if delay > .zero {
             try await Task.sleep(for: delay)
         }
-        return PolishResult(text: try result.get(), kind: kind)
+        return PolishResult(text: try result.get(), kind: kind, model: model)
     }
 }

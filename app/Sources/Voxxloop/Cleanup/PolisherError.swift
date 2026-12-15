@@ -15,6 +15,8 @@ enum PolisherError: Error, Equatable, LocalizedError {
     case modelUnavailable
     /// The request would have gone to the API while "local only" is on. Nothing was sent.
     case blockedByLocalOnly
+    /// More text than the model on this Mac is given at once.
+    case textTooLong
 
     var errorDescription: String? {
         switch self {
@@ -38,6 +40,8 @@ enum PolisherError: Error, Equatable, LocalizedError {
             String(localized: "The cleanup model on this Mac could not be used. The text is unedited.")
         case .blockedByLocalOnly:
             String(localized: "“Local only” is on, so nothing was sent. The text is unedited.")
+        case .textTooLong:
+            String(localized: "The text is too long for the model on this Mac. The text is unedited.")
         }
     }
 }

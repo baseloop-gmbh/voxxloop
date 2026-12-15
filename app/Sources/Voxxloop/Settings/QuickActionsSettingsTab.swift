@@ -6,14 +6,16 @@ import UniformTypeIdentifiers
 /// on the left, the selected action on the right.
 struct QuickActionsSettingsTab: View {
     let store: QuickActionStore
+    var cleanup: CleanupSettings?
 
     @State private var selection: QuickAction.ID?
     @State private var isConfirmingDelete = false
     /// A sentence about a file that could not be imported or exported.
     @State private var fileError: String?
 
-    init(store: QuickActionStore) {
+    init(store: QuickActionStore, cleanup: CleanupSettings? = nil) {
         self.store = store
+        self.cleanup = cleanup
         _selection = State(initialValue: store.defaultAction?.id)
     }
 
@@ -124,6 +126,7 @@ struct QuickActionsSettingsTab: View {
         if let action = selectedAction {
             QuickActionDetailView(
                 action: binding(for: action),
+                cleanup: cleanup,
                 others: store.actions.filter { $0.id != action.id },
                 isDefault: action.id == store.defaultAction?.id,
                 canReset: store.canReset(id: action.id),

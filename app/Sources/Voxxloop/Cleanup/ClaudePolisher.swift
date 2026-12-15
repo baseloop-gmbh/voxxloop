@@ -53,7 +53,7 @@ final class ClaudePolisher: Polisher {
         )
 
         let text = try await complete(request)
-        let result: PolishResult
+        var result: PolishResult
         if polishRequest.isWriting {
             guard let written = WrittenResult.decode(text) else {
                 Log.cleanup.error("Written result was not the expected JSON")
@@ -64,6 +64,7 @@ final class ClaudePolisher: Polisher {
             result = PolishResult(text: CleanupPrompt.clean(text))
         }
         guard !result.text.isEmpty else { throw PolisherError.unusableResponse }
+        result.model = model
         return result
     }
 

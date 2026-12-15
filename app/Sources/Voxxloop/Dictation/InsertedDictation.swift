@@ -16,12 +16,15 @@ struct InsertedDictation: Equatable, Sendable {
     /// Whether `text` came from Claude. `false` when cleanup did not run or its result
     /// was not used, so that `text` is the transcript.
     var cleanupApplied: Bool
+    /// The model `text` came from, as the history names it; `nil` when `text` is the
+    /// transcript.
+    var cleanupModel: String?
 
     /// - Parameter cleanupApplied: Left out, it is taken from whether the two texts differ.
     init(
         text: String, transcript: String? = nil, modeID: String? = nil, modeName: String? = nil,
         insertion: TextInsertion? = nil, method: InsertionMethod = .paste, isCleanup: Bool = true,
-        cleanupApplied: Bool? = nil
+        cleanupApplied: Bool? = nil, cleanupModel: String? = nil
     ) {
         self.text = text
         self.transcript = transcript ?? text
@@ -31,6 +34,7 @@ struct InsertedDictation: Equatable, Sendable {
         self.method = method
         self.isCleanup = isCleanup
         self.cleanupApplied = cleanupApplied ?? (self.transcript != text)
+        self.cleanupModel = cleanupModel
     }
 
     /// Whether cleanup changed what was said.

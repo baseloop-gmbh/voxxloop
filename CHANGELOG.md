@@ -9,12 +9,18 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
   (Apple). The Qwen model is downloaded once (2.4 GB, for Macs with 16 GB of memory) and
   keeps your wording; Apple's model needs macOS 26 with Apple Intelligence and no
   download. Nothing you say leaves the Mac with either. A mode can name its own cleanup,
-  and the list of modes shows where each mode's text is processed. Writing, replies and
-  quick actions still need Claude. When the model on the Mac returns another text than
+  and the list of modes shows where each mode's text is processed. Writing and replies
+  still need Claude. When the model on the Mac returns another text than
   what you said, a translation for example, what you said is inserted and the overlay
   says so.
+- Quick actions on the Mac: with cleanup set to Qwen3.5 4B, quick actions run there too,
+  on selections of up to 3,000 characters, and the capsule says "On this Mac". It
+  translates and corrects well and rewords less well than Claude; a correction by voice
+  stays with Claude.
 - "Local only" in Settings > Cleanup: while it is on, nothing is ever sent to the
-  Anthropic API, whatever a mode asks for. Writing and quick actions are off and say so.
+  Anthropic API, whatever a mode asks for. Writing is off and says so; quick actions run
+  with the model on the Mac.
+- The history names the model that cleaned up each dictation and can be filtered by it.
 - The setup guide offers the choice of cleanup: Claude with an API key, on this Mac, the
   basic one where Apple Intelligence is ready, or none.
 - With cleanup on this Mac, a vocabulary term the speech model misheard is written as in

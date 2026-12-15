@@ -13,7 +13,7 @@ make test     # unit tests
 make run      # build and launch from the build folder
 make install  # build, replace /Applications/voxxloop.app with it and launch
 make lint     # swift-format lint
-make eval-cleanup  # cleanup on this Mac over the local history and edge cases (Tools/CleanupEval)
+make eval-cleanup  # cleanup and quick actions on this Mac over the local history and made-up cases (Tools/CleanupEval)
 ```
 
 Never edit `*.xcodeproj` by hand. Change `project.yml` and run `make gen`.
@@ -28,7 +28,7 @@ Never edit `*.xcodeproj` by hand. Change `project.yml` and run `make gen`.
 - Before using any third-party or Apple API, check its current documentation. Do not rely on remembered signatures for WhisperKit, Sparkle, event taps or the Anthropic API.
 - Do not copy code from other dictation apps. Several are GPL-licensed and this project is MIT. Reading them to understand an approach is fine, reusing their code is not.
 - Keep the pipeline units (`AudioRecorder`, `Transcriber`, `ContextCapture`, `Polisher`, `TextInserter`, `ModeResolver`) behind protocols with fakes for tests. Only `DictationController` knows the whole pipeline.
-- Cleanup backends sit behind `PolisherRouter`. Only the router decides whether a request may reach the API; with "Local only" on, none does. A backend on this Mac never gets selection or clipboard.
+- Cleanup backends sit behind `PolisherRouter`. Only the router decides whether a request may reach the API; with "Local only" on, none does. For a dictation, a backend on this Mac never gets selection or clipboard; a quick action there gets the selected text and nothing leaves the Mac.
 - No new dependency without a reason written in the commit message. Current allowed set: WhisperKit, a hotkey library, Sparkle, mlx-swift-lm (with what it brings: mlx-swift, swift-numerics, swift-syntax).
 - Never log transcript text, captured context (selection, clipboard) or the API key. Log states and timings.
 - The API key lives in the Keychain only.
