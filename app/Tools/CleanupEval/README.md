@@ -1,0 +1,51 @@
+# Evaluating cleanup on this Mac
+
+`make eval-cleanup` answers one question: is a dictation better after cleanup on this
+Mac than before it? It runs the app's own path (vocabulary correction,
+`SmallModelCleanupPrompt`, the model, `PolishGuard`) over two sets of dictations and
+counts.
+
+- **Your history.** Every dictation in `Application Support/voxxloop/history.jsonl` that
+  has a transcript, with what Claude made of it at the time as the reference. An output
+  counts as better when it is closer to Claude's text than the raw transcript is, by
+  words, and as worse when it is further away. Turn the history on in Settings and
+  dictate with Claude for a while to have something to measure against. This data is
+  yours: it is read on this Mac, the outputs go to `build/cleanup-eval` (ignored by git),
+  and none of it belongs in the repository or in an issue.
+- **Edge cases.** `edge-cases.json`, made up and part of the repository: a question, an
+  instruction, an injection, a sentence that trails off, mixed languages, a misheard
+  vocabulary term, a sentence no vocabulary term belongs in, a one-word and a long
+  dictation. Each says what the output must and must not contain. They use the modes
+  that ship with the app and their own vocabulary, so they give the same result on every
+  Mac.
+
+```
+make eval-cleanup                       # the downloaded cleanup model
+make eval-cleanup MODEL=/path/to/model  # another MLX model folder
+make eval-cleanup BACKEND=apple         # Apple's model
+make eval-cleanup LIMIT=50              # only the first 50 dictations of the history
+```
+
+The run is a test in the app's test target (`CleanupEvalTests`), built for release so
+that the timings mean something. It prints, and writes to `build/cleanup-eval`:
+
+```
+cases: 132 from the history, 11 edge cases, 0 errors
+better / same / worse than raw: 38 / 74 / 20 (much worse: 1)
+vocabulary leaks: 0 %, language flips: 0 %, guard rejections: 0 %
+edge cases: 11/11
+time: p50 1.04 s, p90 2.46 s
+memory: 2.37 GB with the model loaded, 3.38 GB at most
+prompt tokens: all 160 prompts match the model's template and tokenizer
+```
+
+(Qwen3.5 4B, our conversion, on an M6 with 32 GB, December 2026.)
+
+For the model voxxloop ships the test fails unless: no errors, every edge case passes, no
+vocabulary leak, no language flip, and more dictations better than worse. Read a sample
+of `results-qwen.jsonl` by hand as well: the counts do not see a "du" that became "Sie"
+or a sentence whose word order changed its meaning.
+
+The last line comes from `check-tokens.py`: the app writes the model's chat prompt
+itself and tokenizes it with the speech engine's tokenizer, and the script compares both
+with the model's own chat template and tokenizer (thinking off) for every case.

@@ -95,6 +95,10 @@ targets:
     platform: macOS
     sources:
       - path: Tests/VoxxloopTests
+      # The evaluation of cleanup on this Mac (`make eval-cleanup`); runs in the test host.
+      - path: Tools/CleanupEval
+        includes:
+          - "*.swift"
     dependencies:
       - target: Voxxloop
     settings:

@@ -3,7 +3,7 @@ SCHEME      := Voxxloop
 DESTINATION := platform=macOS,arch=arm64
 DERIVED     := build/DerivedData
 APP         := $(DERIVED)/Build/Products/Debug/voxxloop.app
-SWIFT_DIRS  := Sources Tests
+SWIFT_DIRS  := Sources Tests Tools
 
 # The project is generated and not committed, so the pinned package versions live
 # next to project.yml and are copied into the project after every `make gen`.
@@ -31,7 +31,7 @@ XCODEBUILD := xcodebuild \
 	-derivedDataPath $(DERIVED) \
 	-onlyUsePackageVersionsFromResolvedFile
 
-.PHONY: gen resolve build test snapshots cleanup-check run install lint format clean timings release
+.PHONY: gen resolve build test snapshots cleanup-check eval-cleanup run install lint format clean timings release
 
 gen:
 	xcodegen generate --quiet
@@ -64,6 +64,27 @@ snapshots: gen
 # costs a few cents.
 cleanup-check: gen
 	TEST_RUNNER_CLEANUP_LIVE=1 $(XCODEBUILD) $(SIGNING) test -only-testing:VoxxloopTests/CleanupRulesLiveTests
+
+# Runs cleanup on this Mac over the history on this Mac and the made-up edge cases in
+# Tools/CleanupEval, and prints better/same/worse than the raw transcript, vocabulary
+# leaks, language flips and timings (SPEC.md section 5). Nothing leaves this Mac; the
+# outputs go to build/cleanup-eval and stay out of the repository. Built for release:
+# a debug build of MLX is about half as fast and its timings say nothing.
+#   make eval-cleanup                      the downloaded cleanup model
+#   make eval-cleanup MODEL=/path/to/model another MLX model folder
+#   make eval-cleanup BACKEND=apple        Apple's model
+#   make eval-cleanup LIMIT=50             only the first 50 dictations of the history
+eval-cleanup: gen
+	@mkdir -p build/cleanup-eval
+	TEST_RUNNER_CLEANUP_EVAL=1 TEST_RUNNER_CLEANUP_EVAL_OUT=$(CURDIR)/build/cleanup-eval \
+	TEST_RUNNER_CLEANUP_EVAL_BACKEND=$(BACKEND) TEST_RUNNER_CLEANUP_EVAL_MODEL=$(MODEL) \
+	TEST_RUNNER_CLEANUP_EVAL_LIMIT=$(LIMIT) \
+		$(XCODEBUILD) $(SIGNING) -configuration Release ENABLE_TESTABILITY=YES test \
+		-only-testing:VoxxloopTests/CleanupEvalTests
+	@cat build/cleanup-eval/summary-$(if $(filter apple,$(BACKEND)),apple,qwen).txt
+ifneq ($(BACKEND),apple)
+	@uv run --quiet Tools/CleanupEval/check-tokens.py build/cleanup-eval/prompts-qwen.jsonl
+endif
 
 # Puts the debug build in place of /Applications/voxxloop.app and starts it. One path
 # and one signature, so macOS keeps the permissions and the prepared speech model
