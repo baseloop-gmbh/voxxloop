@@ -4,7 +4,7 @@
 
 <h1 align="center">voxxloop</h1>
 
-<p align="center">Local dictation for macOS with per-app cleanup by Claude.</p>
+<p align="center">Local dictation for macOS with per-app cleanup, on your Mac or with Claude.</p>
 
 <p align="center">
   <a href="https://github.com/baseloop-gmbh/voxxloop/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/baseloop-gmbh/voxxloop?label=version&color=2e7aff"></a>
@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <a href="https://voxxloop.com">Website</a> ·
-  <a href="https://voxxloop.de">Auf Deutsch</a> ·
+  <a href="https://voxxloop.com">voxxloop.com</a> ·
+  <a href="https://voxxloop.de">voxxloop.de</a> ·
   <a href="https://github.com/baseloop-gmbh/voxxloop/releases">Releases</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="CHANGELOG.md">Changelog</a>
