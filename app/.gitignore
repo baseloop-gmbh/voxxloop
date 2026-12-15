@@ -14,6 +14,7 @@ build/
 
 # Local
 .env
+.env.local
 *.local.json
 fixtures/private/
 **/.claude/settings.local.json
