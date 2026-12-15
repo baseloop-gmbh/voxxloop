@@ -24,7 +24,11 @@ enum QwenChatPrompt {
     /// Trimmed as the template does, and without the markers, so that no text can end
     /// its own turn and start another.
     private static func content(_ text: String) -> String {
-        text.replacingOccurrences(of: start, with: "").replacingOccurrences(of: end, with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        var text = text
+        // Until none is left: taking one marker out can join the pieces of another.
+        while text.contains(start) || text.contains(end) {
+            text = text.replacingOccurrences(of: start, with: "").replacingOccurrences(of: end, with: "")
+        }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

@@ -74,7 +74,13 @@ enum QuickActionPrompt {
     private static let tags = ["selected_text", "previous_result", "correction"].flatMap { ["<\($0)>", "</\($0)>"] }
 
     private static func neutralised(_ text: String) -> String {
-        tags.reduce(text) { $0.replacingOccurrences(of: $1, with: "", options: .caseInsensitive) }
+        var text = text
+        // Until none is left: taking one tag out can join the pieces of another, as in
+        // "</selected_</correction>text>".
+        while tags.contains(where: { text.range(of: $0, options: .caseInsensitive) != nil }) {
+            text = tags.reduce(text) { $0.replacingOccurrences(of: $1, with: "", options: .caseInsensitive) }
+        }
+        return text
     }
 
     /// Removes what the model sometimes wraps around its answer anyway.
