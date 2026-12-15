@@ -287,6 +287,7 @@ rest of the app talks to them as one `Polisher` and does not learn which one ans
 - Writing (replies and rewrites from selected text, writing from an instruction) and quick actions need Claude: no model on this Mac was measured for them. In a mode that is cleaned up on this Mac the write shortcut records nothing and says "Writing needs Claude. This mode is cleaned up on this Mac."; a dictation there is only ever cleaned up, also with text selected. Quick actions have no mode and follow the backend in the settings: with a backend on this Mac they say "Quick actions need Claude. Cleanup is set to run on this Mac."
 - A backend on this Mac gets what was said and nothing else. Selection and clipboard are not read at all in such a mode (`ContextCapture` does not run).
 - The length guard and the timeout below hold for every backend.
+- What a backend on this Mac returns has to be what was said: when fewer than half of its words are words of the transcript, it is another text (a small model now and then translates a dictation, or writes that it cannot do this), and the transcript is inserted with "Cleanup failed. The text is unedited." Claude is not held to this, because a mode may ask it for another language.
 
 ### Local only
 

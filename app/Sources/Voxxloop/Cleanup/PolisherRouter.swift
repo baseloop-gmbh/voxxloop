@@ -56,7 +56,13 @@ final class PolisherRouter: Polisher, TextRewriter {
         // never answered there either: the dictation is cleaned up.
         request.context = .empty
         request.transcript = await corrected(request.transcript, hints: request.vocabulary)
-        return try await polisher.polish(request)
+        let result = try await polisher.polish(request)
+        guard PolishGuard.keepsWording(result.text, of: request.transcript) else {
+            // A translation or a refusal instead of the dictation.
+            Log.cleanup.info("Cleanup output rejected: not the words that were said")
+            throw PolisherError.unusableResponse
+        }
+        return result
     }
 
     /// No small model writes a misheard term right, so the vocabulary is applied before

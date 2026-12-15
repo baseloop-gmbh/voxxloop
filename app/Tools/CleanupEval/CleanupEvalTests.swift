@@ -53,7 +53,9 @@ struct CleanupEvalTests {
             do {
                 text = try await router.polish(request).text
             } catch {
+                // As in the app: when cleanup fails, what was said is inserted.
                 failure = String(describing: error)
+                text = item.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
             }
             let seconds = Double((ContinuousClock.now - start) / .milliseconds(1)) / 1_000
             results.append(CleanupEvalScore.result(for: item, output: text, seconds: seconds, error: failure))

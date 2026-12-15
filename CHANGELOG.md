@@ -10,7 +10,9 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
   keeps your wording; Apple's model needs macOS 26 with Apple Intelligence and no
   download. Nothing you say leaves the Mac with either. A mode can name its own cleanup,
   and the list of modes shows where each mode's text is processed. Writing, replies and
-  quick actions still need Claude.
+  quick actions still need Claude. When the model on the Mac returns another text than
+  what you said, a translation for example, what you said is inserted and the overlay
+  says so.
 - "Local only" in Settings > Cleanup: while it is on, nothing is ever sent to the
   Anthropic API, whatever a mode asks for. Writing and quick actions are off and say so.
 - The setup guide offers the choice of cleanup: Claude with an API key, on this Mac, the

@@ -9,8 +9,9 @@ import Testing
 struct PolisherRouterTests {
     private let settings: CleanupSettings
     private let claude = FakePolisher(result: .success("From Claude."))
-    private let qwen = FakePolisher(result: .success("From Qwen."))
-    private let apple = FakePolisher(result: .success("From Apple."))
+    // What a backend on this Mac returns has to be what was said, cleaned up.
+    private let qwen = FakePolisher(result: .success("Hello, from Qwen."))
+    private let apple = FakePolisher(result: .success("Hello, from Apple."))
     private let rewriter = FakeTextRewriter()
     private let router: PolisherRouter
     private let rewrite = RewriteRequest(action: .fixSpelling, text: "Teh text.")
@@ -31,7 +32,7 @@ struct PolisherRouterTests {
         return mode
     }
 
-    private func request(_ backend: CleanupBackend? = nil, transcript: String = "um hello") -> PolishRequest {
+    private func request(_ backend: CleanupBackend? = nil, transcript: String = "um hello from") -> PolishRequest {
         PolishRequest(
             transcript: transcript, mode: mode(backend), vocabulary: ["Worktrees"],
             context: CapturedContext(selection: "Selected text", clipboard: "Copied", wasShortened: false))
@@ -42,13 +43,13 @@ struct PolisherRouterTests {
     @Test func theBackendInTheSettingsIsUsed() async throws {
         #expect(try await router.polish(request()).text == "From Claude.")
         settings.backend = .localMLX
-        #expect(try await router.polish(request()).text == "From Qwen.")
+        #expect(try await router.polish(request()).text == "Hello, from Qwen.")
         settings.backend = .appleOnDevice
-        #expect(try await router.polish(request()).text == "From Apple.")
+        #expect(try await router.polish(request()).text == "Hello, from Apple.")
     }
 
     @Test func aModeCanNameItsOwnBackend() async throws {
-        #expect(try await router.polish(request(.localMLX)).text == "From Qwen.")
+        #expect(try await router.polish(request(.localMLX)).text == "Hello, from Qwen.")
         settings.backend = .localMLX
         #expect(try await router.polish(request(.claude)).text == "From Claude.")
     }
@@ -90,12 +91,33 @@ struct PolisherRouterTests {
     }
 
     @Test func theVocabularyIsWrittenIntoTheTranscriptOnlyOnThisMac() async throws {
-        _ = try await router.polish(request(.localMLX, transcript: "die worktories aufräumen"))
+        // The fake's answer is not this sentence, so the router rejects it; what it was asked counts.
+        _ = try? await router.polish(request(.localMLX, transcript: "die worktories aufräumen"))
         #expect(qwen.polished == ["die Worktrees aufräumen"])
 
         // Claude corrects a misheard term itself, with the whole sentence to go by.
         _ = try await router.polish(request(.claude, transcript: "die worktories aufräumen"))
         #expect(claude.polished == ["die worktories aufräumen"])
+    }
+
+    @Test(arguments: [
+        "I cannot fulfill this request.",
+        "Ja, ich denke, wir sollten die Veröffentlichung auf Freitag verschieben.",
+    ])
+    func otherWordsThanWhatWasSaidAreNotInserted(_ output: String) async {
+        let stray = FakePolisher(result: .success(output))
+        let router = PolisherRouter(
+            settings: settings, backends: [.localMLX: stray], rewriter: rewriter, isKnownWord: { _ in false })
+        let said = "uh yeah so I think we should push the release to friday"
+
+        await #expect(throws: PolisherError.unusableResponse) {
+            try await router.polish(request(.localMLX, transcript: said))
+        }
+    }
+
+    @Test func claudeMayWriteOtherWords() async throws {
+        // A mode may ask Claude for another language; that is not this guard's business.
+        #expect(try await router.polish(request(.claude, transcript: "guten Morgen zusammen")).text == "From Claude.")
     }
 
     @Test func writingNeedsTheAPI() async {
@@ -115,10 +137,10 @@ struct PolisherRouterTests {
         settings.backend = .localMLX
 
         // The mode asks for Claude and gets the backend on this Mac from the settings.
-        #expect(try await router.polish(request(.claude)).text == "From Qwen.")
-        #expect(try await router.polish(request(nil)).text == "From Qwen.")
+        #expect(try await router.polish(request(.claude)).text == "Hello, from Qwen.")
+        #expect(try await router.polish(request(nil)).text == "Hello, from Qwen.")
         // A mode's own backend on this Mac is kept.
-        #expect(try await router.polish(request(.appleOnDevice)).text == "From Apple.")
+        #expect(try await router.polish(request(.appleOnDevice)).text == "Hello, from Apple.")
         await router.prepare(for: mode(.claude))
 
         #expect(claude.requests.isEmpty)

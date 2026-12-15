@@ -30,18 +30,19 @@ The run is a test in the app's test target (`CleanupEvalTests`), built for relea
 that the timings mean something. It prints, and writes to `build/cleanup-eval`:
 
 ```
-cases: 132 from the history, 11 edge cases, 0 errors
+cases: 132 from the history, 11 edge cases
+cleanup failed, inserted as said: 0
 better / same / worse than raw: 38 / 74 / 20 (much worse: 1)
 vocabulary leaks: 0 %, language flips: 0 %, guard rejections: 0 %
 edge cases: 11/11
-time: p50 1.04 s, p90 2.46 s
+time: p50 1.05 s, p90 2.57 s
 memory: 2.37 GB with the model loaded, 3.38 GB at most
 prompt tokens: all 160 prompts match the model's template and tokenizer
 ```
 
 (Qwen3.5 4B, our conversion, on an M6 with 32 GB, December 2026.)
 
-For the model voxxloop ships the test fails unless: no errors, every edge case passes, no
+For the model voxxloop ships the test fails unless: cleanup never failed, every edge case passes, no
 vocabulary leak, no language flip, and more dictations better than worse. Read a sample
 of `results-qwen.jsonl` by hand as well: the counts do not see a "du" that became "Sie"
 or a sentence whose word order changed its meaning.

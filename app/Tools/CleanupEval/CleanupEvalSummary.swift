@@ -15,14 +15,14 @@ struct CleanupEvalSummary: Sendable {
     var leaks: Int { history.filter { !$0.leaked.isEmpty }.count }
     var languageFlips: Int { history.filter(\.languageFlip).count }
     var guardRejections: Int { history.filter { !$0.guardOK }.count }
-    var edgePassed: Int { edge.filter { $0.failures.isEmpty && $0.error == nil }.count }
+    /// Judged by what is inserted, which is what was said when cleanup failed.
+    var edgePassed: Int { edge.filter(\.failures.isEmpty).count }
     var edgeFailures: [String] {
-        edge.filter { !$0.failures.isEmpty || $0.error != nil }
-            .map { "\($0.id): \(($0.failures + [$0.error].compactMap { $0 }).joined(separator: ", "))" }
+        edge.filter { !$0.failures.isEmpty }.map { "\($0.id): \($0.failures.joined(separator: ", "))" }
     }
 
     func percentile(_ fraction: Double) -> Double {
-        let times = results.filter { $0.error == nil }.map(\.seconds).sorted()
+        let times = results.map(\.seconds).sorted()
         guard !times.isEmpty else { return 0 }
         return times[min(times.count - 1, Int(Double(times.count) * fraction))]
     }
@@ -32,7 +32,8 @@ struct CleanupEvalSummary: Sendable {
             history.isEmpty ? "-" : String(format: "%.0f %%", 100 * Double(count) / Double(history.count))
         }
         var lines = [
-            "cases: \(history.count) from the history, \(edge.count) edge cases, \(errors) errors",
+            "cases: \(history.count) from the history, \(edge.count) edge cases",
+            "cleanup failed, inserted as said: \(errors)",
             "better / same / worse than raw: \(better) / \(same) / \(worse) (much worse: \(muchWorse))",
             "vocabulary leaks: \(percent(leaks)), language flips: \(percent(languageFlips)), "
                 + "guard rejections: \(percent(guardRejections))",
