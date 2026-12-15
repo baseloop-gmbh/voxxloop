@@ -44,7 +44,7 @@ struct QuickActionDetailView: View {
                     Text("Directly").tag(QuickActionApply.directly)
                     Text("Preview first").tag(QuickActionApply.preview)
                 }
-                TextField("Model", text: $action.model, prompt: Text("As in Claude settings"))
+                TextField("Model", text: $action.model, prompt: Text("As in Cleanup settings"))
             } footer: {
                 Text(
                     "The default action runs when the quick action key is pressed and let go. With Preview first, nothing in the app changes until you click Apply."

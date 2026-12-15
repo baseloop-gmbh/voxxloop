@@ -4,6 +4,7 @@ actor FakeTranscriber: Transcriber {
     private let result: Result<String, any Error>
     private let prepareError: (any Error)?
     private let gate: Gate?
+    private let languages: [String]
 
     private(set) var transcribeCount = 0
     private(set) var lastLanguage: Language?
@@ -13,8 +14,9 @@ actor FakeTranscriber: Transcriber {
     /// - Parameter gate: If set, `transcribe` waits until the gate is opened.
     init(
         result: Result<String, any Error> = .success(" Hello world.\n"), prepareError: (any Error)? = nil,
-        gate: Gate? = nil
+        gate: Gate? = nil, languages: [String] = []
     ) {
+        self.languages = languages
         self.result = result
         self.prepareError = prepareError
         self.gate = gate
@@ -27,11 +29,11 @@ actor FakeTranscriber: Transcriber {
         onStatus(.ready)
     }
 
-    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> String {
+    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> Transcription {
         transcribeCount += 1
         lastLanguage = language
         lastHints = hints
         await gate?.wait()
-        return try result.get()
+        return Transcription(text: try result.get(), languages: languages)
     }
 }

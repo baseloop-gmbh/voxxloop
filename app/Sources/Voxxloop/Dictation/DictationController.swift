@@ -66,8 +66,9 @@ final class DictationController {
     @ObservationIgnored private let contextCapture: any ContextCapture
     @ObservationIgnored private let writeTimeout: Duration
     @ObservationIgnored private var contextTask: Task<CapturedContext, Never>?
-    /// The missing API key is mentioned once per launch, not after every dictation.
-    @ObservationIgnored private var hasMentionedMissingKey = false
+    /// Why cleanup cannot run, such as a missing API key, is said once per launch, not
+    /// after every dictation.
+    @ObservationIgnored private var mentionedNotices: Set<String> = []
     @ObservationIgnored private let settings: @MainActor () -> DictationSettings
     /// Whether the text of the current dictation is Claude's, and not the transcript
     /// because cleanup did not run or its result was not used.
@@ -172,10 +173,27 @@ final class DictationController {
             state = .failed(Self.message(for: DictationError.modelNotReady))
             return
         }
+        var resolved: Mode?
+        if receiver == nil {
+            // Woken first, so that a browser reports the page the mode may depend on.
+            inserter.prepareTarget()
+            resolved = modeResolver.currentMode()
+        }
         // Nothing is recorded that could not be used.
-        guard !writing || polisher.availability == .ready else {
-            fail(with: DictationError.writingNeedsClaude)
-            return
+        if writing, let resolved {
+            switch polisher.availability(in: resolved, writing: true) {
+            case .ready:
+                break
+            case .blockedByLocalOnly:
+                fail(with: DictationError.writingBlockedByLocalOnly)
+                return
+            case .needsAPIBackend:
+                fail(with: DictationError.writingNeedsAPIBackend)
+                return
+            case .disabled, .noAPIKey, .modelNotDownloaded, .downloading, .appleIntelligenceUnavailable:
+                fail(with: DictationError.writingNeedsClaude)
+                return
+            }
         }
 
         session += 1
@@ -188,16 +206,10 @@ final class DictationController {
         context = nil
         cleanupApplied = false
         isWritingFromInstruction = writing
-        if receiver == nil {
-            // Woken first, so that a browser reports the page the mode may depend on.
-            inserter.prepareTarget()
-            mode = modeResolver.currentMode()
-            contextTask = startContextCapture(for: current)
-        } else {
-            // A correction is about the result shown, not about the app: no mode, no context.
-            mode = nil
-            contextTask = nil
-        }
+        // A correction is about the result shown, not about the app: no mode, no context.
+        mode = resolved
+        contextTask = resolved == nil ? nil : startContextCapture(for: current)
+        prepareCleanup()
         state = .recording
         Log.dictation.info("State: recording (mode \(self.mode?.id ?? "", privacy: .public))")
 
@@ -247,9 +259,9 @@ final class DictationController {
             return
         }
 
-        let raw: String
+        let transcription: Transcription
         do {
-            raw = try await transcriber.transcribe(
+            transcription = try await transcriber.transcribe(
                 audio, language: active.language, hints: active.vocabulary.cleanHints)
         } catch {
             guard current == session else { return }
@@ -259,7 +271,7 @@ final class DictationController {
         guard current == session else { return }
 
         let transcript = ReplacementApplier.apply(
-            active.vocabulary.replacements, to: TranscriptNormalizer.normalize(raw))
+            active.vocabulary.replacements, to: TranscriptNormalizer.normalize(transcription.text))
         guard !transcript.isEmpty else {
             fail(with: DictationError.nothingRecognized)
             return
@@ -290,7 +302,9 @@ final class DictationController {
         }
 
         // `nil`: writing from context failed and has already been reported.
-        guard let result = await polishIfWanted(transcript, context: captured) else { return }
+        guard
+            let result = await polishIfWanted(transcript, context: captured, spokenLanguages: transcription.languages)
+        else { return }
         guard current == session else { return }
         let text = result.text
         if text != transcript {
@@ -413,13 +427,20 @@ final class DictationController {
         return spokenReceiver
     }
 
-    /// Cleans up the transcript if the mode asks for it and cleanup can run. Whatever
-    /// goes wrong, the raw transcript comes back, with a notice saying why.
+    /// Lets cleanup get ready while the user speaks: a model on this Mac is loaded by
+    /// the time the recording stops.
+    private func prepareCleanup() {
+        guard let mode, mode.polish, polisher.availability(in: mode, writing: false) == .ready else { return }
+        let polisher = polisher
+        Task { await polisher.prepare(for: mode) }
+    }
+
     /// Reads selection and clipboard while the microphone starts, only in modes whose
     /// text goes to Claude anyway. Recording does not wait for it.
     private func startContextCapture(for current: Int) -> Task<CapturedContext, Never>? {
         guard let mode, mode.polish || isWritingFromInstruction, !active.context.isOff,
-            polisher.availability == .ready
+            polisher.usesContext(in: mode),
+            polisher.availability(in: mode, writing: isWritingFromInstruction) == .ready
         else { return nil }
         let capture = contextCapture
         let options = active.context
@@ -432,25 +453,23 @@ final class DictationController {
         }
     }
 
-    private func polishIfWanted(_ transcript: String, context: CapturedContext) async -> PolishResult? {
+    /// Cleans up the transcript if the mode asks for it and cleanup can run. Whatever
+    /// goes wrong, the raw transcript comes back, with a notice saying why.
+    private func polishIfWanted(_ transcript: String, context: CapturedContext, spokenLanguages: [String]) async
+        -> PolishResult?
+    {
         let unchanged = PolishResult(text: transcript)
         guard let mode, mode.polish || isWritingFromInstruction else { return unchanged }
-        switch polisher.availability {
-        case .disabled:
+        let availability = polisher.availability(in: mode, writing: isWritingFromInstruction)
+        guard availability == .ready else {
+            mention(availability)
             return unchanged
-        case .noAPIKey:
-            if !hasMentionedMissingKey {
-                hasMentionedMissingKey = true
-                notice = PolisherError.noAPIKey.errorDescription
-            }
-            return unchanged
-        case .ready:
-            break
         }
 
         let request = PolishRequest(
             transcript: transcript, mode: mode, vocabulary: active.vocabulary.cleanHints, context: context,
-            fromInstruction: isWritingFromInstruction)
+            fromInstruction: isWritingFromInstruction, spokenLanguages: spokenLanguages,
+            possibleLanguages: active.language.map { [$0.rawValue] } ?? Language.allCases.map(\.rawValue))
         let writing = request.isWriting
         state = writing ? .writing : .polishing
         Log.dictation.info("State: \(writing ? "writing" : "polishing", privacy: .public)")
@@ -484,6 +503,17 @@ final class DictationController {
             Log.cleanup.info("Cleanup fell back to the transcript: \(String(describing: reason), privacy: .public)")
             notice = reason.errorDescription
             return unchanged
+        }
+    }
+
+    /// Says why the text is as it was said. A download ends by itself, so it is said
+    /// every time; everything else once per launch.
+    private func mention(_ availability: PolisherAvailability) {
+        guard let sentence = availability.notice else { return }
+        if case .downloading = availability {
+            notice = sentence
+        } else if mentionedNotices.insert(sentence).inserted {
+            notice = sentence
         }
     }
 

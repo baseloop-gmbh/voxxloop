@@ -40,7 +40,8 @@ struct VoxxloopApp: App {
                 vocabulary: appDelegate.vocabulary,
                 cleanup: appDelegate.cleanup,
                 apiKeys: appDelegate.apiKeys,
-                polisher: appDelegate.polisher,
+                polisher: appDelegate.claudePolisher,
+                cleanupModels: appDelegate.cleanupModels,
                 context: appDelegate.contextSettings,
                 history: appDelegate.history
             )

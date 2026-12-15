@@ -5,6 +5,10 @@ import Foundation
 enum QuickActionError: Error, Equatable, LocalizedError {
     /// Claude is switched off in the settings.
     case needsClaude
+    /// Cleanup is set to run on this Mac, where quick actions do not run.
+    case needsAPIBackend
+    /// "Local only" is on.
+    case blockedByLocalOnly
     case noAPIKey
     case selectionTooLong
     case invalidAPIKey
@@ -31,14 +35,19 @@ enum QuickActionError: Error, Equatable, LocalizedError {
         case .overloaded: self = .overloaded
         case .network: self = .network
         case .timedOut: self = .timedOut
-        case .unusableResponse, nil: self = .unusableResponse
+        case .blockedByLocalOnly: self = .blockedByLocalOnly
+        case .unusableResponse, .modelUnavailable, nil: self = .unusableResponse
         }
     }
 
     var errorDescription: String? {
         switch self {
         case .needsClaude:
-            String(localized: "Quick actions need Claude. Turn it on in Settings > Claude.")
+            String(localized: "Quick actions need Claude. Turn it on in Settings > Cleanup.")
+        case .needsAPIBackend:
+            String(localized: "Quick actions need Claude. Cleanup is set to run on this Mac.")
+        case .blockedByLocalOnly:
+            String(localized: "Quick actions are off while “Local only” is on.")
         case .noAPIKey:
             String(localized: "Add an Anthropic API key in Settings to use quick actions.")
         case .selectionTooLong:

@@ -20,7 +20,7 @@ struct ContextSection: View {
             Text("Context")
         } footer: {
             Text(
-                "Only in modes that use Claude, never in Terminal or Raw. Passwords copied from a password manager are never read. Context is not stored."
+                "Only in modes that Claude cleans up, never in Terminal or Raw and never with a cleanup on this Mac. Passwords copied from a password manager are never read. Context is not stored."
             )
             .settingsFooter()
         }

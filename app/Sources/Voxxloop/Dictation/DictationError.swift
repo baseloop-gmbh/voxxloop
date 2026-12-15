@@ -8,6 +8,10 @@ enum DictationError: Error, Equatable, LocalizedError {
     case writingFailed
     /// Writing from an instruction was asked for, but Claude is off or has no key.
     case writingNeedsClaude
+    /// Writing was asked for in a mode that is cleaned up on this Mac.
+    case writingNeedsAPIBackend
+    /// Writing was asked for while "local only" is on.
+    case writingBlockedByLocalOnly
 
     var errorDescription: String? {
         switch self {
@@ -18,7 +22,11 @@ enum DictationError: Error, Equatable, LocalizedError {
         case .writingFailed:
             String(localized: "Claude could not write the text. What you said is on the clipboard.")
         case .writingNeedsClaude:
-            String(localized: "Writing needs Claude. Turn it on and add an API key in Settings > Claude.")
+            String(localized: "Writing needs Claude. Turn it on and add an API key in Settings > Cleanup.")
+        case .writingNeedsAPIBackend:
+            String(localized: "Writing needs Claude. This mode is cleaned up on this Mac.")
+        case .writingBlockedByLocalOnly:
+            String(localized: "Writing is off while “Local only” is on.")
         }
     }
 }

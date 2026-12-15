@@ -29,6 +29,7 @@ struct OnboardingSnapshotTests {
                 controller: controller, permissions: PermissionMonitor(), hotkey: HotkeyMonitor(),
                 cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
                 polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings(defaults: defaults)),
+                cleanupModels: CleanupModelStore(model: nil, directory: URL.temporaryDirectory),
                 loginItem: LoginItem(), onFinish: {}, step: step)
             let hosting = NSHostingView(rootView: view)
             let window = NSWindow(

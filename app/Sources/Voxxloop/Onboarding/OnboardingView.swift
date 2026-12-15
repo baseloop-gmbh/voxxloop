@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The first-launch guide: permissions, the dictation key, an optional API key and a
+/// The first-launch guide: permissions, the dictation key, the choice of a cleanup and a
 /// field to try a first dictation (SPEC section 2, step 1).
 struct OnboardingView: View {
     let controller: DictationController
@@ -10,6 +10,7 @@ struct OnboardingView: View {
     let cleanup: CleanupSettings
     let apiKeys: any APIKeyStore
     let polisher: ClaudePolisher
+    let cleanupModels: CleanupModelStore
     let loginItem: LoginItem
     let onFinish: () -> Void
 
@@ -17,6 +18,8 @@ struct OnboardingView: View {
     @State private var isMicrophoneGranted = MicrophonePermission.isGranted
     @State private var wasMicrophoneAsked = MicrophonePermission.hasBeenAsked
     @State private var practiceText = ""
+    /// Asked once: the basic cleanup is offered only where Apple Intelligence is ready.
+    @State private var offersAppleCleanup = AppleIntelligence.issue == nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,7 +49,7 @@ struct OnboardingView: View {
         case .microphone: microphone
         case .accessibility: accessibility
         case .keys: keys
-        case .claude: claude
+        case .cleanup: cleanupPage
         case .tryIt: tryIt
         }
     }
@@ -64,7 +67,7 @@ struct OnboardingView: View {
             .font(.title3)
             .foregroundStyle(.secondary)
             Text(
-                "Speech is recognised on this Mac. If you add an Anthropic API key, Claude can tidy up the text before it is inserted."
+                "Speech is recognised on this Mac. A cleanup can tidy up the text before it is inserted: on this Mac too, or with Claude and your own API key."
             )
             .foregroundStyle(.secondary)
             Text("Setting up takes about a minute.")
@@ -139,21 +142,76 @@ struct OnboardingView: View {
         }
     }
 
-    private var claude: some View {
+    private var cleanupPage: some View {
         VStack(alignment: .leading, spacing: 12) {
             StepHeader(
-                symbol: "text.badge.checkmark", title: "Cleanup with Claude (optional)",
+                symbol: "text.badge.checkmark", title: "Cleanup (optional)",
                 text:
-                    "Claude removes filler words and fixes punctuation, in a style that fits the app. It needs your own Anthropic API key and is billed by Anthropic per use. Without a key, the text is inserted as recognised."
+                    "Cleanup removes filler words and fixes punctuation before the text is inserted. Choose where it happens. Without it, the text is inserted as recognised."
             )
             Form {
-                CleanupSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher)
+                Section {
+                    Picker("Cleanup", selection: cleanupChoice) {
+                        Text("Claude (API key)").tag(CleanupBackend?.some(.claude))
+                        if cleanupModels.model != nil {
+                            Text("On this Mac (download \(cleanupModels.bytes.formatted(.byteCount(style: .file))))")
+                                .tag(CleanupBackend?.some(.localMLX))
+                        }
+                        if offersAppleCleanup {
+                            Text("On this Mac, basic").tag(CleanupBackend?.some(.appleOnDevice))
+                        }
+                        Text("No cleanup").tag(CleanupBackend?.none)
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } footer: {
+                    cleanupChoiceText
+                        .settingsFooter()
+                }
+                switch cleanupChoice.wrappedValue {
+                case .claude:
+                    ClaudeSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher)
+                case .localMLX:
+                    Section {
+                        CleanupModelRow(store: cleanupModels)
+                    }
+                case .appleOnDevice, nil:
+                    EmptyView()
+                }
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
             .scrollContentBackground(.hidden)
             .padding(.horizontal, -20)
-            Link("Create an API key in the Anthropic Console", destination: Self.consoleURL)
+            if cleanupChoice.wrappedValue == .claude {
+                Link("Create an API key in the Anthropic Console", destination: Self.consoleURL)
+            }
+        }
+    }
+
+    /// The choice on the cleanup page: a backend, or no cleanup at all.
+    private var cleanupChoice: Binding<CleanupBackend?> {
+        Binding(
+            get: { cleanup.isEnabled ? cleanup.backend : nil },
+            set: { choice in
+                cleanup.isEnabled = choice != nil
+                if let choice { cleanup.backend = choice }
+            }
+        )
+    }
+
+    private var cleanupChoiceText: Text {
+        switch cleanupChoice.wrappedValue {
+        case .claude:
+            Text(
+                "The best cleanup, in a style that fits the app; it also writes replies and runs quick actions. The transcript goes to the Anthropic API, billed by Anthropic per use."
+            )
+        case .localMLX:
+            Text("Nothing you say leaves this Mac. The model is downloaded once and needs a Mac with 16 GB of memory.")
+        case .appleOnDevice:
+            Text("Apple's model: nothing to download and nothing leaves this Mac. It changes less and misses more.")
+        case nil:
+            Text("You can choose a cleanup later in Settings.")
         }
     }
 

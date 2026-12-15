@@ -81,7 +81,7 @@ struct MenuContent: View {
         Button("Setup Guide…", action: showOnboarding)
         Button("About voxxloop") {
             NSApplication.shared.activate()
-            NSApplication.shared.orderFrontStandardAboutPanel(nil)
+            NSApplication.shared.orderFrontStandardAboutPanel(options: [.credits: AboutCredits.text])
         }
         if updater.isAvailable {
             Button("Check for Updates…", action: updater.checkForUpdates)

@@ -8,6 +8,15 @@ printed at the end.
 
 All of this stays on the Mac. Nothing below goes into the repository.
 
+### 0. Metal Toolchain
+
+MLX, which runs the cleanup model, compiles Metal shaders. Xcode does not bring the
+compiler for them by itself:
+
+```
+xcodebuild -downloadComponent MetalToolchain
+```
+
 ### 1. Developer ID certificate
 
 Needs the Apple Developer Program membership of baseloop GmbH.
@@ -66,6 +75,11 @@ install with `brew install baseloop-gmbh/tap/voxxloop`.
    `make cleanup-check`. It sends the fixture dictations through the real model with the
    API key from the Keychain (60 requests) and fails if cleanup answers a question, follows
    an instruction or drops a negation.
+   If it changes the cleanup model, the prompt for small models or the MLX packages:
+   `make eval-cleanup`. It runs cleanup on this Mac over the history on this Mac and the
+   edge cases in `Tools/CleanupEval` and checks the prompt tokens against the model's own
+   template. A new model is converted and published first, see
+   `Tools/ModelConversion/README.md`.
 3. Optional: release notes for the update dialog as Markdown in
    `app/build/release/updates/voxxloop-x.y.z.md`, taken from the changelog entry. They are
    embedded in the appcast.

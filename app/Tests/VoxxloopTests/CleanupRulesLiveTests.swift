@@ -15,7 +15,7 @@ struct CleanupRulesLiveTests {
     @Test(.enabled(if: isEnabled), arguments: modes)
     func theFixedRulesHold(in mode: Mode) async throws {
         let keys = KeychainAPIKeyStore()
-        try #require(keys.read() != nil, "No API key in the Keychain. Add one in Settings > Claude.")
+        try #require(keys.read() != nil, "No API key in the Keychain. Add one in Settings > Cleanup.")
         // Settings of their own: the model is the default one, whatever the app is set to.
         let suite = "CleanupRulesLiveTests"
         let defaults = try #require(UserDefaults(suiteName: suite))

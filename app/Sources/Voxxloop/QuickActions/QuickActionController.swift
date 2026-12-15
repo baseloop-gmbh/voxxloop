@@ -247,6 +247,12 @@ final class QuickActionController {
         case .noAPIKey:
             fail(with: .noAPIKey)
             return nil
+        case .blockedByLocalOnly:
+            fail(with: .blockedByLocalOnly)
+            return nil
+        case .needsAPIBackend, .modelNotDownloaded, .downloading, .appleIntelligenceUnavailable:
+            fail(with: .needsAPIBackend)
+            return nil
         case .ready:
             break
         }

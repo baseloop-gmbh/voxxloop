@@ -1,0 +1,170 @@
+import Foundation
+import Testing
+
+@testable import Voxxloop
+
+/// Which backend gets a dictation, and that "local only" keeps everything on this Mac
+/// (SPEC section 5, Backends and Local only).
+@MainActor
+struct PolisherRouterTests {
+    private let settings: CleanupSettings
+    private let claude = FakePolisher(result: .success("From Claude."))
+    private let qwen = FakePolisher(result: .success("From Qwen."))
+    private let apple = FakePolisher(result: .success("From Apple."))
+    private let rewriter = FakeTextRewriter()
+    private let router: PolisherRouter
+    private let rewrite = RewriteRequest(action: .fixSpelling, text: "Teh text.")
+
+    init() throws {
+        let suite = "PolisherRouterTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        settings = CleanupSettings(defaults: defaults)
+        router = PolisherRouter(
+            settings: settings, backends: [.claude: claude, .localMLX: qwen, .appleOnDevice: apple],
+            rewriter: rewriter, isKnownWord: { _ in false })
+    }
+
+    private func mode(_ backend: CleanupBackend?) -> Mode {
+        var mode = Mode.standard
+        mode.cleanupBackend = backend
+        return mode
+    }
+
+    private func request(_ backend: CleanupBackend? = nil, transcript: String = "um hello") -> PolishRequest {
+        PolishRequest(
+            transcript: transcript, mode: mode(backend), vocabulary: ["Worktrees"],
+            context: CapturedContext(selection: "Selected text", clipboard: "Copied", wasShortened: false))
+    }
+
+    // MARK: Choosing the backend
+
+    @Test func theBackendInTheSettingsIsUsed() async throws {
+        #expect(try await router.polish(request()).text == "From Claude.")
+        settings.backend = .localMLX
+        #expect(try await router.polish(request()).text == "From Qwen.")
+        settings.backend = .appleOnDevice
+        #expect(try await router.polish(request()).text == "From Apple.")
+    }
+
+    @Test func aModeCanNameItsOwnBackend() async throws {
+        #expect(try await router.polish(request(.localMLX)).text == "From Qwen.")
+        settings.backend = .localMLX
+        #expect(try await router.polish(request(.claude)).text == "From Claude.")
+    }
+
+    @Test func availabilityIsTheChosenBackends() {
+        qwen.availability = .modelNotDownloaded
+        apple.availability = .appleIntelligenceUnavailable(.notEnabled)
+        #expect(router.availability(in: mode(nil), writing: false) == .ready)
+        #expect(router.availability(in: mode(.localMLX), writing: false) == .modelNotDownloaded)
+        #expect(
+            router.availability(in: mode(.appleOnDevice), writing: false)
+                == .appleIntelligenceUnavailable(.notEnabled))
+    }
+
+    @Test func switchedOffCleanupIsOffForEveryBackend() {
+        settings.isEnabled = false
+        #expect(router.availability(in: mode(.localMLX), writing: false) == .disabled)
+        #expect(router.availability == .disabled)
+    }
+
+    @Test func theChosenBackendIsPrepared() async {
+        await router.prepare(for: mode(.localMLX))
+        #expect(qwen.prepared == [Mode.defaultID])
+        #expect(claude.prepared.isEmpty)
+    }
+
+    // MARK: On this Mac
+
+    @Test func aBackendOnThisMacGetsNeitherSelectionNorClipboard() async throws {
+        _ = try await router.polish(request(.localMLX))
+        #expect(qwen.requests.first?.context == .empty)
+        // With the selection gone, the dictation is cleaned up and not carried out.
+        #expect(qwen.requests.first?.isWriting == false)
+        #expect(!router.usesContext(in: mode(.localMLX)))
+
+        _ = try await router.polish(request(.claude))
+        #expect(claude.requests.first?.context.selection == "Selected text")
+        #expect(router.usesContext(in: mode(.claude)))
+    }
+
+    @Test func theVocabularyIsWrittenIntoTheTranscriptOnlyOnThisMac() async throws {
+        _ = try await router.polish(request(.localMLX, transcript: "die worktories aufräumen"))
+        #expect(qwen.polished == ["die Worktrees aufräumen"])
+
+        // Claude corrects a misheard term itself, with the whole sentence to go by.
+        _ = try await router.polish(request(.claude, transcript: "die worktories aufräumen"))
+        #expect(claude.polished == ["die worktories aufräumen"])
+    }
+
+    @Test func writingNeedsTheAPI() async {
+        #expect(router.availability(in: mode(.localMLX), writing: true) == .needsAPIBackend)
+        #expect(router.availability(in: mode(.claude), writing: true) == .ready)
+
+        var writing = request(.localMLX)
+        writing.fromInstruction = true
+        await #expect(throws: PolisherError.modelUnavailable) { try await router.polish(writing) }
+        #expect(qwen.requests.isEmpty)
+    }
+
+    // MARK: Local only
+
+    @Test func localOnlyNeverCallsTheAPI() async throws {
+        settings.isLocalOnly = true
+        settings.backend = .localMLX
+
+        // The mode asks for Claude and gets the backend on this Mac from the settings.
+        #expect(try await router.polish(request(.claude)).text == "From Qwen.")
+        #expect(try await router.polish(request(nil)).text == "From Qwen.")
+        // A mode's own backend on this Mac is kept.
+        #expect(try await router.polish(request(.appleOnDevice)).text == "From Apple.")
+        await router.prepare(for: mode(.claude))
+
+        #expect(claude.requests.isEmpty)
+        #expect(claude.prepared.isEmpty)
+        #expect(!router.usesContext(in: mode(.claude)))
+    }
+
+    @Test func localOnlyWithoutABackendOnThisMacCleansUpNothing() async {
+        settings.isLocalOnly = true
+        settings.backend = .claude
+
+        #expect(router.availability(in: mode(nil), writing: false) == .blockedByLocalOnly)
+        await #expect(throws: PolisherError.blockedByLocalOnly) { try await router.polish(request()) }
+        #expect(claude.requests.isEmpty)
+        // A mode that names a backend on this Mac still works.
+        #expect(router.availability(in: mode(.localMLX), writing: false) == .ready)
+    }
+
+    @Test func localOnlySwitchesWritingOff() {
+        settings.isLocalOnly = true
+        #expect(router.availability(in: mode(.claude), writing: true) == .blockedByLocalOnly)
+        settings.backend = .localMLX
+        #expect(router.availability(in: mode(.claude), writing: true) == .blockedByLocalOnly)
+    }
+
+    // MARK: Quick actions
+
+    @Test func quickActionsFollowTheBackendInTheSettings() async throws {
+        #expect(router.availability == .ready)
+        #expect(try await router.rewrite(rewrite) == "Result")
+
+        rewriter.availability = .noAPIKey
+        #expect(router.availability == .noAPIKey)
+    }
+
+    @Test func quickActionsAreOffWithABackendOnThisMac() async {
+        settings.backend = .localMLX
+        #expect(router.availability == .needsAPIBackend)
+        await #expect(throws: PolisherError.blockedByLocalOnly) { try await router.rewrite(rewrite) }
+        #expect(rewriter.requests.isEmpty)
+    }
+
+    @Test func quickActionsAreOffWhileLocalOnlyIsOn() async {
+        settings.isLocalOnly = true
+        #expect(router.availability == .blockedByLocalOnly)
+        await #expect(throws: PolisherError.blockedByLocalOnly) { try await router.rewrite(rewrite) }
+        #expect(rewriter.requests.isEmpty)
+    }
+}

@@ -7,6 +7,10 @@ transcribed on your Mac. If you add an Anthropic API key, Claude tidies up the
 transcript to fit the app you are in: a clear instruction in the terminal, a short
 message in Teams, a proper email in Outlook.
 
+Cleanup also works without a key and without a network: a model on the Mac itself
+removes filler words and fixes punctuation, and with "Local only" switched on nothing
+you say ever leaves the Mac.
+
 With an API key, voxxloop also reworks text that is already there. Select it in any app
 and press ⌥A: a quick action corrects, translates, shortens or summarises it in place. You
 can write your own actions.
@@ -22,7 +26,7 @@ in each version and [`app/SPEC.md`](app/SPEC.md) for how the app works.
 ## Why another dictation app
 
 - **Open source and free.** MIT-licensed, no account, no subscription.
-- **Audio stays on your Mac.** Only text goes to the API, and only if you turn cleanup on or run a quick action.
+- **Audio stays on your Mac.** Only text goes to the API, and only if you clean up with Claude or run a quick action. With cleanup on the Mac, the text stays there too.
 - **Built for working with AI agents.** Dictated prompts keep file paths, identifiers and technical terms intact.
 - **German, English and both mixed.**
 
@@ -30,10 +34,13 @@ in each version and [`app/SPEC.md`](app/SPEC.md) for how the app works.
 
 - Apple Silicon Mac, macOS 14 or later
 - About 1.6 GB of disk for the default speech model, downloaded on first start
-- Optional: an Anthropic API key for cleanup and quick actions (billed by Anthropic per use)
+- Optional: an Anthropic API key for cleanup with Claude, writing and quick actions (billed by Anthropic per use)
+- Optional, for cleanup on the Mac: 16 GB of memory and 2.4 GB of disk for the cleanup model (Qwen3.5 4B, downloaded when you ask for it), or macOS 26 with Apple Intelligence for the basic cleanup without a download
 
 While idle, voxxloop uses about 90 MB of memory (Activity Monitor, default speech model
-loaded).
+loaded). The cleanup model takes about 2.4 GB more while it is loaded, and up to 3.4 GB while it
+works; it is loaded with the first dictation that uses it and let go after 15 minutes
+without one.
 
 ## Install
 
@@ -51,6 +58,7 @@ other apps) and downloads the speech model. Tap Fn to start and stop a dictation
 
 ```
 brew install xcodegen
+xcodebuild -downloadComponent MetalToolchain   # once; MLX compiles Metal shaders
 cd app
 make build
 make test
@@ -59,12 +67,18 @@ make run
 
 Releases are built with `make release`, see [`app/docs/RELEASING.md`](app/docs/RELEASING.md).
 
+The cleanup model for the Mac is Qwen3.5 4B by Alibaba Cloud (Apache 2.0), converted to
+MLX by [`app/Tools/ModelConversion/convert-qwen35-4b.sh`](app/Tools/ModelConversion/convert-qwen35-4b.sh)
+and published as [baseloop/voxxloop-qwen3.5-4b-mlx-4bit](https://huggingface.co/baseloop/voxxloop-qwen3.5-4b-mlx-4bit).
+`make eval-cleanup` measures it on your own dictation history, on your Mac.
+
 ## Privacy
 
-Audio is processed in memory and never stored or uploaded. With cleanup enabled, the
+Audio is processed in memory and never stored or uploaded. With cleanup by Claude, the
 transcript is sent to the Anthropic API, together with the selected text or the clipboard
 if you let voxxloop use them. A quick action sends the selected text and its instruction.
-There is no telemetry.
+With cleanup on the Mac, the transcript is processed there and goes nowhere; with "Local
+only" on, voxxloop never calls the API at all. There is no telemetry.
 
 ## Contributing
 

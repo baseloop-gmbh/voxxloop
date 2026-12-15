@@ -4,7 +4,7 @@ enum OnboardingStep: Int, CaseIterable {
     case microphone
     case accessibility
     case keys
-    case claude
+    case cleanup
     case tryIt
 
     var next: OnboardingStep? { OnboardingStep(rawValue: rawValue + 1) }

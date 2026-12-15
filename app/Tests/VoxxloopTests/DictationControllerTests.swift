@@ -347,6 +347,91 @@ struct DictationControllerTests {
         #expect(inserter.inserted == ["Hello world.", "Hello world."])
     }
 
+    @Test(arguments: [
+        PolisherAvailability.modelNotDownloaded, .appleIntelligenceUnavailable(.notEnabled), .blockedByLocalOnly,
+    ])
+    func aBackendThatIsNotReadyIsMentionedOnce(_ availability: PolisherAvailability) async {
+        let inserter = FakeTextInserter()
+        let polisher = FakePolisher(availability: availability)
+        let controller = await makeController(inserter: inserter, polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+        #expect(controller.notice == availability.notice)
+        #expect(controller.notice != nil)
+
+        await controller.start()
+        await controller.stop()
+        #expect(controller.notice == nil)
+        #expect(polisher.requests.isEmpty)
+        #expect(inserter.inserted == ["Hello world.", "Hello world."])
+    }
+
+    @Test func differentReasonsAreEachMentioned() async {
+        let polisher = FakePolisher(availability: .noAPIKey)
+        let controller = await makeController(polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+        polisher.availability = .modelNotDownloaded
+        await controller.start()
+        await controller.stop()
+
+        #expect(controller.notice == PolisherAvailability.modelNotDownloaded.notice)
+    }
+
+    @Test func aRunningDownloadIsMentionedEveryTime() async {
+        let controller = await makeController(polisher: FakePolisher(availability: .downloading(0.4)))
+
+        for _ in 0..<2 {
+            await controller.start()
+            await controller.stop()
+            #expect(controller.notice == PolisherAvailability.downloading(0).notice)
+        }
+    }
+
+    @Test func cleanupGetsReadyWhileRecording() async {
+        let polisher = FakePolisher()
+        let controller = await makeController(polisher: polisher)
+
+        await controller.start()
+        #expect(await eventually { polisher.prepared == [Mode.defaultID] })
+        await controller.stop()
+    }
+
+    @Test(arguments: [(Mode.terminal, PolisherAvailability.ready), (.standard, .modelNotDownloaded)])
+    func nothingIsPreparedThatWillNotRun(_ mode: Mode, _ availability: PolisherAvailability) async {
+        let polisher = FakePolisher(availability: availability)
+        let controller = await makeController(modeResolver: FakeModeResolver(mode: mode), polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.prepared.isEmpty)
+    }
+
+    @Test func theLanguageTheSpeechModelHeardReachesCleanup() async {
+        let polisher = FakePolisher()
+        let controller = await makeController(
+            transcriber: FakeTranscriber(languages: ["de"]), polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.requests.first?.spokenLanguages == ["de"])
+        #expect(polisher.requests.first?.possibleLanguages == ["en", "de"])
+    }
+
+    @Test func aLanguageSetInGeneralIsTheOnlyPossibleOne() async {
+        let polisher = FakePolisher()
+        let controller = await makeController(polisher: polisher, settings: DictationSettings(language: .german))
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(polisher.requests.first?.possibleLanguages == ["de"])
+    }
+
     @Test func answerInsteadOfCleanupIsDiscarded() async {
         let inserter = FakeTextInserter()
         let answer = String(repeating: "This is a long answer to the question. ", count: 5)
@@ -649,6 +734,19 @@ struct DictationControllerTests {
         #expect(capture.options.isEmpty)
     }
 
+    @Test func noContextIsReadForCleanupOnThisMac() async {
+        let capture = FakeContextCapture(Self.email)
+        let polisher = FakePolisher()
+        polisher.usesContext = false
+        let controller = await makeController(polisher: polisher, contextCapture: capture, settings: Self.contextOn)
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(capture.options.isEmpty)
+        #expect(polisher.requests.first?.context == .empty)
+    }
+
     @Test func escapeWhileWritingInsertsNothing() async {
         let inserter = FakeTextInserter()
         let controller = await makeController(
@@ -796,6 +894,23 @@ struct DictationControllerTests {
         await controller.start(writing: true)
 
         #expect(controller.state == .failed(DictationError.writingNeedsClaude.errorDescription ?? ""))
+        #expect(await recorder.startCount == 0)
+    }
+
+    @Test(arguments: [
+        (PolisherAvailability.needsAPIBackend, DictationError.writingNeedsAPIBackend),
+        (.blockedByLocalOnly, .writingBlockedByLocalOnly),
+        (.disabled, .writingNeedsClaude),
+    ])
+    func writingSaysWhyItIsOff(_ availability: PolisherAvailability, _ error: DictationError) async {
+        let recorder = FakeAudioRecorder()
+        let polisher = FakePolisher()
+        polisher.writingAvailability = availability
+        let controller = await makeController(recorder: recorder, polisher: polisher)
+
+        await controller.start(writing: true)
+
+        #expect(controller.state == .failed(error.errorDescription ?? ""))
         #expect(await recorder.startCount == 0)
     }
 

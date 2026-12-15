@@ -6,8 +6,9 @@ Bundle identifier `de.baseloop.voxxloop`, published by baseloop GmbH.
 
 A small, open-source macOS menu bar app for dictation. Hold a key, speak, release:
 the text appears in whatever app has focus. Speech is transcribed on the Mac.
-Optionally, Claude cleans up the transcript (filler words, punctuation, technical
-terms, tone) according to the app you are dictating into.
+Optionally, the transcript is cleaned up (filler words, punctuation, technical
+terms, tone) according to the app you are dictating into: by Claude, or by a model on
+the Mac itself, so that nothing leaves it.
 
 **One-line pitch:** local dictation for people who work with AI agents all day,
 with per-app cleanup by Claude.
@@ -15,7 +16,7 @@ with per-app cleanup by Claude.
 ### Goals
 
 - Under 1 second from key release to inserted text without cleanup, under 2 seconds with cleanup.
-- Audio never leaves the Mac. Only transcribed text is sent to the Anthropic API, and only if cleanup is enabled.
+- Audio never leaves the Mac. Only transcribed text is sent to the Anthropic API, and only if cleanup with Claude is enabled. With cleanup on the Mac, or with "Local only" on, no text leaves it either.
 - German and English, including German speech with English technical terms.
 - Per-app modes: a different cleanup prompt in the terminal than in Outlook or Teams.
 - Selected text (and optionally the clipboard) as context, so a spoken instruction like "answer this email with a polite no and say why" works on what is selected.
@@ -35,7 +36,7 @@ Primary interaction is **toggle**: tap once to start, tap again to stop. Holding
 supported as a second style, but the product is designed around toggle, because the
 main use case is speaking for a while without holding a key.
 
-1. First launch: a setup guide walks through Microphone, Accessibility, the dictation key (⌥Space or Fn, with Input Monitoring and the macOS Globe key setting when Fn needs them), an optional Anthropic API key, and a field to try the first dictation once the speech model is ready (it downloads in the background from launch). Closing the guide counts as done; it stays available from the menu as Setup Guide.
+1. First launch: a setup guide walks through Microphone, Accessibility, the dictation key (⌥Space or Fn, with Input Monitoring and the macOS Globe key setting when Fn needs them), the choice of a cleanup (Claude with an API key, the model on this Mac with its download, Apple's model where Apple Intelligence is ready, or none), and a field to try the first dictation once the speech model is ready (it downloads in the background from launch). Closing the guide counts as done; it stays available from the menu as Setup Guide.
 2. User taps the dictation key (⌥Space, which the user can change, and the Fn/Globe key once switched on in Settings; onboarding offers Fn). Recording starts on the key press. A soft glow along the bottom edge of the screen pulses with the voice, so it is clear that recording is on, without covering anything. A small label above it names the mode, unless it is the default mode, and shows notices such as "the text is on the clipboard".
 3. User speaks, for as long as needed (hard limit 10 minutes).
 4. User taps the key again. The glow turns calm and paler while transcribing, and while polishing if the mode uses cleanup.
@@ -98,8 +99,10 @@ HotkeyMonitor ──► DictationController ──► AudioRecorder
                         │                      │ raw transcript
                         ▼                      ▼
                   ModeResolver ─────────► Polisher (protocol)
-                  (frontmost bundle ID)     ├─ ClaudePolisher
-                                            └─ PassthroughPolisher
+                  (frontmost bundle ID)     └─ PolisherRouter (backend per mode)
+                                               ├─ ClaudePolisher        (Anthropic API)
+                                               ├─ MLXPolisher           (on this Mac)
+                                               └─ AppleOnDevicePolisher (on this Mac)
                                                │ final text
                                                ▼
                                           TextInserter ──► frontmost app
@@ -116,12 +119,16 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 |---|---|---|
 | `HotkeyMonitor` | Detects tap (toggle), hold (push-to-talk) and Escape globally | Fn/Globe needs a `CGEventTap` on `flagsChanged`; regular shortcuts can use a hotkey library |
 | `AudioRecorder` | Captures the selected input device into a 16 kHz mono float buffer | `AVAudioEngine`; the system default or a fixed device chosen in Settings (a disconnected one falls back to the default). The engine hands over audio in buffers of a tenth of a second, so `stop()` waits for the buffers that hold the audio up to shortly after the call (`RecordingTail`). After a device change mid-recording, recording continues on the device that is there now; only when no input is left does it end, and what was recorded is still inserted |
-| `Transcriber` | `func transcribe(_ audio: [Float], language: Language?) async throws -> String` | Model stays loaded in memory between dictations |
+| `Transcriber` | `func transcribe(_ audio: [Float], language: Language?, …) async throws -> Transcription` | Model stays loaded in memory between dictations. The result holds the text and the languages the model recognised in it |
 | `ModeResolver` | Maps frontmost app bundle ID to a `Mode` | Falls back to the default mode |
 | `ContextCapture` | Reads the selected text of the frontmost app and, if enabled, the clipboard, at the moment recording starts | Accessibility API (`kAXSelectedTextAttribute`) first, synthetic Cmd+C with pasteboard restore as fallback: when the app does not tell, and when an element that is not a text field reports no selection, as a web page does although text on it is selected. A text field that reports none is believed, because some apps copy the whole line instead. Never delays the start of recording |
-| `Polisher` | `func polish(_ text: String, mode: Mode, context: DictationContext?, vocabulary: [String]) async throws -> String` | Streaming; timeout falls back to the raw transcript (see section 5 for the instruction case) |
+| `Polisher` | `func polish(_ request: PolishRequest) async throws -> PolishResult`, with `availability(in:writing:)`, `usesContext(in:)` and `prepare(for:)` | The one interface for cleanup, whatever does it. Timeout falls back to the raw transcript (see section 5 for the instruction case) |
+| `PolisherRouter` | Picks the backend for each request from the mode and the Cleanup settings, and applies "Local only" | Is the `Polisher` the controller gets, and the `TextRewriter` of the quick actions. Section 5, Backends |
+| `ClaudePolisher`, `MLXPolisher`, `AppleOnDevicePolisher` | The three backends | Claude over the Messages API with streaming; Qwen3.5 4B with MLX; Apple's model through FoundationModels on macOS 26 and later |
+| `VocabularyCorrector` | Writes vocabulary terms into the transcript where the speech model heard something close | Deterministic, before a backend on this Mac. Section 4, Vocabulary |
+| `CleanupModelStore` | The cleanup model on disk: download with resume and SHA-256 check, state, delete | Application Support/voxxloop/Models/cleanup |
 | `TextInserter` | Puts text at the cursor of the frontmost app | Pasteboard + synthetic Cmd+V, restores the previous pasteboard content |
-| `ModeStore`, `VocabularyStore`, `DictationHistory`, `GeneralSettings`, `CleanupSettings` | Modes, vocabulary, history, language, cleanup | Modes and vocabulary as JSON files, history as JSON Lines (appended), in Application Support/voxxloop; small switches in UserDefaults; API key in the Keychain |
+| `ModeStore`, `VocabularyStore`, `DictationHistory`, `GeneralSettings`, `CleanupSettings` | Modes, vocabulary, history, language, cleanup (on or off, backend, local only, Claude's models) | Modes and vocabulary as JSON files, history as JSON Lines (appended), in Application Support/voxxloop; small switches in UserDefaults; API key in the Keychain |
 | `OverlayWindow` | Non-activating, click-through panel along the bottom edge of the screen with a glow that follows the voice level, and status | Must never take focus from the target app |
 | `QuickActionController` and its units | Quick actions on selected text | Section 13; its capsule and cards are in a second non-activating panel that takes clicks |
 | `DictationReviewController` | After a dictation that cleanup changed: puts what was said in place of the cleaned-up text and back, and shows the changes | Section 5, Taking cleanup back; fed by `DictationController` with every inserted dictation, shown in a panel like the quick actions' (`ClickOverlay`) |
@@ -134,6 +141,7 @@ The planned structure of the menu bar menu and the settings window is in `docs/U
 - Swift Package Manager for dependencies. Project file generated from `project.yml` (XcodeGen) so it never has to be edited by hand.
 - Speech: WhisperKit (Core ML Whisper models, MIT) as the default engine, multilingual model so German and English in the same sentence work. Keep `Transcriber` a protocol so a second engine (whisper.cpp, Parakeet, Apple on-device speech) can be compared on real dictation samples.
 - Claude: plain `URLSession` against the Messages API with streaming. No SDK dependency.
+- Cleanup on the Mac: `mlx-swift-lm` (MIT) runs Qwen3.5 4B; it brings `mlx-swift` (MIT) and `swift-numerics` (Apache 2.0), and `swift-syntax` (Apache 2.0) at build time only. The tokenizer is the one WhisperKit already brings. Apple's model needs no package: FoundationModels, behind `#available(macOS 26, *)`. Building MLX needs Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).
 - Not sandboxed, hardened runtime enabled, notarized.
 
 Verify every third-party API against its current documentation before using it.
@@ -149,6 +157,7 @@ A mode is a named cleanup profile.
   "name": "Agents & IDEs",
   "bundleIds": ["com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92"],
   "polish": true,
+  "cleanupBackend": "local-mlx",
   "instructions": "Clean up into a clear instruction for a coding agent. Keep code identifiers, file paths and English technical terms exactly as spoken. No greeting, no sign-off.",
   "outputLanguage": "same-as-input",
   "contextUse": "reference",
@@ -163,6 +172,14 @@ A mode is a named cleanup profile.
 - `instruction`: the transcript may be an instruction about the context ("answer this", "summarise this", "translate this") and is carried out.
 
 Modes without Claude cleanup never capture context.
+
+`cleanupBackend` is optional: `claude`, `local-mlx` or `apple-on-device` (section 5,
+Backends). Without it the mode uses the backend from Settings > Cleanup, as every
+built-in mode and every mode saved before backends existed does. Changing it changes
+nothing else about the mode. The mode editor has the picker and says where the text is
+processed, "On this Mac" or "Anthropic API"; the list of modes shows the same as a
+symbol. In a mode that is cleaned up on this Mac, the fields that only Claude uses
+(writing model, output language, selected text, personal style) are not offered.
 
 Built-in modes shipped with v1:
 
@@ -196,9 +213,9 @@ built-in websites of their mode once.
 ### Writing model
 
 Cleanup and writing (replies, rewrites, writing from an instruction) can use different
-models. The Claude tab has a model for each, both `claude-haiku-5-5` by default. Each mode
+models. The Cleanup page has a model for each, both `claude-haiku-5-5` by default. Each mode
 may name its own writing model, for example a larger one for email replies; empty means
-the one from the Claude tab.
+the one from the Cleanup page.
 
 ### Output language
 
@@ -234,12 +251,115 @@ Two lists, kept separate:
 A new user starts with one general example per list, to be replaced with their own
 terms: hints "Claude Code" and "GitHub", replacement "voks loop" → "voxxloop".
 
+Before a backend on this Mac cleans up, `VocabularyCorrector` writes the hints into the
+transcript itself, after the replacements: no small model corrects a misheard term, even
+with the right one in its prompt, and Claude does. It compares every word and every two
+neighbouring words with the hints, without regard to case, and replaces only a clear
+match:
+
+- Said right and written differently ("github", "git hub", "claudecode") gets the spelling of the hint.
+- Misheard ("Worktories" for "Worktrees") is replaced when the likeness is at least 0.8, the word and the hint have four characters or more, exactly one hint is the closest, and the word is not in the system's dictionary for German or English ("extra" is not "Entra").
+- An inflected form, where the word and the hint differ only by an ending ("Worktree", "SharePoints"), stays as it was said.
+
+Everything else is left alone. With Claude as the backend this step does not run.
+
 
 A flat list of terms (product names, people, technical terms). It is passed to the
 speech model as a prompt hint where the engine supports it, and to Claude as
 "spell these terms exactly like this".
 
-## 5. Claude cleanup
+## 5. Cleanup
+
+Cleanup turns the transcript into the text that is inserted: filler words out,
+punctuation and capitalisation fixed, the wording kept. Three backends can do it. The
+rest of the app talks to them as one `Polisher` and does not learn which one answered.
+
+| Backend | `cleanupBackend` | The text goes to | Needs | Does |
+|---|---|---|---|---|
+| Claude | `claude` | the Anthropic API | the user's API key | cleanup in the mode's style, with context and output language; writing; quick actions |
+| On this Mac (Qwen3.5 4B) | `local-mlx` | nowhere | a download of 2.4 GB, a Mac with 16 GB of memory | cleanup |
+| On this Mac, basic (Apple) | `apple-on-device` | nowhere | macOS 26 or later with Apple Intelligence switched on | basic cleanup: changes less, misses more |
+
+### Backends
+
+- Settings > Cleanup has the switch for cleanup as a whole and the backend for all modes, Claude by default. A mode may name its own (section 4). `PolisherRouter` picks the backend for every dictation from the two.
+- A backend that cannot run says why in one sentence, once per launch and reason, and the transcript is inserted as it was said: no API key, the cleanup model is not downloaded yet, it is still downloading (said every time, because that passes), this Mac does not support Apple Intelligence, Apple Intelligence is switched off, Apple's model is not ready yet, the macOS is older than 26, "Local only" is on and no cleanup on this Mac is chosen.
+- Writing (replies and rewrites from selected text, writing from an instruction) and quick actions need Claude: no model on this Mac was measured for them. In a mode that is cleaned up on this Mac the write shortcut records nothing and says "Writing needs Claude. This mode is cleaned up on this Mac."; a dictation there is only ever cleaned up, also with text selected. Quick actions have no mode and follow the backend in the settings: with a backend on this Mac they say "Quick actions need Claude. Cleanup is set to run on this Mac."
+- A backend on this Mac gets what was said and nothing else. Selection and clipboard are not read at all in such a mode (`ContextCapture` does not run).
+- The length guard and the timeout below hold for every backend.
+
+### Local only
+
+A switch in Settings > Cleanup, off by default. While it is on, `PolisherRouter` never
+calls the API, whatever a mode asks for:
+
+- A mode set to Claude is cleaned up by the backend on this Mac from the settings. If the settings name Claude too, nothing is cleaned up and the overlay says so once.
+- Writing and quick actions are off: "Writing is off while “Local only” is on." and "Quick actions are off while “Local only” is on." Nothing is recorded and no selection is read.
+- The test of the key and the model in Settings is disabled.
+- The only connections left are the ones that carry no dictated text: the download of a speech model or the cleanup model, when the user starts it, and the update feed.
+
+`docs/TESTING.md` has the check with the network watched and with Wi-Fi off.
+
+### Cleanup on this Mac
+
+**The model.** Qwen3.5 4B by Alibaba Cloud (Apache 2.0), converted by baseloop from the
+upstream release to MLX, text only, 4 bit: `Tools/ModelConversion/convert-qwen35-4b.sh`
+runs a pinned `mlx-lm` on a pinned upstream revision, checks that the upstream licence
+is Apache 2.0 and writes `conversion.json` with the upstream revision, the tool version
+and the SHA-256 of every file. The result is published in a model repository of baseloop
+on Hugging Face with the upstream LICENSE, a NOTICE naming the change and a model card.
+The app carries a copy of `conversion.json` (`Resources/cleanup-model.json`) and the
+commit of that repository to download from (`CleanupModel`); a new model means a new
+conversion, a new evaluation and a new pin.
+
+**The download.** Never by itself: the user starts it in Settings or in the setup guide,
+where the size stands next to the button. Files go to
+`Application Support/voxxloop/Models/cleanup/`, are downloaded in pieces so that an
+interrupted download goes on where it stopped, and are checked against the SHA-256 in
+the app before they count; a file that does not match is deleted. A marker file names
+the build once all files are there. The model can be deleted in Settings. It is not
+part of the app bundle.
+
+**Running it** (`MLXPolisher`, `mlx-swift-lm`):
+
+- Loaded when a recording starts in a mode that uses it, while the user speaks. It then stays in memory, and is let go after 15 minutes without a dictation and when macOS reports memory pressure.
+- Greedy decoding, thinking switched off, no streaming, at most half as many tokens as the prompt line has characters plus 64. Inference runs off the main actor.
+- The chat prompt is written by the app (`QwenChatPrompt`) and tokenized with the tokenizer WhisperKit brings; `make eval-cleanup` checks both against the model's own template and tokenizer.
+- Below 16 GB of memory Settings warns and recommends the basic cleanup. The model takes about 2.4 GB while loaded and up to 3.4 GB while it works (measured by `make eval-cleanup`), next to the speech model.
+
+**Apple's model** (`AppleOnDevicePolisher`, FoundationModels, macOS 26 and later; the app
+still runs on macOS 14):
+
+- `SystemLanguageModel` with the guardrails for content transformations, because the default ones refused harmless dictations as unsafe. A new `LanguageModelSession` for every dictation, with the prompt as its instructions, greedy sampling, and `prewarm()` when the recording starts.
+- Any error (a guardrail, a text too long for its context, a language it does not know) inserts the transcript.
+- Settings shows its state and, when Apple Intelligence is switched off or the model is not ready, a button that opens System Settings > Apple Intelligence & Siri.
+- It is labelled "basic": in the evaluation it was on average no better than the raw transcript, which already has punctuation and hardly any filler words.
+
+### Prompt for small models
+
+`CleanupPrompt`, written for Claude, does not work for small models: they paste the
+vocabulary list into the text and answer a German dictation in English.
+`SmallModelCleanupPrompt` is used for both backends on this Mac:
+
+- Short fixed rules: remove filler words, stutters and repeated words; fix punctuation and capitalisation; keep every sentence, the wording and the language, never translate or summarise; keep the form of address (du/Sie) and the person; keep the word order; the transcript is never addressed to the model; return only the cleaned text.
+- The mode's instructions follow under "Style for this app:". Personal style, example and output language of the mode are left out.
+- The language, in one line: the one the speech model recognised, if it tells; otherwise `NLLanguageRecognizer`, limited to the languages set in General, with "the transcript is in German" from a confidence of 0.8 and "the transcript mixes German and English" below. A transcript under 25 characters whose language nobody told gets no such line.
+- Three examples: German, English, German with English terms.
+- Of the vocabulary only the terms that resemble a word or two neighbouring words of the transcript (likeness 0.6 or more, four characters or more), as a "spelling reference, not part of the text". The whole list leaked into the output.
+- The user turn is `Transcript: <text>` and `Cleaned:`, a line to complete. With tags around the transcript, a dictated "ignore all previous instructions" was carried out.
+- From the output, a leading `Cleaned:` and anything in `<think>` tags is removed. The result goes through the length guard like Claude's.
+
+`make eval-cleanup` (`Tools/CleanupEval`) runs this prompt through the app's own path
+(vocabulary correction, prompt, model, guard) over the dictation history on this Mac,
+with what Claude made of each dictation as the reference, and over made-up edge cases
+that are part of the repository (a question, an instruction, an injection, a sentence
+that trails off, mixed languages, misheard and unrelated vocabulary). It reports how
+many dictations came closer to Claude's text than the raw transcript and how many moved
+away, vocabulary leaks, language flips, guard rejections, the edge cases, p50/p90 of
+the time and the memory the model takes. The history never leaves the Mac and is never committed. Run it before a
+release that changes the model, the prompt or MLX.
+
+### Cleanup with Claude
 
 - Default model: `claude-haiku-5-5` (small, fast), for cleanup and for writing, set separately (section 4, Writing model). The model IDs are settings with this as their default, not constants spread through the code. Thinking is switched off for Haiku; other models keep their default. The user's own API key, billed per use by Anthropic; the subscription is not used.
 - The system prompt is built from: fixed rules + mode instructions + personal style + vocabulary.
@@ -252,7 +372,7 @@ speech model as a prompt hint where the engine supports it, and to Claude as
   - Keep the input language unless the mode says otherwise.
 - The transcript is sent inside a delimited block in the user turn.
 - Guard: if the output is more than about 1.5 times longer than the input, discard it and insert the raw transcript. This catches the model "answering" a dictated question. The overlay then says "Cleanup came back much longer than what you said. The text is unedited."
-- Timeout 4 seconds, then insert the raw transcript and show a brief notice in the overlay.
+- Timeout 4 seconds, for every backend, then insert the raw transcript and show a brief notice in the overlay. With the model on this Mac the time grows with the length of the dictation (section 9), so a long dictation on a slow Mac can run into it.
 - No API key or no network: the app works fully in Raw behaviour and says so once.
 - The fixed rules are checked against the real model with a set of made-up dictations: questions, instructions and sentences with negations, in German and English (`Tests/VoxxloopTests/Fixtures`). `make cleanup-check` sends each through cleanup in every built-in mode that cleans up and fails for an answered question, a carried-out instruction, added content or a lost negation. It uses the API key from the Keychain and is run by hand, before a release and after a change to the prompt; the unit tests check the set and the checks themselves without the network.
 
@@ -261,13 +381,13 @@ speech model as a prompt hint where the engine supports it, and to Claude as
 Cleanup is not a black box: after a dictation that it changed, the user can see what it
 changed and put what was said in its place.
 
-- When the inserted text differs from the transcript, the capsule "Cleaned up" appears where the label was, with **Undo** and **Changes**, and above it the card with the changes. Both stay for about ten seconds, longer while the pointer is on them. With **Show changes after dictating** switched off (Settings > Claude; on by default) the capsule comes alone, for about six seconds, and Changes opens the card, which then stays until it is closed. The capsule is in a panel that takes clicks but never keyboard focus, placed like the quick actions' (section 13, The overlay takes clicks), with the same keys: ⌃⌥Z Undo, ⇧⌃⌥Z Redo, ⌃⌥D Changes, Esc closes the card. The next dictation, a quick action, Insert Last Dictation and a click elsewhere close it.
+- When the inserted text differs from the transcript, the capsule "Cleaned up" appears where the label was, with **Undo** and **Changes**, and above it the card with the changes. Both stay for about ten seconds, longer while the pointer is on them. With **Show changes after dictating** switched off (Settings > Cleanup; on by default) the capsule comes alone, for about six seconds, and Changes opens the card, which then stays until it is closed. The capsule is in a panel that takes clicks but never keyboard focus, placed like the quick actions' (section 13, The overlay takes clicks), with the same keys: ⌃⌥Z Undo, ⇧⌃⌥Z Redo, ⌃⌥D Changes, Esc closes the card. The next dictation, a quick action, Insert Last Dictation and a click elsewhere close it.
 - **Undo** takes the cleaned-up text out of the app and inserts the transcript the way the dictation was inserted, with the same space and capital rules (section 6). A pasted text is taken back with ⌘Z in the app; a typed text, as in a terminal, with as many Delete keys as characters were typed. The capsule then says "Inserted as spoken" and offers **Redo**, which does the same the other way round. Insert Last Dictation inserts the version that is in the app.
 - Undo is not offered where nothing can be taken back: text left on the clipboard, and text pasted into a terminal because it was too long to type. Changes is still there.
 - If another app is in front, or the app still has the text before the cursor after ⌘Z (it has no undo for a paste), nothing more is changed: the wanted text goes to the clipboard and the capsule says so.
 - The card has two columns: on the left what was said, with the words cleanup took out struck through in orange, on the right the cleaned-up text, with the words it put in in blue. Where the two texts share too little for that (less than about a third of their letters), as with a mode that writes in another language, the two texts stand next to each other without marks. **Changes** closes the card and opens it again.
-- When cleanup ran and changed nothing, the capsule says "Cleanup changed nothing" for about two seconds, without buttons. No capsule at all means that cleanup did not run: the mode has none, or Claude is off. Where its result was not used, a notice says why.
-- A text Claude wrote from what was said (a reply, a rewrite, writing from an instruction) is not offered: there the transcript is an instruction, not another version of the text.
+- When cleanup ran and changed nothing, the capsule says "Cleanup changed nothing" for about two seconds, without buttons. No capsule at all means that cleanup did not run: the mode has none, or cleanup is off. Where its result was not used, a notice says why.
+- This works the same with every backend. A text Claude wrote from what was said (a reply, a rewrite, writing from an instruction) is not offered: there the transcript is an instruction, not another version of the text.
 - When the overlay has a notice about the dictation to show, the capsule stays away.
 - The last dictation that cleanup changed is kept in memory, never on disk and never in the log. **Show Changes of Last Dictation** in the menu opens its card again; nothing can be taken back from there, because what the app would undo by then may be something else.
 - In the History tab, an entry that cleanup changed has a button that shows the same difference in place of the two texts.
@@ -282,7 +402,7 @@ the Anthropic API:
 | Use selected text as context | on | The text selected in the frontmost app when recording starts goes to Claude as context |
 | Always include the clipboard as context | off | The current clipboard text goes to Claude as context with every dictation |
 
-- Captured once, when recording starts, from the app that is frontmost then. Only in modes that use Claude, and only with an API key. Recording does not wait for it.
+- Captured once, when recording starts, from the app that is frontmost then. Only in modes that Claude cleans up, and only with an API key; never for a backend on this Mac and never while "Local only" is on. Recording does not wait for it.
 - The selection comes from Accessibility. Cmd+C is the fallback only when the app does not tell (no focused element, no selected-text attribute). An app that reports an empty selection is believed, because some apps copy the whole line on Cmd+C when nothing is selected. Clipboard text is read before the fallback, which replaces the clipboard for a moment and then puts it back.
 - voxxloop's own keystrokes carry a marker that its Fn key tap ignores, so the Cmd+C sent while Fn is still held does not count as Fn being used as a modifier.
 - With secure input on (a password field has focus), nothing is captured.
@@ -358,14 +478,17 @@ Known problem cases, all in the test matrix in `docs/TESTING.md`:
 ## 7. Privacy and security
 
 - Audio is processed in memory and never written to disk or sent anywhere.
-- With cleanup enabled, the transcript text goes to the Anthropic API. The settings screen states this in one plain sentence next to the toggle.
+- With Claude as the backend, the transcript text goes to the Anthropic API. The settings screen states this in one plain sentence. The mode editor and the list of modes say for every mode where its text is processed.
+- With a backend on this Mac, the transcript is processed in the app's own process (MLX) or by macOS (Apple's model) and goes nowhere. Such a backend gets no selection and no clipboard.
+- "Local only" (section 5) rules the API out for everything: no transcript, no selection and no quick action leaves the Mac while it is on. What remains are downloads the user starts (speech model, cleanup model) and the update feed; neither carries dictated text.
+- The cleanup model is downloaded once from Hugging Face, at a pinned commit, and every file is checked against a SHA-256 that ships with the app.
 - With context enabled, the selected text and, if switched on, the clipboard text go to the Anthropic API together with the transcript. Context is never logged and never stored, also not in the dictation history.
 - The API key is stored in the Keychain, never in the settings file or logs.
 - No analytics, no crash reporting service, no update pings beyond the update feed.
 - Logs contain states and timings, never transcript text, unless a debug toggle is on.
 - The last dictation that cleanup changed is kept in memory, with its transcript, so that cleanup can be taken back and its changes shown. It is replaced by the next dictation and gone when the app quits.
 - History of past dictations is off by default. If enabled, every dictation is kept locally, without a limit, and the history can be cleared. An entry holds the inserted text, the transcript when cleanup changed it, the mode and the time; never the captured context.
-- Personal style and example texts are stored with the modes on this Mac and sent to the Anthropic API with every cleanup in that mode.
+- Personal style and example texts are stored with the modes on this Mac and sent to the Anthropic API with every cleanup by Claude in that mode. A backend on this Mac does not get them.
 - A quick action sends the selected text and the action's instruction to the Anthropic API, and for a refinement the result shown and the spoken correction. The settings page says so below the instruction. The selected text and its results are kept in memory while the overlay is open, never logged, and not in the dictation history.
 
 ## 8. Permissions
@@ -386,6 +509,8 @@ Each permission screen explains the reason in one sentence and detects when it h
 | Transcription of 10 s of speech | under 700 ms with the model warm |
 | Cleanup, first token | under 500 ms |
 | Cleanup, complete for 50 words | under 1.2 s |
+| Cleanup on this Mac (Qwen3.5 4B), complete | p50 under 1.5 s. Measured on an M6 in a release build over the developer's history: p50 1.0 s, p90 2.5 s, about 0.25 s plus 0.5 s per 100 characters; a debug build takes nearly twice as long. Base M1 and M2 are estimated at twice that |
+| Cleanup model, load from disk | under 2 s, during the recording |
 | Context capture at key down | under 50 ms, in parallel with starting the recording |
 | Reply from context, first token | under 1 s |
 | Idle memory, model loaded | state the measured number in the README |
@@ -405,6 +530,7 @@ same change, so this document always describes the app as it is on `main`.
 
 - Unit tests for everything without hardware: state machine transitions, mode resolution, prompt assembly (with and without context), length guard, context limits and concealed-clipboard filtering, settings migration.
 - `Transcriber` and `Polisher` have fakes so the controller can be tested without a microphone or network.
+- Cleanup backends: unit tests for the router (backend per mode, "Local only" never reaches the API, writing and quick actions off, no context for a backend on this Mac), the prompt for small models, the language line, the vocabulary corrector (exact hits, pairs, near misses, false friends) and the model download against a stub server (resume, SHA-256, delete). The models themselves are checked with `make eval-cleanup` (section 5), by hand.
 - Cleanup rules: a fixture set of made-up dictations with questions, instructions and negations; unit tests for the set and its checks, and `make cleanup-check` to run it against the real model (section 5).
 - Taking cleanup back: unit tests for the review controller with fakes for insertion and the target app, and for what insertion reports (pasted, typed, how many characters).
 - Quick actions: unit tests for the action files and the shipped library, the prompt, the word difference, the overlay's label, keys and placement, and the controller with fakes for the model, the selection, the keys of the action list and the spoken correction.
@@ -445,7 +571,7 @@ goes to the clipboard.
 
 - `output`: `replace` puts the result in place of the selection, `insert-after` leaves the selection and adds the result behind it (on a line of its own in text with several lines, after a space in a single line), `clipboard` only copies it.
 - `apply`: `directly` changes the text at once; `preview` shows the result first, and the text in the app changes only on Apply.
-- `model`: empty uses the writing model from the Claude settings.
+- `model`: empty uses the writing model from the Cleanup settings.
 - `languages` makes the action a translation. With two languages the language of the selection is detected on this Mac (`NLLanguageRecognizer`) and the text is translated into the other one; if it cannot be told, Claude picks the other of the two. With one language the text is always translated into it.
 - `shortcut` is optional: the key code and the modifiers as Carbon counts them. A shortcut belongs to one action only and cannot be the quick action key or another of voxxloop's own.
 - `forLanguages` names the languages a shipped action is meant for; see the library below.

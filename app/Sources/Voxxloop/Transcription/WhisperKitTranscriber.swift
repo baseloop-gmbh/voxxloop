@@ -63,7 +63,7 @@ actor WhisperKitTranscriber: Transcriber {
         onStatus(.ready)
     }
 
-    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> String {
+    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> Transcription {
         guard let whisperKit else { throw TranscriberError.notLoaded }
 
         var options = DecodingOptions(
@@ -87,7 +87,12 @@ actor WhisperKitTranscriber: Transcriber {
 
         do {
             let results = try await whisperKit.transcribe(audioArray: audio, decodeOptions: options)
-            return results.map(\.text).joined(separator: " ")
+            // One result per stretch of speech, each with the language it was heard in.
+            var languages: [String] = []
+            for result in results where !result.language.isEmpty && !languages.contains(result.language) {
+                languages.append(result.language)
+            }
+            return Transcription(text: results.map(\.text).joined(separator: " "), languages: languages)
         } catch {
             Log.transcription.error("Transcription failed: \(error.localizedDescription, privacy: .public)")
             throw TranscriberError.transcriptionFailed

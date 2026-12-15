@@ -4,11 +4,24 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+- Cleanup on the Mac itself, without an API key: Settings > Cleanup (the former Claude
+  page) has "Cleaned up by" with Claude, On this Mac (Qwen3.5 4B) and On this Mac, basic
+  (Apple). The Qwen model is downloaded once (2.4 GB, for Macs with 16 GB of memory) and
+  keeps your wording; Apple's model needs macOS 26 with Apple Intelligence and no
+  download. Nothing you say leaves the Mac with either. A mode can name its own cleanup,
+  and the list of modes shows where each mode's text is processed. Writing, replies and
+  quick actions still need Claude.
+- "Local only" in Settings > Cleanup: while it is on, nothing is ever sent to the
+  Anthropic API, whatever a mode asks for. Writing and quick actions are off and say so.
+- The setup guide offers the choice of cleanup: Claude with an API key, on this Mac, the
+  basic one where Apple Intelligence is ready, or none.
+- With cleanup on this Mac, a vocabulary term the speech model misheard is written as in
+  your vocabulary before the text is cleaned up.
 - Cleanup shows what it did and can be taken back: after a dictation that Claude cleaned
   up, the overlay says "Cleaned up" and shows what you said next to the cleaned-up text,
   with the words taken out and put in marked. Undo (⌃⌥Z) puts what you said in place of
   the cleaned-up text, in a terminal too; Redo brings the cleaned-up text back. Changes
-  (⌃⌥D) closes and opens the comparison; Settings > Claude has a switch for showing it by
+  (⌃⌥D) closes and opens the comparison; Settings > Cleanup has a switch for showing it by
   itself. The menu has Show Changes of Last Dictation, and an entry in the history can
   show the difference too. When cleanup found nothing to change, the overlay says so.
 - Changes after a quick action shows the text before and after next to each other, like

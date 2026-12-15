@@ -17,6 +17,7 @@ struct SettingsView: View {
     let cleanup: CleanupSettings
     let apiKeys: any APIKeyStore
     let polisher: ClaudePolisher
+    let cleanupModels: CleanupModelStore
     let context: ContextSettings
     let history: DictationHistory
 
@@ -53,13 +54,14 @@ struct SettingsView: View {
                 hotkey: hotkey, general: general, loginItem: loginItem, microphone: microphone, sounds: sounds,
                 updater: updater)
         case .modes:
-            ModesSettingsTab(store: modes)
+            ModesSettingsTab(store: modes, cleanup: cleanup)
         case .quickActions:
             QuickActionsSettingsTab(store: quickActions)
         case .vocabulary:
             VocabularySettingsTab(store: vocabulary)
-        case .claude:
-            ClaudeSettingsTab(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher, context: context)
+        case .cleanup:
+            CleanupSettingsTab(
+                cleanup: cleanup, apiKeys: apiKeys, polisher: polisher, models: cleanupModels, context: context)
         case .speechModel:
             SpeechModelSettingsTab(models: speechModels, controller: controller)
         case .history:

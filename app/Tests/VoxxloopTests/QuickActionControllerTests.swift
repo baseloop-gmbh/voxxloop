@@ -274,6 +274,8 @@ struct QuickActionControllerTests {
     @Test(arguments: [
         (PolisherAvailability.disabled, QuickActionError.needsClaude),
         (.noAPIKey, .noAPIKey),
+        (.blockedByLocalOnly, .blockedByLocalOnly),
+        (.needsAPIBackend, .needsAPIBackend),
     ])
     func withoutClaudeNothingIsRead(_ availability: PolisherAvailability, _ error: QuickActionError) async {
         let parts = make(rewriter: FakeTextRewriter(availability: availability))

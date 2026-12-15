@@ -17,7 +17,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let history = DictationHistory()
     let loginItem = LoginItem()
     let apiKeys = KeychainAPIKeyStore()
-    let polisher: ClaudePolisher
+    let cleanupModels = CleanupModelStore()
+    /// Cleanup with the API; the settings test the key and the model with it.
+    let claudePolisher: ClaudePolisher
+    /// What the dictation and the quick actions talk to: picks the backend per request.
+    let polisher: PolisherRouter
     let modeResolver: FrontmostAppModeResolver
     let controller: DictationController
     let quickActions: QuickActionController
@@ -36,7 +40,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlay: OverlayPresenter?
 
     override init() {
-        polisher = ClaudePolisher(keyStore: apiKeys, settings: cleanup)
+        claudePolisher = ClaudePolisher(keyStore: apiKeys, settings: cleanup)
+        polisher = PolisherRouter(
+            settings: cleanup,
+            backends: [
+                .claude: claudePolisher,
+                .localMLX: MLXPolisher(store: cleanupModels),
+                .appleOnDevice: AppleOnDevicePolisher(),
+            ],
+            rewriter: claudePolisher)
         modeResolver = FrontmostAppModeResolver(store: modes)
         controller = DictationController.live(
             polisher: polisher,
@@ -177,7 +189,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 makeView: { [unowned self] finish in
                     OnboardingView(
                         controller: controller, permissions: permissions, hotkey: hotkey, cleanup: cleanup,
-                        apiKeys: apiKeys, polisher: polisher, loginItem: loginItem, onFinish: finish)
+                        apiKeys: apiKeys, polisher: claudePolisher, cleanupModels: cleanupModels,
+                        loginItem: loginItem, onFinish: finish)
                 },
                 onFinish: { [general] in general.hasCompletedOnboarding = true }
             )

@@ -824,16 +824,6 @@
         }
       }
     },
-    "Clean up with Claude": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Claude bereinigen"
-          }
-        }
-      }
-    },
     "API Key": {
       "localizations": {
         "de": {
@@ -880,16 +870,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereinigung"
-          }
-        }
-      }
-    },
-    "Removes filler words and fixes punctuation. The transcript is sent to the Anthropic API and billed to your API key. The key is stored in your Keychain.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entfernt Füllwörter und korrigiert die Zeichensetzung. Das Transkript wird an die Anthropic-API gesendet und über deinen API-Schlüssel abgerechnet. Der Schlüssel liegt in deinem Schlüsselbund."
           }
         }
       }
@@ -1424,16 +1404,6 @@
         }
       }
     },
-    "Speech is recognised on this Mac. If you add an Anthropic API key, Claude can tidy up the text before it is inserted.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Spracherkennung läuft auf diesem Mac. Mit einem Anthropic-API-Schlüssel kann Claude den Text vor dem Einfügen aufräumen."
-          }
-        }
-      }
-    },
     "Setting up takes about a minute.": {
       "localizations": {
         "de": {
@@ -1570,26 +1540,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wenn auch das macOS-Diktat mit der 🌐-Taste startet, gib ihm in den Tastatur-Einstellungen einen anderen Kurzbefehl, damit sich beide nicht in die Quere kommen."
-          }
-        }
-      }
-    },
-    "Cleanup with Claude (optional)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufräumen mit Claude (optional)"
-          }
-        }
-      }
-    },
-    "Claude removes filler words and fixes punctuation, in a style that fits the app. It needs your own Anthropic API key and is billed by Anthropic per use. Without a key, the text is inserted as recognised.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude entfernt Füllwörter und korrigiert die Zeichensetzung, im passenden Stil für die App. Dafür brauchst du einen eigenen Anthropic-API-Schlüssel; Anthropic rechnet nach Nutzung ab. Ohne Schlüssel wird der Text so eingefügt, wie er erkannt wurde."
           }
         }
       }
@@ -1774,16 +1724,6 @@
         }
       }
     },
-    "Only in modes that use Claude, never in Terminal or Raw. Passwords copied from a password manager are never read. Context is not stored.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur in Modi mit Claude, nie in Terminal oder Roh. Aus einem Passwortmanager kopierte Passwörter werden nie gelesen. Kontext wird nicht gespeichert."
-          }
-        }
-      }
-    },
     "Selected text": {
       "localizations": {
         "de": {
@@ -1860,16 +1800,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude konnte den Text nicht schreiben. Was du gesagt hast, liegt in der Zwischenablage."
-          }
-        }
-      }
-    },
-    "Instructions for Claude, added to the fixed rules. Without selected text, what you say is never answered or carried out.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anweisungen für Claude, ergänzend zu den festen Regeln. Ohne markierten Text wird das Gesprochene nie beantwortet oder ausgeführt."
           }
         }
       }
@@ -2044,16 +1974,6 @@
         }
       }
     },
-    "Writing needs Claude. Turn it on and add an API key in Settings > Claude.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schreiben braucht Claude. Schalte es ein und hinterlege einen API-Schlüssel unter Einstellungen > Claude."
-          }
-        }
-      }
-    },
     "Write": {
       "localizations": {
         "de": {
@@ -2104,42 +2024,12 @@
         }
       }
     },
-    "As in Claude settings": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wie in den Claude-Einstellungen"
-          }
-        }
-      }
-    },
     "Writing": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Schreiben"
-          }
-        }
-      }
-    },
-    "Removes filler words and fixes punctuation. Writing (replies, rewrites, texts from an instruction) can use a larger model; a mode can name its own. The transcript is sent to the Anthropic API and billed to your API key. The key is stored in your Keychain.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entfernt Füllwörter und korrigiert die Zeichensetzung. Zum Schreiben (Antworten, Umformulierungen, Texte aus einer Anweisung) kann ein größeres Modell dienen; ein Modus kann ein eigenes festlegen. Das Transkript wird an die Anthropic API gesendet und über deinen API-Schlüssel abgerechnet. Der Schlüssel liegt in deinem Schlüsselbund."
-          }
-        }
-      }
-    },
-    "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails. Empty uses the model from the Claude settings.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Antworten, Umformulierungen und Texte aus einer Anweisung in diesem Modus, etwa ein größeres Modell für E-Mails. Leer heißt: das Modell aus den Claude-Einstellungen."
           }
         }
       }
@@ -2170,16 +2060,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "In Safari, Chrome, Edge, Arc und Brave. Subdomains zählen mit. Eine hier hinzugefügte Webseite verlässt ihren bisherigen Modus."
-          }
-        }
-      }
-    },
-    "Instructions for Claude, added to the fixed rules. Without selected text, what you say is never answered or carried out, unless you use the write shortcut.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anweisungen für Claude, ergänzend zu den festen Regeln. Ohne markierten Text wird das Gesagte nie beantwortet oder ausgeführt, außer mit dem Schreib-Kürzel."
           }
         }
       }
@@ -2330,16 +2210,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Aktion wurde mit einer neueren Version von voxxloop exportiert."
-          }
-        }
-      }
-    },
-    "Quick actions need Claude. Turn it on in Settings > Claude.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick Actions brauchen Claude. Schalte es unter Einstellungen > Claude ein."
           }
         }
       }
@@ -3180,6 +3050,616 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lege zuerst in den Einstellungen eine Quick Action an."
+          }
+        }
+      }
+    },
+    "The cleanup model on this Mac could not be used. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigungsmodell auf diesem Mac konnte nicht verwendet werden. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "“Local only” is on, so nothing was sent. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Nur lokal“ ist an, deshalb wurde nichts gesendet. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Writing needs Claude. Turn it on and add an API key in Settings > Cleanup.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben braucht Claude. Schalte es ein und hinterlege einen API-Schlüssel unter Einstellungen > Bereinigung."
+          }
+        }
+      }
+    },
+    "Writing needs Claude. This mode is cleaned up on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben braucht Claude. Dieser Modus wird auf diesem Mac bereinigt."
+          }
+        }
+      }
+    },
+    "Writing is off while “Local only” is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben ist aus, solange „Nur lokal“ an ist."
+          }
+        }
+      }
+    },
+    "Speech is recognised on this Mac. A cleanup can tidy up the text before it is inserted: on this Mac too, or with Claude and your own API key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sprache wird auf diesem Mac erkannt. Eine Bereinigung kann den Text vor dem Einfügen aufräumen: ebenfalls auf diesem Mac oder mit Claude und deinem eigenen API-Schlüssel."
+          }
+        }
+      }
+    },
+    "Cleanup (optional)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereinigung (optional)"
+          }
+        }
+      }
+    },
+    "Cleanup removes filler words and fixes punctuation before the text is inserted. Choose where it happens. Without it, the text is inserted as recognised.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung entfernt Füllwörter und korrigiert die Zeichensetzung, bevor der Text eingefügt wird. Wähle, wo das passiert. Ohne sie wird der Text so eingefügt, wie er erkannt wurde."
+          }
+        }
+      }
+    },
+    "Claude (API key)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude (API-Schlüssel)"
+          }
+        }
+      }
+    },
+    "On this Mac (download %@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac (Download %@)"
+          }
+        }
+      }
+    },
+    "On this Mac, basic": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac, einfach"
+          }
+        }
+      }
+    },
+    "No cleanup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Bereinigung"
+          }
+        }
+      }
+    },
+    "The best cleanup, in a style that fits the app; it also writes replies and runs quick actions. The transcript goes to the Anthropic API, billed by Anthropic per use.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die beste Bereinigung, im Stil passend zur App; Claude schreibt auch Antworten und führt Quick Actions aus. Das Transkript geht an die Anthropic API, Anthropic rechnet nach Nutzung ab."
+          }
+        }
+      }
+    },
+    "Nothing you say leaves this Mac. The model is downloaded once and needs a Mac with 16 GB of memory.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts, was du sagst, verlässt diesen Mac. Das Modell wird einmal geladen und braucht einen Mac mit 16 GB Arbeitsspeicher."
+          }
+        }
+      }
+    },
+    "Apple's model: nothing to download and nothing leaves this Mac. It changes less and misses more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apples Modell: kein Download, und nichts verlässt diesen Mac. Es ändert weniger und übersieht mehr."
+          }
+        }
+      }
+    },
+    "You can choose a cleanup later in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst später in den Einstellungen eine Bereinigung wählen."
+          }
+        }
+      }
+    },
+    "Quick actions need Claude. Turn it on in Settings > Cleanup.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Actions brauchen Claude. Schalte es unter Einstellungen > Bereinigung ein."
+          }
+        }
+      }
+    },
+    "Quick actions need Claude. Cleanup is set to run on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Actions brauchen Claude. Die Bereinigung ist auf diesen Mac eingestellt."
+          }
+        }
+      }
+    },
+    "Quick actions are off while “Local only” is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Actions sind aus, solange „Nur lokal“ an ist."
+          }
+        }
+      }
+    },
+    "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Writing can use a larger model; a mode can name its own. The key is stored in your Keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Claude wird das Transkript an die Anthropic API gesendet und über deinen API-Schlüssel abgerechnet. Zum Schreiben kann ein größeres Modell dienen; ein Modus kann ein eigenes nennen. Der Schlüssel liegt in deinem Schlüsselbund."
+          }
+        }
+      }
+    },
+    "Only in modes that Claude cleans up, never in Terminal or Raw and never with a cleanup on this Mac. Passwords copied from a password manager are never read. Context is not stored.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur in Modi, die Claude bereinigt, nie in Terminal oder Roh und nie bei einer Bereinigung auf diesem Mac. Aus einem Passwortmanager kopierte Passwörter werden nie gelesen. Kontext wird nicht gespeichert."
+          }
+        }
+      }
+    },
+    "Clean up dictations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktate bereinigen"
+          }
+        }
+      }
+    },
+    "Cleaned up by": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereinigt durch"
+          }
+        }
+      }
+    },
+    "As in Cleanup settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie in den Bereinigungseinstellungen"
+          }
+        }
+      }
+    },
+    "Processed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verarbeitet"
+          }
+        }
+      }
+    },
+    "Not cleaned up while “Local only” is on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Bereinigung, solange „Nur lokal“ an ist"
+          }
+        }
+      }
+    },
+    "Instructions for cleanup, added to the fixed rules. Without selected text, what you say is never answered or carried out, unless you use the write shortcut.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anweisungen für die Bereinigung, ergänzend zu den festen Regeln. Ohne markierten Text wird das Gesagte nie beantwortet oder ausgeführt, außer mit dem Schreib-Kürzel."
+          }
+        }
+      }
+    },
+    "Writing needs Claude. In this mode nothing is sent to Claude, so the write shortcut is off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben braucht Claude. In diesem Modus wird nichts an Claude gesendet, deshalb ist das Schreib-Kürzel aus."
+          }
+        }
+      }
+    },
+    "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails. Empty uses the model from the Cleanup settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Antworten, Umformulierungen und Texte aus einer Anweisung in diesem Modus, zum Beispiel ein größeres Modell für E-Mails. Leer verwendet das Modell aus den Bereinigungseinstellungen."
+          }
+        }
+      }
+    },
+    "On this Mac (Qwen3.5 4B)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac (Qwen3.5 4B)"
+          }
+        }
+      }
+    },
+    "On this Mac, basic (Apple)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac, einfach (Apple)"
+          }
+        }
+      }
+    },
+    "On this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac"
+          }
+        }
+      }
+    },
+    "The cleanup model is not available for download yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigungsmodell steht noch nicht zum Download bereit."
+          }
+        }
+      }
+    },
+    "The cleanup model could not be downloaded. Check the internet connection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigungsmodell konnte nicht geladen werden. Prüfe die Internetverbindung."
+          }
+        }
+      }
+    },
+    "The downloaded cleanup model is not the expected one and was deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das geladene Bereinigungsmodell ist nicht das erwartete und wurde gelöscht."
+          }
+        }
+      }
+    },
+    "The cleanup model could not be saved. Check the free disk space.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigungsmodell konnte nicht gespeichert werden. Prüfe den freien Speicherplatz."
+          }
+        }
+      }
+    },
+    "The cleanup model is not downloaded yet. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigungsmodell ist noch nicht geladen. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "The cleanup model is still downloading. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigungsmodell wird noch geladen. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "This Mac does not support Apple Intelligence. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac unterstützt Apple Intelligence nicht. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is switched off. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence ist ausgeschaltet. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Apple's model is not ready yet. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apples Modell ist noch nicht bereit. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Cleanup with Apple's model needs macOS 26 or later. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bereinigung mit Apples Modell braucht macOS 26 oder neuer. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "“Local only” is on and no cleanup on this Mac is chosen. The text is unedited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Nur lokal“ ist an und keine Bereinigung auf diesem Mac gewählt. Der Text ist unbearbeitet."
+          }
+        }
+      }
+    },
+    "Basic cleanup (Apple Intelligence)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfache Bereinigung (Apple Intelligence)"
+          }
+        }
+      }
+    },
+    "Apple's model, nothing to download. Simpler: it changes less and misses more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apples Modell, kein Download. Einfacher: Es ändert weniger und übersieht mehr."
+          }
+        }
+      }
+    },
+    "Switched off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeschaltet"
+          }
+        }
+      }
+    },
+    "Not ready yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht bereit"
+          }
+        }
+      }
+    },
+    "Not supported on this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac nicht unterstützt"
+          }
+        }
+      }
+    },
+    "Needs macOS 26 or later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braucht macOS 26 oder neuer"
+          }
+        }
+      }
+    },
+    "Local only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur lokal"
+          }
+        }
+      }
+    },
+    "Nothing you dictate is sent anywhere. Writing and quick actions are off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts, was du diktierst, wird irgendwohin gesendet. Schreiben und Quick Actions sind aus."
+          }
+        }
+      }
+    },
+    "Choose a cleanup on this Mac above. Until then, text is inserted as recognised.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle oben eine Bereinigung auf diesem Mac. Bis dahin wird der Text so eingefügt, wie er erkannt wurde."
+          }
+        }
+      }
+    },
+    "Removes filler words and fixes punctuation. A mode can name its own cleanup. Writing (replies, rewrites, texts from an instruction) and quick actions always need Claude.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt Füllwörter und korrigiert die Zeichensetzung. Ein Modus kann eine eigene Bereinigung nennen. Schreiben (Antworten, Umformulierungen, Texte aus einer Anweisung) und Quick Actions brauchen immer Claude."
+          }
+        }
+      }
+    },
+    "%@ by Alibaba Cloud (%@), Apache 2.0 licence. Converted for this Mac by baseloop: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ von Alibaba Cloud (%2$@), Apache-2.0-Lizenz. Für diesen Mac konvertiert von baseloop: %3$@"
+          }
+        }
+      }
+    },
+    "Keeps your wording, in German and English. Downloaded once.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behält deine Formulierung, auf Deutsch und Englisch. Wird einmal geladen."
+          }
+        }
+      }
+    },
+    "This Mac has less than 16 GB of memory. The basic cleanup by Apple suits it better.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac hat weniger als 16 GB Arbeitsspeicher. Die einfache Bereinigung von Apple passt besser."
+          }
+        }
+      }
+    },
+    "Delete the cleanup model?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereinigungsmodell löschen?"
+          }
+        }
+      }
+    },
+    "Dictations are inserted as recognised until it is downloaded again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktate werden so eingefügt, wie sie erkannt wurden, bis es wieder geladen ist."
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen"
+          }
+        }
+      }
+    },
+    "Downloaded": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geladen"
+          }
+        }
+      }
+    },
+    "Nothing you say leaves this Mac. Selected text and the clipboard are not used.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts, was du sagst, verlässt diesen Mac. Markierter Text und die Zwischenablage werden nicht verwendet."
           }
         }
       }

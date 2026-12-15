@@ -13,7 +13,6 @@ criteria. Order and scope may change.
 
 - [ ] Agent announcements: spoken status for coding agent sessions (#5)
 - [ ] Voice replies to coding agent sessions (#6)
-- [ ] Local-only mode: cleanup on the device, no API key required (#7)
 - [ ] Additional cleanup providers: OpenAI and OpenAI-compatible endpoints (#11)
 
 ## Later

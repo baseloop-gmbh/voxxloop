@@ -12,8 +12,11 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// one mode and wins over the browser's own mode.
     var websites: [String] = []
     var insertion: InsertionMethod
-    /// Whether Claude cleans up the transcript.
+    /// Whether the transcript is cleaned up.
     var polish: Bool
+    /// Where this mode is cleaned up (SPEC section 5, Backends); `nil` for the backend
+    /// in the Cleanup settings. Changing it changes nothing else about the mode.
+    var cleanupBackend: CleanupBackend?
     /// How to clean up, added to the fixed rules.
     var instructions: String
     var contextUse: ContextUse
@@ -23,7 +26,7 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// A text the user wrote in that style, for tone and form only.
     var example = ""
     /// The model for writing in this mode (SPEC section 4, Writing model); empty for the
-    /// one in the Claude settings.
+    /// one in the Cleanup settings.
     var writingModel = ""
     /// The language Claude writes the text in: a language code, or `sameAsInput` for the
     /// language that was spoken.
@@ -152,7 +155,7 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
 extension Mode {
     private enum CodingKeys: String, CodingKey {
         case id, name, bundleIDs, websites, insertion, polish, instructions, contextUse, style, example, writingModel
-        case outputLanguage
+        case outputLanguage, cleanupBackend
     }
 
     /// Fields added after the first release are optional, so modes saved by an older
@@ -175,5 +178,8 @@ extension Mode {
         example = try container.decodeIfPresent(String.self, forKey: .example) ?? ""
         writingModel = try container.decodeIfPresent(String.self, forKey: .writingModel) ?? ""
         outputLanguage = try container.decodeIfPresent(String.self, forKey: .outputLanguage) ?? Mode.sameAsInput
+        // A backend this version does not know is the backend from the settings.
+        cleanupBackend = (try? container.decodeIfPresent(String.self, forKey: .cleanupBackend))
+            .flatMap { $0 }.flatMap(CleanupBackend.init(rawValue:))
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Settings for cleanup with Claude: on or off, the API key (Keychain only) and the model.
-struct CleanupSection: View {
+/// Settings for Claude: the API key (Keychain only), the models and a test of both.
+struct ClaudeSection: View {
     let cleanup: CleanupSettings
     let apiKeys: any APIKeyStore
     let polisher: ClaudePolisher
@@ -21,10 +21,6 @@ struct CleanupSection: View {
         @Bindable var cleanup = cleanup
 
         Section {
-            Toggle("Clean up with Claude", isOn: $cleanup.isEnabled)
-            Toggle("Show changes after dictating", isOn: $cleanup.showsChanges)
-                .disabled(!cleanup.isEnabled)
-
             if let storedKey {
                 LabeledContent("API Key") {
                     HStack {
@@ -64,7 +60,8 @@ struct CleanupSection: View {
             if storedKey != nil {
                 LabeledContent {
                     Button("Test") { runCheck() }
-                        .disabled(checkResult == .running)
+                        // The test sends a sentence to the API.
+                        .disabled(checkResult == .running || cleanup.isLocalOnly)
                 } label: {
                     checkLabel
                 }
@@ -73,10 +70,10 @@ struct CleanupSection: View {
                 Text(keyError).foregroundStyle(.red)
             }
         } header: {
-            Text("Cleanup")
+            Text("Claude")
         } footer: {
             Text(
-                "Removes filler words and fixes punctuation. Writing (replies, rewrites, texts from an instruction) can use a larger model; a mode can name its own. The transcript is sent to the Anthropic API and billed to your API key. The key is stored in your Keychain."
+                "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Writing can use a larger model; a mode can name its own. The key is stored in your Keychain."
             )
             .settingsFooter()
         }

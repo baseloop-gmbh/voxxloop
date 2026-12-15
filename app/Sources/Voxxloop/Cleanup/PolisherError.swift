@@ -11,6 +11,10 @@ enum PolisherError: Error, Equatable, LocalizedError {
     case timedOut
     /// Refused, cut off at the token limit, empty, or not understood.
     case unusableResponse
+    /// The model on this Mac is missing or could not be loaded.
+    case modelUnavailable
+    /// The request would have gone to the API while "local only" is on. Nothing was sent.
+    case blockedByLocalOnly
 
     var errorDescription: String? {
         switch self {
@@ -30,6 +34,10 @@ enum PolisherError: Error, Equatable, LocalizedError {
             String(localized: "Cleanup took too long. The text is unedited.")
         case .unusableResponse:
             String(localized: "Cleanup failed. The text is unedited.")
+        case .modelUnavailable:
+            String(localized: "The cleanup model on this Mac could not be used. The text is unedited.")
+        case .blockedByLocalOnly:
+            String(localized: "“Local only” is on, so nothing was sent. The text is unedited.")
         }
     }
 }

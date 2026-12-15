@@ -6,5 +6,5 @@ protocol Transcriber: Sendable {
 
     /// Transcribes 16 kHz mono float samples. `hints` are terms the model should
     /// expect, passed as a prompt where the engine supports it.
-    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> String
+    func transcribe(_ audio: [Float], language: Language?, hints: [String]) async throws -> Transcription
 }

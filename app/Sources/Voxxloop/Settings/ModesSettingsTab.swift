@@ -3,6 +3,7 @@ import SwiftUI
 /// The list of modes on the left, the selected mode on the right.
 struct ModesSettingsTab: View {
     let store: ModeStore
+    let cleanup: CleanupSettings
 
     @State private var selection: Mode.ID? = Mode.defaultID
     @State private var isConfirmingDelete = false
@@ -10,8 +11,7 @@ struct ModesSettingsTab: View {
     var body: some View {
         SettingsListDetail(selection: $selection) {
             ForEach(store.modes) { mode in
-                Text(mode.name)
-                    .lineLimit(1)
+                ModeListRow(mode: mode, backend: mode.polish && cleanup.isEnabled ? cleanup.backend(for: mode) : nil)
                     .tag(mode.id)
             }
         } buttons: {
@@ -31,7 +31,7 @@ struct ModesSettingsTab: View {
             Spacer()
         } detail: {
             if let id = selectedMode?.id {
-                ModeDetailView(mode: binding(for: id))
+                ModeDetailView(mode: binding(for: id), cleanup: cleanup)
                     .id(id)
             } else {
                 Text("Select a mode.")

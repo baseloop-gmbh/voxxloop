@@ -108,6 +108,30 @@ struct ModeTests {
         #expect(modes.first?.example == "")
     }
 
+    @Test func modesSavedBeforeBackendsExistedUseTheBackendInTheSettings() throws {
+        let old =
+            #"[{"id":"default","name":"Default","bundleIDs":[],"insertion":"paste","polish":true,"instructions":"Tidy.","contextUse":"instruction"}]"#
+        let modes = try JSONDecoder().decode([Mode].self, from: Data(old.utf8))
+        #expect(modes.first?.cleanupBackend == nil)
+        #expect(Mode.builtIn.allSatisfy { $0.cleanupBackend == nil })
+    }
+
+    @Test func aModeKeepsItsOwnBackend() throws {
+        var mode = Mode.message
+        mode.cleanupBackend = .localMLX
+        let data = try JSONEncoder().encode(mode)
+        #expect(String(decoding: data, as: UTF8.self).contains(#""cleanupBackend":"local-mlx""#))
+        #expect(try JSONDecoder().decode(Mode.self, from: data) == mode)
+    }
+
+    @Test func aBackendThisVersionDoesNotKnowIsIgnored() throws {
+        let later =
+            #"{"id":"default","name":"Default","bundleIDs":[],"insertion":"paste","polish":true,"cleanupBackend":"some-later-backend","instructions":"Tidy.","contextUse":"instruction"}"#
+        let mode = try JSONDecoder().decode(Mode.self, from: Data(later.utf8))
+        #expect(mode.cleanupBackend == nil)
+        #expect(mode.instructions == "Tidy.")
+    }
+
     @Test func styleSurvivesARestart() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "modes-\(UUID()).json")
         defer { try? FileManager.default.removeItem(at: url) }

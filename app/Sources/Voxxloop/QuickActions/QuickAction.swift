@@ -15,7 +15,7 @@ struct QuickAction: Codable, Equatable, Hashable, Sendable, Identifiable {
     var shortcut: ActionShortcut?
     var output = QuickActionOutput.replaceSelection
     var apply = QuickActionApply.directly
-    /// The model for this action; empty for the writing model in the Claude settings.
+    /// The model for this action; empty for the writing model in the Cleanup settings.
     var model = ""
     /// Language codes, for a translation. Two: the language of the selection is detected
     /// and the text is translated into the other one. One: always into that language.

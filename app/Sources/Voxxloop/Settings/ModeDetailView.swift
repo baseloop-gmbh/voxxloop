@@ -3,6 +3,14 @@ import SwiftUI
 /// Everything about one mode: name, apps, how text is inserted and how it is cleaned up.
 struct ModeDetailView: View {
     @Binding var mode: Mode
+    let cleanup: CleanupSettings
+
+    /// The backend that cleans up in this mode, with "local only" applied; `nil` if
+    /// that leaves none.
+    private var backend: CleanupBackend? { cleanup.backend(for: mode) }
+
+    /// Cleaned up on this Mac, or not at all: nothing in this mode reaches Claude.
+    private var staysOnThisMac: Bool { backend?.isLocal ?? true }
 
     var body: some View {
         Form {
@@ -49,7 +57,24 @@ struct ModeDetailView: View {
             }
 
             Section {
-                Toggle("Clean up with Claude", isOn: $mode.polish)
+                Toggle("Clean up dictations", isOn: $mode.polish)
+                Picker("Cleaned up by", selection: $mode.cleanupBackend) {
+                    Text("As in Cleanup settings").tag(CleanupBackend?.none)
+                    Divider()
+                    ForEach(CleanupBackend.allCases) { backend in
+                        Text(verbatim: backend.title).tag(CleanupBackend?.some(backend))
+                    }
+                }
+                .disabled(!mode.polish)
+                if mode.polish {
+                    LabeledContent("Processed") {
+                        if let backend {
+                            Label(backend.location, systemImage: backend.locationSymbol)
+                        } else {
+                            Text("Not cleaned up while “Local only” is on")
+                        }
+                    }
+                }
                 TextEditor(text: $mode.instructions)
                     .font(.body)
                     .frame(height: 110)
@@ -60,23 +85,29 @@ struct ModeDetailView: View {
                 Text("Cleanup")
             } footer: {
                 Text(
-                    "Instructions for Claude, added to the fixed rules. Without selected text, what you say is never answered or carried out, unless you use the write shortcut."
+                    "Instructions for cleanup, added to the fixed rules. Without selected text, what you say is never answered or carried out, unless you use the write shortcut."
                 )
                 .settingsFooter()
             }
 
             Section {
-                TextField("Model for writing", text: $mode.writingModel, prompt: Text("As in Claude settings"))
+                TextField("Model for writing", text: $mode.writingModel, prompt: Text("As in Cleanup settings"))
+                    .disabled(staysOnThisMac)
             } header: {
                 Text("Writing")
             } footer: {
-                Text(
-                    "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails. Empty uses the model from the Claude settings."
-                )
-                .settingsFooter()
+                if staysOnThisMac {
+                    Text("Writing needs Claude. In this mode nothing is sent to Claude, so the write shortcut is off.")
+                        .settingsFooter()
+                } else {
+                    Text(
+                        "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails. Empty uses the model from the Cleanup settings."
+                    )
+                    .settingsFooter()
+                }
             }
 
-            if mode.polish {
+            if mode.polish, !staysOnThisMac {
                 Section {
                     Picker("Output language", selection: $mode.outputLanguage) {
                         Text("As spoken").tag(Mode.sameAsInput)

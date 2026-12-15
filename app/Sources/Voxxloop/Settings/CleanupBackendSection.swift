@@ -1,0 +1,41 @@
+import SwiftUI
+
+/// Whether dictations are cleaned up, by what, and whether anything may leave this Mac.
+struct CleanupBackendSection: View {
+    let cleanup: CleanupSettings
+
+    var body: some View {
+        @Bindable var cleanup = cleanup
+
+        Section {
+            Toggle("Clean up dictations", isOn: $cleanup.isEnabled)
+            Picker("Cleaned up by", selection: $cleanup.backend) {
+                ForEach(CleanupBackend.allCases) { backend in
+                    Text(verbatim: backend.title).tag(backend)
+                }
+            }
+            .disabled(!cleanup.isEnabled)
+            Toggle("Show changes after dictating", isOn: $cleanup.showsChanges)
+                .disabled(!cleanup.isEnabled)
+            Toggle(isOn: $cleanup.isLocalOnly) {
+                Text("Local only")
+                Text("Nothing you dictate is sent anywhere. Writing and quick actions are off.")
+            }
+            if cleanup.isLocalOnly, cleanup.isEnabled, !cleanup.backend.isLocal {
+                Label(
+                    "Choose a cleanup on this Mac above. Until then, text is inserted as recognised.",
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .symbolRenderingMode(.multicolor)
+                .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Cleanup")
+        } footer: {
+            Text(
+                "Removes filler words and fixes punctuation. A mode can name its own cleanup. Writing (replies, rewrites, texts from an instruction) and quick actions always need Claude."
+            )
+            .settingsFooter()
+        }
+    }
+}

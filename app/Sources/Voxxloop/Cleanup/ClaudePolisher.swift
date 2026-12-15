@@ -26,6 +26,16 @@ final class ClaudePolisher: Polisher {
         return keyStore.read() == nil ? .noAPIKey : .ready
     }
 
+    /// Claude cleans up and writes in every mode.
+    @MainActor func availability(in mode: Mode, writing: Bool) -> PolisherAvailability {
+        availability
+    }
+
+    @MainActor func usesContext(in mode: Mode) -> Bool { true }
+
+    /// Nothing to load: the model is on the other end of the request.
+    func prepare(for mode: Mode) async {}
+
     func polish(_ polishRequest: PolishRequest) async throws -> PolishResult {
         guard let key = keyStore.read() else { throw PolisherError.noAPIKey }
         let model = await MainActor.run {
