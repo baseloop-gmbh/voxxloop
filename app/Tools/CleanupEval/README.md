@@ -8,8 +8,10 @@ counts.
 - **Your history.** Every dictation in `Application Support/voxxloop/history.jsonl` that
   has a transcript, with what Claude made of it at the time as the reference. An output
   counts as better when it is closer to Claude's text than the raw transcript is, by
-  words, and as worse when it is further away. Turn the history on in Settings and
-  dictate with Claude for a while to have something to measure against. This data is
+  words, and as worse when it is further away. Dictations that a model on this Mac cleaned up are left out, since
+  the history names the model; entries kept before it did count as Claude's. Turn the
+  history on in Settings and dictate with Claude for a while to have something to
+  measure against. This data is
   yours: it is read on this Mac, the outputs go to `build/cleanup-eval` (ignored by git),
   and none of it belongs in the repository or in an issue.
 - **Edge cases.** `edge-cases.json`, made up and part of the repository: a question, an
