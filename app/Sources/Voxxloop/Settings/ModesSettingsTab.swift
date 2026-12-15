@@ -9,22 +9,18 @@ struct ModesSettingsTab: View {
     @State private var isConfirmingDelete = false
 
     var body: some View {
-        SettingsListDetail(selection: $selection) {
+        SettingsListDetail(selection: $selection, order: store.modes.map(\.id)) {
             ForEach(store.modes) { mode in
                 ModeListRow(mode: mode, backend: mode.polish && cleanup.isEnabled ? cleanup.backend(for: mode) : nil)
-                    .tag(mode.id)
+                    .settingsListRow(isSelected: selection == mode.id) { selection = mode.id }
             }
         } buttons: {
-            Button {
+            Button("Add Mode", systemImage: "plus") {
                 selection = store.add().id
-            } label: {
-                Image(systemName: "plus").frame(width: 24, height: 22)
             }
             .help("Add Mode")
-            Button {
+            Button("Delete Mode", systemImage: "minus") {
                 isConfirmingDelete = true
-            } label: {
-                Image(systemName: "minus").frame(width: 24, height: 22)
             }
             .help("Delete Mode")
             .disabled(selectedMode?.isDefault ?? true)
@@ -35,7 +31,7 @@ struct ModesSettingsTab: View {
                     .id(id)
             } else {
                 Text("Select a mode.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(GlassColor.secondaryText)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }

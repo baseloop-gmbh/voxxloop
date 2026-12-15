@@ -7,34 +7,33 @@ struct CleanupModelRow: View {
     @State private var isConfirmingDelete = false
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: store.model?.name ?? "Qwen3.5 4B")
                 Text("Keeps your wording, in German and English. Downloaded once.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .glassSubtitle()
                 if !store.hasRecommendedMemory {
                     Text("This Mac has less than 16 GB of memory. The basic cleanup by Apple suits it better.")
                         .font(.callout)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(GlassColor.warning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if case .failed(let message) = store.state {
                     Text(verbatim: message)
                         .font(.callout)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(GlassColor.destructive)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer()
             Text(store.bytes, format: .byteCount(style: .file))
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GlassColor.secondaryText)
                 .monospacedDigit()
             trailing
-                .frame(minWidth: 110, alignment: .trailing)
+                .frame(minWidth: 96, alignment: .trailing)
         }
-        .padding(.vertical, 2)
+        .glassRow()
         .confirmationDialog("Delete the cleanup model?", isPresented: $isConfirmingDelete) {
             Button("Delete", role: .destructive, action: store.delete)
         } message: {
@@ -46,21 +45,19 @@ struct CleanupModelRow: View {
     private var trailing: some View {
         switch store.state {
         case .ready:
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 Label("Downloaded", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(GlassColor.positive)
                 Button("Delete", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
+                    .buttonStyle(GlassIconButtonStyle())
                     .help(String(localized: "Delete"))
             }
         case .downloading(let fraction):
-            HStack(spacing: 6) {
-                ProgressView(value: fraction)
+            HStack(spacing: 8) {
+                GlassProgressBar(value: fraction)
                     .frame(width: 80)
-                Button("Stop", systemImage: "xmark.circle.fill", action: store.cancelDownload)
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
+                Button("Stop", systemImage: "xmark", action: store.cancelDownload)
+                    .buttonStyle(GlassIconButtonStyle())
                     .help(String(localized: "Stop"))
             }
         case .notDownloaded:

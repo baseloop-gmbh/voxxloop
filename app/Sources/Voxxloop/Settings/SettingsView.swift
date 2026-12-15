@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The settings window: a sidebar with the brand header and the pages, and the selected
-/// page on the right, as planned in docs/UI.md.
+/// The settings window: glass over the desktop, with the sidebar as a floating capsule
+/// on the left and the selected page on the right, as planned in docs/UI.md.
 struct SettingsView: View {
     let hotkey: HotkeyMonitor
     let controller: DictationController
@@ -24,27 +24,39 @@ struct SettingsView: View {
     /// The page shown first. Set by the snapshot tests to render another one.
     @State var tab: SettingsTab = .general
 
-    /// The height of the page title, which sits level with the window buttons.
-    private static let titleHeight: CGFloat = 52
+    /// The height of the page title above every page.
+    private static let titleHeight: CGFloat = 66
+    private static let height = SettingsPage.height + titleHeight
+
+    /// The height of the title bar, which the content reaches under; a usual one until the
+    /// window is measured.
+    @State private var titleBarHeight: CGFloat = 52
 
     var body: some View {
         HStack(spacing: 0) {
             SettingsSidebar(
                 selection: $tab, status: controller.transcriberStatus, modelName: speechModels.selected.name)
-            Divider()
             VStack(alignment: .leading, spacing: 0) {
                 Text(tab.title)
-                    .font(.title2.weight(.semibold))
-                    .padding(.horizontal, SettingsPage.margin + SettingsPage.rowInset)
+                    .font(.system(size: 22, weight: .bold))
+                    .padding(.horizontal, SettingsPage.margin + 4)
                     .frame(height: Self.titleHeight, alignment: .bottom)
+                    .accessibilityAddTraits(.isHeader)
                 page
+                    // A scroll view next to the title bar draws its content under it, which
+                    // is where the page title stands.
+                    .clipped()
             }
-            .background(Color(nsColor: .windowBackgroundColor))
         }
+        .frame(height: Self.height)
         .ignoresSafeArea(edges: .top)
-        .frame(height: SettingsPage.height + Self.titleHeight)
-        .tint(Color(nsColor: BrandColor.blue))
-        .background(SettingsWindowChrome())
+        // The window adds its title bar to the height of its content.
+        .frame(height: Self.height - titleBarHeight)
+        .foregroundStyle(GlassColor.text)
+        .tint(GlassColor.blue)
+        .background(GlassWindowBackground())
+        .background(SettingsWindowChrome { titleBarHeight = $0 })
+        .settingsTitleBarHidden()
     }
 
     @ViewBuilder private var page: some View {

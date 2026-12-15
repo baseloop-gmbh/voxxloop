@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// A word difference as text to show: what was taken out struck through, what was put in
@@ -5,7 +6,11 @@ import SwiftUI
 enum ChangesText {
     /// Removed words, struck through. Differs from the blue of added words in lightness
     /// too, not only in hue.
-    static let removedColor = Color(red: 0.85, green: 0.42, blue: 0.12)
+    static let removedColor = GlassColor.dynamic(
+        light: NSColor(srgbRed: 0.74, green: 0.33, blue: 0.04, alpha: 1),
+        dark: NSColor(srgbRed: 1, green: 0.64, blue: 0.38, alpha: 1))
+    /// Added words: the brand blue, deep on white glass and light on dark glass.
+    static let addedColor = GlassColor.blueText
 
     /// The text before the change, with what was taken out marked.
     static func before(_ segments: [WordDiff.Segment]) -> AttributedString {
@@ -27,9 +32,11 @@ enum ChangesText {
                 break
             case .removed:
                 part.foregroundColor = removedColor
+                part.backgroundColor = removedColor.opacity(0.16)
                 part.strikethroughStyle = .single
             case .added:
-                part.foregroundColor = Color(nsColor: BrandColor.blue)
+                part.foregroundColor = addedColor
+                part.backgroundColor = GlassColor.blue.opacity(0.22)
             }
             result += part
         }

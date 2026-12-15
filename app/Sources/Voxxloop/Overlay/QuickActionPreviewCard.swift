@@ -4,6 +4,7 @@ import SwiftUI
 /// buttons that decide what happens with it. Nothing in the app changes before Apply.
 struct QuickActionPreviewCard: View {
     static let width: CGFloat = 520
+    static let cornerRadius: CGFloat = 24
 
     let session: QuickActionSession
     /// A correction is being recorded.
@@ -27,7 +28,7 @@ struct QuickActionPreviewCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            QuickActionCardHeader(name: session.action.name, detail: session.direction?.label) {
+            QuickActionCardHeader(name: session.action.name, detail: session.direction?.label, isBusy: isBusy) {
                 Group {
                     if session.versions.count > 1 {
                         Text("Version \(session.shown + 1)")
@@ -35,19 +36,21 @@ struct QuickActionPreviewCard: View {
                         Text("Preview")
                     }
                 }
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12))
+                .foregroundStyle(GlassColor.secondaryText)
             }
             if session.versions.count > 1 {
                 versions
             }
             ScrollView {
                 Text(session.current?.text ?? "")
-                    .font(.system(size: 13))
-                    .lineSpacing(2)
+                    .font(.system(size: 13.5))
+                    .lineSpacing(3)
+                    .foregroundStyle(GlassColor.text)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 2)
                     .padding(.bottom, 4)
             }
             .frame(maxHeight: 230)
@@ -55,7 +58,7 @@ struct QuickActionPreviewCard: View {
             footer
         }
         .frame(width: Self.width)
-        .overlaySurface(RoundedRectangle(cornerRadius: 18, style: .continuous), isCard: true)
+        .overlaySurface(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous), kind: .card)
     }
 
     /// While a correction is recorded, the same button ends the recording.
@@ -69,30 +72,32 @@ struct QuickActionPreviewCard: View {
                 ForEach(Array(session.versions.enumerated()), id: \.element.id) { index, version in
                     Button(QuickActionLabel.chip(for: version)) { onSelect(index) }
                         .buttonStyle(
-                            OverlayPillButtonStyle(kind: index == session.shown ? .active : .quiet, height: 21))
+                            OverlayPillButtonStyle(kind: index == session.shown ? .active : .quiet, height: 22))
                 }
             }
             .padding(.horizontal, 14)
+            // Room for the glow of the version shown.
+            .padding(.vertical, 5)
         }
-        .padding(.bottom, 9)
+        .padding(.bottom, 5)
         .disabled(isListening || isBusy)
     }
 
     private var footer: some View {
         HStack(spacing: 6) {
             Button("Discard", action: onDiscard)
-                .buttonStyle(OverlayPillButtonStyle(height: 25))
+                .buttonStyle(OverlayPillButtonStyle())
             Spacer()
-            HStack(spacing: 1) {
+            HStack(spacing: 2) {
                 Button("Again", action: onAgain)
-                    .buttonStyle(OverlayPillButtonStyle(height: 25))
+                    .buttonStyle(OverlayPillButtonStyle())
                 if hasOtherActions {
                     Button(action: onAgainMenu) {
                         Image(systemName: "chevron.up")
                             .font(.system(size: 9, weight: .semibold))
                             .padding(.horizontal, -4)
                     }
-                    .buttonStyle(OverlayPillButtonStyle(kind: againMenuOpen ? .active : .quiet, height: 25))
+                    .buttonStyle(OverlayPillButtonStyle(kind: againMenuOpen ? .active : .quiet))
                     .accessibilityLabel(Text("Other actions"))
                 }
             }
@@ -101,15 +106,15 @@ struct QuickActionPreviewCard: View {
                 Button(action: onRefine) {
                     Label(refineTitle, systemImage: "mic.fill")
                 }
-                .buttonStyle(OverlayPillButtonStyle(kind: isListening ? .active : .quiet, height: 25))
+                .buttonStyle(OverlayPillButtonStyle(kind: isListening ? .active : .quiet))
                 .disabled(isBusy)
             }
             Button(applyTitle, action: onApply)
-                .buttonStyle(OverlayPillButtonStyle(kind: .prominent, height: 25))
+                .buttonStyle(OverlayPillButtonStyle(kind: .prominent))
                 .disabled(isListening || isBusy)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 12)
         .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.bottom, 12)
     }
 }

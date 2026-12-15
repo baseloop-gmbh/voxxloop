@@ -32,8 +32,16 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
   (⌃⌥D) closes and opens the comparison; Settings > Cleanup has a switch for showing it by
   itself. The menu has Show Changes of Last Dictation, and an entry in the history can
   show the difference too. When cleanup found nothing to change, the overlay says so.
-- Changes after a quick action shows the text before and after next to each other, like
-  the comparison after a dictation.
+- New look: the settings window and the overlay are made of glass in the brand blue, in
+  the light and the dark appearance. The sidebar floats in the window and shows at its
+  bottom whether the speech model is ready. In the overlay a light runs around the loop
+  while the app works, and the capsule turns red when something failed. With "Reduce
+  transparency" on in macOS the layers are solid.
+- Vocabulary hints are tags: type a word and press Return to add it, click its x to
+  remove it. The apps and websites of a mode are tags too.
+- Changes after a quick action shows one text with the words taken out struck through and
+  the words put in marked. A translation shows the text before and after next to each
+  other.
 - When Claude's cleanup comes back much longer than what you said and is discarded, the
   overlay now says that the text is unedited.
 - Cleanup is told never to drop a negation ("not", "nicht", "kein").

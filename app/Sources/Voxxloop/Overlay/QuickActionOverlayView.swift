@@ -19,6 +19,9 @@ struct QuickActionOverlayView: View {
                     buttons: QuickActionLabel.buttons(for: controller.state),
                     card: controller.card,
                     hasOtherActions: !controller.otherActions.isEmpty,
+                    showsOrb: !showsCard,
+                    isBusy: controller.state == .running || controller.state == .inserting,
+                    isFailure: isFailure,
                     onButton: press,
                     onAgainMenu: { controller.toggleAgainMenu() })
             }
@@ -31,7 +34,7 @@ struct QuickActionOverlayView: View {
             onSize(size)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .tint(Color(nsColor: BrandColor.blue))
+        .tint(GlassColor.blue)
     }
 
     @ViewBuilder private var card: some View {
@@ -74,6 +77,18 @@ struct QuickActionOverlayView: View {
                 }
             }
         }
+    }
+
+    /// Whether a card with a header stands above the capsule. It has the orb then, and
+    /// the capsule under it is text and buttons only.
+    private var showsCard: Bool {
+        guard let session = controller.session else { return false }
+        return showsPreview(session) || (controller.card == .changes && session.appliedVersion != nil)
+    }
+
+    private var isFailure: Bool {
+        if case .failed = controller.state { return true }
+        return false
     }
 
     /// The preview stays up while a correction is recorded and while another version is

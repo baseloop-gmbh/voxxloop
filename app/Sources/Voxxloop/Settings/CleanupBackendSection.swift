@@ -7,9 +7,9 @@ struct CleanupBackendSection: View {
     var body: some View {
         @Bindable var cleanup = cleanup
 
-        Section {
+        GlassSection {
             Toggle("Clean up dictations", isOn: $cleanup.isEnabled)
-            Picker("Cleaned up by", selection: $cleanup.backend) {
+            GlassPicker("Cleaned up by", selection: $cleanup.backend) {
                 ForEach(CleanupBackend.allCases) { backend in
                     Text(verbatim: backend.title).tag(backend)
                 }
@@ -20,6 +20,7 @@ struct CleanupBackendSection: View {
             Toggle(isOn: $cleanup.isLocalOnly) {
                 Text("Local only")
                 Text("Nothing you dictate or select is sent anywhere. Writing is off; quick actions run on this Mac.")
+                    .glassSubtitle()
             }
             if cleanup.isLocalOnly, cleanup.isEnabled, !cleanup.backend.isLocal {
                 Label(
@@ -27,7 +28,8 @@ struct CleanupBackendSection: View {
                     systemImage: "exclamationmark.triangle.fill"
                 )
                 .symbolRenderingMode(.multicolor)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GlassColor.secondaryText)
+                .glassRow()
             }
         } header: {
             Text("Cleanup")

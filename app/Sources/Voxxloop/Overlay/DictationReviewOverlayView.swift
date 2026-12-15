@@ -20,6 +20,7 @@ struct DictationReviewOverlayView: View {
                     text: text,
                     buttons: DictationReviewLabel.buttons(for: controller.state, canExchange: controller.canExchange),
                     card: controller.showsChanges ? .changes : nil,
+                    showsOrb: !controller.showsChanges,
                     onButton: press)
             }
         }
@@ -31,7 +32,7 @@ struct DictationReviewOverlayView: View {
             onSize(size)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .tint(Color(nsColor: BrandColor.blue))
+        .tint(GlassColor.blue)
     }
 
     private func press(_ button: QuickActionButton) {

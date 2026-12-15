@@ -5,8 +5,8 @@ struct SpeechModelSettingsTab: View {
     let controller: DictationController
 
     var body: some View {
-        Form {
-            Section {
+        GlassForm {
+            GlassSection {
                 ForEach(SpeechModel.all) { model in
                     SpeechModelRow(
                         model: model,
@@ -22,7 +22,7 @@ struct SpeechModelSettingsTab: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if case .failed(let message) = controller.transcriberStatus {
-                        Text(message).foregroundStyle(.red)
+                        Text(message).foregroundStyle(GlassColor.destructive)
                     }
                     Text(
                         "Models are downloaded once and run on this Mac. While a model loads, dictation waits."
@@ -31,22 +31,19 @@ struct SpeechModelSettingsTab: View {
                 .settingsFooter()
             }
 
-            Section("Storage") {
+            GlassSection("Storage") {
                 LabeledContent("Location") {
-                    HStack {
+                    HStack(spacing: 10) {
                         Text(verbatim: models.storageDirectory.path(percentEncoded: false).abbreviatingHome)
                             .lineLimit(1)
                             .truncationMode(.middle)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(GlassColor.secondaryText)
                         Button("Show in Finder", action: models.showInFinder)
                     }
                 }
             }
         }
-        .formStyle(.grouped)
-        .scrollDisabled(true)
         .settingsPage()
-        .fixedSize(horizontal: false, vertical: true)
         .onAppear { models.refresh() }
     }
 

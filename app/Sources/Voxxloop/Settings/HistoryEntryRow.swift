@@ -11,8 +11,8 @@ struct HistoryEntryRow: View {
     @State private var showsChanges = false
 
     var body: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 4) {
                     Text(entry.date.formatted(date: .abbreviated, time: .shortened))
                     if let mode = entry.modeName {
@@ -25,15 +25,15 @@ struct HistoryEntryRow: View {
                             .help("Cleaned up by this model")
                     }
                 }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12))
+                .foregroundStyle(GlassColor.secondaryText)
 
                 if let transcript = entry.transcript {
                     if showsChanges, let segments {
                         labelled("Changes", Text(ChangesText.attributed(segments)))
                     } else {
                         labelled("Spoken", Text(transcript))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(GlassColor.secondaryText)
                         labelled("Cleaned Up", Text(entry.text))
                     }
                 } else {
@@ -43,24 +43,22 @@ struct HistoryEntryRow: View {
                 }
             }
             VStack(spacing: 8) {
-                Button {
+                Button("Copy", systemImage: "doc.on.doc") {
                     ClipboardFallback.leave(entry.text, on: .general)
-                } label: {
-                    Image(systemName: "doc.on.doc")
                 }
+                .buttonStyle(GlassIconButtonStyle())
                 .help("Copy")
                 if canShowChanges {
-                    Button {
+                    Button("Changes", systemImage: "plusminus") {
                         showsChanges.toggle()
-                    } label: {
-                        Image(systemName: showsChanges ? "plusminus.circle.fill" : "plusminus.circle")
                     }
+                    .buttonStyle(GlassIconButtonStyle(isActive: showsChanges))
                     .help("Changes")
-                    .accessibilityLabel(Text("Changes"))
                 }
             }
-            .buttonStyle(.borderless)
         }
+        .padding(.vertical, 5)
+        .glassRow()
         .task(id: entry.id) {
             // Once per row, not with every redraw of the list.
             guard let transcript = entry.transcript else { return }
@@ -75,13 +73,17 @@ struct HistoryEntryRow: View {
     }
 
     private func labelled(_ label: LocalizedStringKey, _ text: Text) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(label)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12))
+                .foregroundStyle(GlassColor.secondaryText)
+                .frame(width: Self.labelWidth, alignment: .leading)
             text
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+
+    /// Wide enough for "Cleaned Up" and "Gesprochen".
+    private static let labelWidth: CGFloat = 78
 }

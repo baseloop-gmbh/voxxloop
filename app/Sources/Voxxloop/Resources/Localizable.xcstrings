@@ -1124,12 +1124,12 @@
         }
       }
     },
-    "One term per line. Names and technical terms the speech model and Claude should spell exactly like this. Short lists work best.": {
+    "Names and technical terms the speech model and Claude should spell exactly like this. Short lists work best.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Begriff pro Zeile. Namen und Fachbegriffe, die das Sprachmodell und Claude genau so schreiben sollen. Kurze Listen funktionieren am besten."
+            "value": "Namen und Fachbegriffe, die das Sprachmodell und Claude genau so schreiben sollen. Kurze Listen funktionieren am besten."
           }
         }
       }
@@ -1270,6 +1270,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apps"
+          }
+        }
+      }
+    },
+    "Add a word…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wort hinzufügen …"
           }
         }
       }

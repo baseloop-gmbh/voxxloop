@@ -6,25 +6,26 @@ struct ModeWebsitesSection: View {
     @State private var draft = ""
 
     var body: some View {
-        Section {
-            ForEach(websites, id: \.self) { website in
-                HStack {
-                    Text(verbatim: website)
-                    Spacer()
-                    Button("Remove", systemImage: "minus.circle") {
-                        websites.removeAll { $0 == website }
+        GlassSection {
+            if !websites.isEmpty {
+                FlowLayout {
+                    ForEach(websites, id: \.self) { website in
+                        GlassTag(website) {
+                            websites.removeAll { $0 == website }
+                        }
                     }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
                 }
+                .glassRow()
             }
             HStack {
                 TextField("Website", text: $draft, prompt: Text("Add a website, such as app.slack.com"))
                     .labelsHidden()
+                    .textFieldStyle(.plain)
                     .onSubmit(add)
                 Button("Add", action: add)
                     .disabled(WebsiteHost.normalized(draft) == nil)
             }
+            .glassRow()
         } header: {
             Text("Websites")
         } footer: {

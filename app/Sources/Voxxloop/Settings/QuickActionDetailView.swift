@@ -17,18 +17,18 @@ struct QuickActionDetailView: View {
     var onReset: () -> Void = {}
 
     var body: some View {
-        Form {
-            Section {
-                TextField("Name", text: $action.name)
+        GlassForm(insets: SettingsPage.detailInsets) {
+            GlassSection {
+                GlassTextRow("Name", text: $action.name)
             } footer: {
                 Text("Select text, start a dictation and say the name to run the action by voice.")
                     .settingsFooter()
             }
-            Section {
+            GlassSection {
                 LabeledContent("Quick action key") {
                     if isDefault {
                         Text("Default action")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(GlassColor.secondaryText)
                     } else {
                         Button("Make Default", action: onMakeDefault)
                     }
@@ -37,16 +37,16 @@ struct QuickActionDetailView: View {
                     ShortcutRecorder(shortcut: shortcut)
                         .shortcutValidation(validate)
                 }
-                Picker("Output", selection: $action.output) {
+                GlassPicker("Output", selection: $action.output) {
                     Text("Replace selection").tag(QuickActionOutput.replaceSelection)
                     Text("Insert after selection").tag(QuickActionOutput.insertAfter)
                     Text("Copy to clipboard").tag(QuickActionOutput.copyToClipboard)
                 }
-                Picker("Apply", selection: $action.apply) {
+                GlassPicker("Apply", selection: $action.apply) {
                     Text("Directly").tag(QuickActionApply.directly)
                     Text("Preview first").tag(QuickActionApply.preview)
                 }
-                TextField("Model", text: $action.model, prompt: Text("As in Cleanup settings"))
+                GlassTextRow("Model", text: $action.model, prompt: Text("As in Cleanup settings"))
                     // A model ID of Claude's; the model on this Mac is the one there is.
                     .disabled(backend != .claude)
             } footer: {
@@ -56,13 +56,13 @@ struct QuickActionDetailView: View {
                 .settingsFooter()
             }
             if action.isTranslation {
-                Section {
-                    Picker("First language", selection: language(at: 0)) {
+                GlassSection {
+                    GlassPicker("First language", selection: language(at: 0)) {
                         ForEach(TextLanguage.all) { language in
                             Text(verbatim: language.name).tag(language.code)
                         }
                     }
-                    Picker("Second language", selection: language(at: 1)) {
+                    GlassPicker("Second language", selection: language(at: 1)) {
                         Text("None").tag("")
                         Divider()
                         ForEach(TextLanguage.all.filter { $0.code != action.languages.first }) { language in
@@ -76,13 +76,15 @@ struct QuickActionDetailView: View {
                         .settingsFooter()
                 }
             }
-            Section {
+            GlassSection {
                 TextEditor(text: $action.instruction)
                     .font(.body)
                     .frame(height: 110)
                     .scrollContentBackground(.hidden)
+                    .glassEditorRow()
                 if canReset {
                     Button("Reset to Original", action: onReset)
+                        .glassRow()
                 }
             } header: {
                 Text("Instruction")
@@ -91,7 +93,6 @@ struct QuickActionDetailView: View {
                     .settingsFooter()
             }
         }
-        .formStyle(.grouped)
     }
 
     /// Where quick actions run, as the Cleanup settings have it.

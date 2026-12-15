@@ -10,6 +10,7 @@ struct AppleIntelligenceRow: View {
         } label: {
             Text("Basic cleanup (Apple Intelligence)")
             Text("Apple's model, nothing to download. Simpler: it changes less and misses more.")
+                .glassSubtitle()
         }
     }
 
@@ -18,17 +19,17 @@ struct AppleIntelligenceRow: View {
         switch issue {
         case nil:
             Label("Ready", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+                .foregroundStyle(GlassColor.positive)
         case .notEnabled:
             hint("Switched off")
         case .modelNotReady:
             hint("Not ready yet")
         case .deviceNotEligible:
             Text("Not supported on this Mac")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GlassColor.secondaryText)
         case .needsNewerSystem:
             Text("Needs macOS 26 or later")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GlassColor.secondaryText)
         }
     }
 
@@ -36,7 +37,7 @@ struct AppleIntelligenceRow: View {
     private func hint(_ text: LocalizedStringKey) -> some View {
         HStack(spacing: 8) {
             Text(text)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GlassColor.secondaryText)
             Button("Open Settings…") {
                 if let url = AppleIntelligence.settingsURL { NSWorkspace.shared.open(url) }
             }

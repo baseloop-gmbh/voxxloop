@@ -1,9 +1,14 @@
 import SwiftUI
 
-/// The left side of the settings window: the brand header and the list of pages, on the
-/// sidebar material, reaching up under the transparent title bar.
+/// The left side of the settings window, a glass capsule that floats inside it: the
+/// brand header under the window buttons, the pages as pills, and the state of the
+/// speech model at the bottom.
 struct SettingsSidebar: View {
-    static let width: CGFloat = 220
+    static let width: CGFloat = 224
+    /// How far the capsule stands in from the edges of the window.
+    static let inset: CGFloat = 10
+    /// The room the window buttons take at the top of the capsule.
+    static let buttonsHeight: CGFloat = 46
 
     @Binding var selection: SettingsTab
     let status: TranscriberStatus
@@ -11,20 +16,23 @@ struct SettingsSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SettingsBrandHeader(status: status, modelName: modelName)
-                .padding(.top, 52)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-            VStack(spacing: 2) {
+            SettingsBrandHeader()
+                .padding(.top, Self.buttonsHeight)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 20)
+            VStack(spacing: 8) {
                 ForEach(SettingsTab.allCases) { tab in
                     SettingsSidebarRow(tab: tab, isSelected: selection == tab) { selection = tab }
                 }
             }
-            .padding(.horizontal, 10)
-            Spacer(minLength: 0)
+            .padding(.horizontal, 12)
+            Spacer(minLength: 12)
+            SettingsStatusCard(status: status, modelName: modelName)
+                .padding(12)
         }
         .frame(width: Self.width)
         .frame(maxHeight: .infinity)
-        .background(SidebarMaterial())
+        .background(SettingsSidebarSurface())
+        .padding([.leading, .vertical], Self.inset)
     }
 }

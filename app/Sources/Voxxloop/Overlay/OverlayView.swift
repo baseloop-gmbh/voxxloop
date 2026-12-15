@@ -19,7 +19,7 @@ struct OverlayView: View {
             }
 
             if let label = model.label {
-                OverlayLabelView(text: label)
+                OverlayLabelView(text: label, phase: model.phase)
                     .padding(.bottom, 28)
                     .transition(.opacity)
             }

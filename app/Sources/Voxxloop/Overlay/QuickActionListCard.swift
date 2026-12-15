@@ -6,7 +6,7 @@ import SwiftUI
 struct QuickActionListCard: View {
     /// With more actions than this the list scrolls.
     static let visibleRows = 12
-    static let rowHeight: CGFloat = 26
+    static let rowHeight: CGFloat = 34
 
     let actions: [QuickAction]
     /// The position of the highlighted action, if the keyboard moves through the list.
@@ -20,10 +20,11 @@ struct QuickActionListCard: View {
         VStack(alignment: .leading, spacing: 0) {
             if let header {
                 Text(header)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(GlassColor.secondaryText)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 4)
+                    .padding(.bottom, 6)
             }
             if actions.count > Self.visibleRows {
                 ScrollViewReader { proxy in
@@ -41,9 +42,9 @@ struct QuickActionListCard: View {
                 rows
             }
         }
-        .padding(5)
-        .frame(width: 290)
-        .overlaySurface(RoundedRectangle(cornerRadius: 12, style: .continuous), isCard: true)
+        .padding(8)
+        .frame(width: 300)
+        .overlaySurface(RoundedRectangle(cornerRadius: 24, style: .continuous), kind: .list)
     }
 
     private var rows: some View {
@@ -61,26 +62,44 @@ struct QuickActionListCard: View {
     }
 
     private func row(_ action: QuickAction, at index: Int) -> some View {
-        HStack(spacing: 8) {
+        let isHighlighted = index == highlighted
+        return HStack(spacing: 10) {
             if showsKeys {
-                // The digit that runs the action; the tenth and later have none.
+                // The digit that runs the action, in a glass dot; the tenth and later
+                // have none.
                 Text(verbatim: index < 9 ? "\(index + 1)" : "")
-                    .font(.system(size: 11, weight: .medium).monospacedDigit())
-                    .opacity(0.6)
-                    .frame(width: 10)
+                    .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(isHighlighted ? Color.white : GlassColor.text)
+                    .frame(width: 22, height: 22)
+                    .background(isHighlighted ? Self.highlightedDot : GlassColor.controlFill, in: Circle())
+                    .overlay {
+                        Circle().strokeBorder(isHighlighted ? Color.clear : GlassColor.controlStroke, lineWidth: 1)
+                    }
+                    .opacity(index < 9 ? 1 : 0)
             }
             Text(verbatim: action.name)
-                .font(.system(size: 13))
+                .font(.system(size: 13, weight: isHighlighted ? .semibold : .regular))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if showsKeys, let shortcut = action.shortcut {
                 Text(verbatim: shortcut.shortcut.description)
-                    .font(.system(size: 12))
-                    .opacity(0.6)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .padding(.horizontal, 8)
+                    .frame(height: 20)
+                    .background(Self.shortcutFill.opacity(isHighlighted ? 1 : 0), in: Capsule(style: .circular))
+                    .opacity(isHighlighted ? 0.75 : 0.6)
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.leading, showsKeys ? 6 : 12)
+        .padding(.trailing, 8)
         .frame(height: Self.rowHeight)
-        .contentShape(Rectangle())
+        .contentShape(Capsule(style: .circular))
     }
+
+    /// The dot of the highlighted row: brand blue on the white pill, white glass on the
+    /// blue one.
+    private static let highlightedDot = GlassColor.dynamic(
+        light: NSColor(white: 1, alpha: 0.28), dark: BrandColor.blue)
+    private static let shortcutFill = GlassColor.dynamic(
+        light: NSColor(white: 1, alpha: 0.3), dark: GlassColor.navy.withAlphaComponent(0.12))
 }

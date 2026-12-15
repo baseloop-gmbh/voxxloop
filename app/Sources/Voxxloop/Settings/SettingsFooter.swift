@@ -4,8 +4,8 @@ import SwiftUI
 struct SettingsFooter: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .font(.system(size: 12))
+            .foregroundStyle(GlassColor.secondaryText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
     }

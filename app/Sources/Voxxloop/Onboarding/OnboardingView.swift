@@ -125,13 +125,9 @@ struct OnboardingView: View {
             StepHeader(
                 symbol: "keyboard", title: "Your dictation key",
                 text: "Tap it to start, talk as long as you like, tap again to insert. Or hold it while you talk.")
-            Form {
+            GlassForm(scrolls: false, insets: Self.formInsets) {
                 DictationKeysSection(hotkey: hotkey)
             }
-            .formStyle(.grouped)
-            .scrollDisabled(true)
-            .scrollContentBackground(.hidden)
-            .padding(.horizontal, -20)
             if hotkey.isFnKeyEnabled {
                 Text(
                     "If macOS Dictation also starts with the 🌐 key, give it another shortcut in Keyboard settings, so the two do not collide."
@@ -149,8 +145,8 @@ struct OnboardingView: View {
                 text:
                     "Cleanup removes filler words and fixes punctuation before the text is inserted. Choose where it happens. Without it, the text is inserted as recognised."
             )
-            Form {
-                Section {
+            GlassForm(scrolls: false, insets: Self.formInsets) {
+                GlassSection {
                     Picker("Cleanup", selection: cleanupChoice) {
                         Text("Claude (API key)").tag(CleanupBackend?.some(.claude))
                         if cleanupModels.model != nil {
@@ -172,17 +168,13 @@ struct OnboardingView: View {
                 case .claude:
                     ClaudeSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher)
                 case .localMLX:
-                    Section {
+                    GlassSection {
                         CleanupModelRow(store: cleanupModels)
                     }
                 case .appleOnDevice, nil:
                     EmptyView()
                 }
             }
-            .formStyle(.grouped)
-            .scrollDisabled(true)
-            .scrollContentBackground(.hidden)
-            .padding(.horizontal, -20)
             if cleanupChoice.wrappedValue == .claude {
                 Link("Create an API key in the Anthropic Console", destination: Self.consoleURL)
             }
@@ -273,6 +265,9 @@ struct OnboardingView: View {
         }
         .padding(16)
     }
+
+    /// The sections of a guide page stand as wide as its text.
+    private static let formInsets = EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)
 
     private static let consoleURL: URL = {
         guard let url = URL(string: "https://console.anthropic.com/settings/keys") else {

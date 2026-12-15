@@ -13,25 +13,30 @@ struct ModeDetailView: View {
     private var staysOnThisMac: Bool { backend?.isLocal ?? true }
 
     var body: some View {
-        Form {
-            Section {
-                TextField("Name", text: $mode.name)
+        GlassForm(insets: SettingsPage.detailInsets) {
+            GlassSection {
+                GlassTextRow("Name", text: $mode.name)
             }
 
-            Section {
+            GlassSection {
                 if mode.isDefault {
                     Text("Used for every app without a mode of its own.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(GlassColor.secondaryText)
+                        .glassRow()
                 } else {
-                    ForEach(mode.bundleIDs, id: \.self) { bundleID in
-                        ModeAppRow(app: InstalledApp(bundleID: bundleID)) {
-                            mode.bundleIDs.removeAll { $0 == bundleID }
+                    FlowLayout {
+                        ForEach(mode.bundleIDs, id: \.self) { bundleID in
+                            ModeAppTag(app: InstalledApp(bundleID: bundleID)) {
+                                mode.bundleIDs.removeAll { $0 == bundleID }
+                            }
                         }
+                        Button("Add App…") {
+                            let chosen = InstalledApp.choose().filter { !mode.bundleIDs.contains($0) }
+                            mode.bundleIDs.append(contentsOf: chosen)
+                        }
+                        .buttonStyle(GlassButtonStyle(height: GlassTag<EmptyView>.height))
                     }
-                    Button("Add App…") {
-                        let chosen = InstalledApp.choose().filter { !mode.bundleIDs.contains($0) }
-                        mode.bundleIDs.append(contentsOf: chosen)
-                    }
+                    .glassRow()
                 }
             } header: {
                 Text("Apps")
@@ -46,8 +51,8 @@ struct ModeDetailView: View {
                 ModeWebsitesSection(websites: $mode.websites)
             }
 
-            Section {
-                Picker("Insert by", selection: $mode.insertion) {
+            GlassSection {
+                GlassPicker("Insert by", selection: $mode.insertion) {
                     Text("Pasting").tag(InsertionMethod.paste)
                     Text("Typing").tag(InsertionMethod.type)
                 }
@@ -56,9 +61,9 @@ struct ModeDetailView: View {
                     .settingsFooter()
             }
 
-            Section {
+            GlassSection {
                 Toggle("Clean up dictations", isOn: $mode.polish)
-                Picker("Cleaned up by", selection: $mode.cleanupBackend) {
+                GlassPicker("Cleaned up by", selection: $mode.cleanupBackend) {
                     Text("As in Cleanup settings").tag(CleanupBackend?.none)
                     Divider()
                     ForEach(CleanupBackend.allCases) { backend in
@@ -68,11 +73,14 @@ struct ModeDetailView: View {
                 .disabled(!mode.polish)
                 if mode.polish {
                     LabeledContent("Processed") {
-                        if let backend {
-                            Label(backend.location, systemImage: backend.locationSymbol)
-                        } else {
-                            Text("Not cleaned up while “Local only” is on")
+                        Group {
+                            if let backend {
+                                Label(backend.location, systemImage: backend.locationSymbol)
+                            } else {
+                                Text("Not cleaned up while “Local only” is on")
+                            }
                         }
+                        .foregroundStyle(GlassColor.secondaryText)
                     }
                 }
                 TextEditor(text: $mode.instructions)
@@ -81,6 +89,7 @@ struct ModeDetailView: View {
                     .scrollContentBackground(.hidden)
                     .disabled(!mode.polish)
                     .opacity(mode.polish ? 1 : 0.5)
+                    .glassEditorRow()
             } header: {
                 Text("Cleanup")
             } footer: {
@@ -90,8 +99,8 @@ struct ModeDetailView: View {
                 .settingsFooter()
             }
 
-            Section {
-                TextField("Model for writing", text: $mode.writingModel, prompt: Text("As in Cleanup settings"))
+            GlassSection {
+                GlassTextRow("Model for writing", text: $mode.writingModel, prompt: Text("As in Cleanup settings"))
                     .disabled(staysOnThisMac)
             } header: {
                 Text("Writing")
@@ -108,8 +117,8 @@ struct ModeDetailView: View {
             }
 
             if mode.polish, !staysOnThisMac {
-                Section {
-                    Picker("Output language", selection: $mode.outputLanguage) {
+                GlassSection {
+                    GlassPicker("Output language", selection: $mode.outputLanguage) {
                         Text("As spoken").tag(Mode.sameAsInput)
                         Divider()
                         ForEach(TextLanguage.all) { language in
@@ -120,8 +129,8 @@ struct ModeDetailView: View {
                     Text("Claude writes the text in this language, whatever language you speak.")
                         .settingsFooter()
                 }
-                Section {
-                    Picker("Selected text", selection: $mode.contextUse) {
+                GlassSection {
+                    GlassPicker("Selected text", selection: $mode.contextUse) {
                         Text("Helps with names and spelling").tag(ContextUse.reference)
                         Text("Can be answered or rewritten").tag(ContextUse.instruction)
                     }
@@ -132,17 +141,27 @@ struct ModeDetailView: View {
                     .settingsFooter()
                 }
 
-                Section {
-                    Text("How you write")
-                    TextEditor(text: $mode.style)
-                        .font(.body)
-                        .frame(height: 70)
-                        .scrollContentBackground(.hidden)
-                    Text("Example")
-                    TextEditor(text: $mode.example)
-                        .font(.body)
-                        .frame(height: 90)
-                        .scrollContentBackground(.hidden)
+                GlassSection {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("How you write")
+                            .foregroundStyle(GlassColor.secondaryText)
+                        TextEditor(text: $mode.style)
+                            .font(.body)
+                            .frame(height: 70)
+                            .scrollContentBackground(.hidden)
+                            .padding(.horizontal, -5)
+                    }
+                    .glassRow()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Example")
+                            .foregroundStyle(GlassColor.secondaryText)
+                        TextEditor(text: $mode.example)
+                            .font(.body)
+                            .frame(height: 90)
+                            .scrollContentBackground(.hidden)
+                            .padding(.horizontal, -5)
+                    }
+                    .glassRow()
                 } header: {
                     Text("Your Style")
                 } footer: {
@@ -153,6 +172,5 @@ struct ModeDetailView: View {
                 }
             }
         }
-        .formStyle(.grouped)
     }
 }

@@ -28,7 +28,7 @@ struct SettingsHint: View {
         } label: {
             Label(text, systemImage: "exclamationmark.triangle.fill")
                 .symbolRenderingMode(.multicolor)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GlassColor.secondaryText)
         }
     }
 }

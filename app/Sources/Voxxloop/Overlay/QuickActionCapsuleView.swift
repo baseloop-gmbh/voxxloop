@@ -9,37 +9,48 @@ struct QuickActionCapsuleView: View {
     var card: QuickActionCard?
     /// Whether Again offers other actions in a menu.
     var hasOtherActions = true
+    /// Whether the capsule starts with the orb. A card above it has the orb in its header.
+    var showsOrb = true
+    /// The app waits: a light runs around the loop in the orb.
+    var isBusy = false
+    /// The text says what went wrong: the capsule is red.
+    var isFailure = false
     var onButton: (QuickActionButton) -> Void = { _ in }
     var onAgainMenu: () -> Void = {}
 
     var body: some View {
-        HStack(spacing: 5) {
-            Text(text)
-                .font(.callout.weight(.medium))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .foregroundStyle(.primary)
-                .padding(.trailing, buttons.isEmpty ? 0 : 5)
+        HStack(spacing: 6) {
+            if showsOrb {
+                OverlayOrb(content: isFailure ? .failed : isBusy ? .running : .loop)
+                    .padding(.trailing, 3)
+            }
+            OverlayCapsuleText(text: text, isPlain: isFailure)
+                .padding(.trailing, buttons.isEmpty ? 0 : 6)
             ForEach(buttons) { button in
                 if button == .again {
                     again
                 } else {
                     Button(button.title) { onButton(button) }
-                        .buttonStyle(
-                            OverlayPillButtonStyle(kind: button == .changes && card == .changes ? .active : .quiet))
+                        .buttonStyle(OverlayPillButtonStyle(kind: kind(of: button)))
                 }
             }
         }
-        .padding(.leading, 14)
-        .padding(.trailing, buttons.isEmpty ? 14 : 3)
-        .padding(.vertical, buttons.isEmpty ? 7 : 3)
-        .overlaySurface(Capsule())
+        .padding(.leading, showsOrb ? 6 : 16)
+        .padding(.trailing, buttons.isEmpty ? 16 : 6)
+        .frame(minHeight: 38)
+        .overlaySurface(Capsule(style: .circular), kind: isFailure ? .failed : .capsule)
         .frame(maxWidth: 560)
+    }
+
+    /// Changes is the most likely next choice, and brand blue while its card is open.
+    private func kind(of button: QuickActionButton) -> OverlayPillButtonStyle.Kind {
+        guard button == .changes else { return .quiet }
+        return card == .changes ? .active : .prominent
     }
 
     /// Again runs the same action once more; the arrow next to it opens the other actions.
     private var again: some View {
-        HStack(spacing: 1) {
+        HStack(spacing: 2) {
             Button(QuickActionButton.again.title) { onButton(.again) }
                 .buttonStyle(OverlayPillButtonStyle())
             if hasOtherActions {

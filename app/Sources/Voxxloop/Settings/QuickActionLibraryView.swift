@@ -7,21 +7,24 @@ struct QuickActionLibraryView: View {
     var onAdd: () -> Void = {}
 
     var body: some View {
-        Form {
-            Section {
+        GlassForm(insets: SettingsPage.detailInsets) {
+            GlassSection {
                 LabeledContent("Name") { Text(verbatim: action.name) }
                 LabeledContent("Output") { Text(output) }
                 LabeledContent("Apply") { Text(apply) }
             }
-            Section {
+            GlassSection {
                 Text(verbatim: action.instruction)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(GlassColor.secondaryText)
                     .textSelection(.enabled)
+                    .glassRow()
             } header: {
                 Text("Instruction")
             }
-            Section {
+            GlassSection {
                 Button("Add to My Actions", action: onAdd)
+                    .buttonStyle(GlassButtonStyle(kind: .primary))
+                    .glassRow()
             } footer: {
                 Text(
                     "Adding copies the action into your list. There you can edit it, move it and give it a shortcut."
@@ -29,7 +32,6 @@ struct QuickActionLibraryView: View {
                 .settingsFooter()
             }
         }
-        .formStyle(.grouped)
     }
 
     private var output: LocalizedStringKey {

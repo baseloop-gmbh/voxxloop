@@ -388,7 +388,7 @@ changed and put what was said in its place.
 - **Undo** takes the cleaned-up text out of the app and inserts the transcript the way the dictation was inserted, with the same space and capital rules (section 6). A pasted text is taken back with ⌘Z in the app; a typed text, as in a terminal, with as many Delete keys as characters were typed. The capsule then says "Inserted as spoken" and offers **Redo**, which does the same the other way round. Insert Last Dictation inserts the version that is in the app.
 - Undo is not offered where nothing can be taken back: text left on the clipboard, and text pasted into a terminal because it was too long to type. Changes is still there.
 - If another app is in front, or the app still has the text before the cursor after ⌘Z (it has no undo for a paste), nothing more is changed: the wanted text goes to the clipboard and the capsule says so.
-- The card has two columns: on the left what was said, with the words cleanup took out struck through in orange, on the right the cleaned-up text, with the words it put in in blue. Where the two texts share too little for that (less than about a third of their letters), as with a mode that writes in another language, the two texts stand next to each other without marks. **Changes** closes the card and opens it again.
+- The card has two columns divided by a hairline: on the left what was said, with the words cleanup took out struck through in orange, on the right the cleaned-up text, with the words it put in in blue. Where the two texts share too little for that (less than about a third of their letters), as with a mode that writes in another language, the two texts stand next to each other without marks. **Changes** closes the card and opens it again.
 - When cleanup ran and changed nothing, the capsule says "Cleanup changed nothing" for about two seconds, without buttons. No capsule at all means that cleanup did not run: the mode has none, or cleanup is off. Where its result was not used, a notice says why.
 - This works the same with every backend. A text Claude wrote from what was said (a reply, a rewrite, writing from an instruction) is not offered: there the transcript is an instruction, not another version of the text.
 - When the overlay has a notice about the dictation to show, the capsule stays away.
@@ -669,7 +669,7 @@ text switched on.
 
 - **Undo** takes the change back with ⌘Z in the app, **Redo** puts the result back with ⇧⌘Z.
 - **Again** runs the action once more on the original text; the change is taken back first. The arrow next to it opens the same list of actions, to run one of them on the original text instead; the action that ran last does there what Again does.
-- **Changes** shows the text before on the left and the text after on the right, in the card a cleaned-up dictation gets too (section 5, Taking cleanup back): the words taken out are struck through on the left, the words put in are blue on the right. For a translation, and where the action rewrote the text, the two texts stand without marks.
+- **Changes** shows one text with the words taken out struck through in orange and the words put in in blue, in the card a cleaned-up dictation gets too (section 5, Taking cleanup back). For a translation, and where the action rewrote the text, the text before stands on the left and the text after on the right, without marks.
 
 Quick actions work on any text that can be selected, not only in text fields: on a web
 page, in a received email, in a PDF. Where the text cannot be edited, the result goes to

@@ -13,7 +13,7 @@ struct DictationKeysSection: View {
     var body: some View {
         @Bindable var hotkey = hotkey
 
-        Section {
+        GlassSection {
             LabeledContent("Shortcut") {
                 ShortcutRecorder(for: .dictation) { _ in
                     hotkey.refresh()

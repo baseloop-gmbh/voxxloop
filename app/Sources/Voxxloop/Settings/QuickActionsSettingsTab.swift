@@ -20,7 +20,7 @@ struct QuickActionsSettingsTab: View {
     }
 
     var body: some View {
-        SettingsListDetail(selection: $selection) {
+        SettingsListDetail(selection: $selection, order: (store.actions + store.libraryActions).map(\.id)) {
             QuickActionKeySection(actions: store.actions)
         } rows: {
             rows
@@ -64,7 +64,7 @@ struct QuickActionsSettingsTab: View {
                             .accessibilityLabel(Text("Default action"))
                     }
                 }
-                .tag(action.id)
+                .settingsListRow(isSelected: selection == action.id) { selection = action.id }
             }
             .onMove { store.move(fromOffsets: $0, toOffset: $1) }
         }
@@ -80,33 +80,32 @@ struct QuickActionsSettingsTab: View {
                             add(action)
                         } label: {
                             Image(systemName: "plus.circle")
+                                .foregroundStyle(
+                                    selection == action.id
+                                        ? AnyShapeStyle(.primary) : AnyShapeStyle(GlassColor.blueText))
                         }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.plain)
                         .help("Add to My Actions")
+                        .accessibilityLabel(Text("Add to My Actions"))
                     }
-                    .tag(action.id)
+                    .settingsListRow(isSelected: selection == action.id) { selection = action.id }
                 }
             }
         }
     }
-
-    /// A menu draws its symbol this much further out than a button does. Made up for,
-    /// so that the buttons under the list stand where those of Modes stand.
-    private static let menuSymbolOffset: CGFloat = 2.5
 
     @ViewBuilder private var buttons: some View {
         Menu {
             Button("New Action") { selection = store.add().id }
             Button("New Translation") { selection = store.add(translation: true).id }
         } label: {
-            Image(systemName: "plus").frame(width: 24, height: 22)
+            Image(systemName: "plus")
+                .frame(width: GlassIconMenu.diameter, height: GlassIconMenu.diameter)
         }
-        .padding(.leading, Self.menuSymbolOffset)
+        .glassIconMenu()
         .help("Add Action")
-        Button {
+        Button("Delete Action", systemImage: "minus") {
             isConfirmingDelete = true
-        } label: {
-            Image(systemName: "minus").frame(width: 24, height: 22)
         }
         .help("Delete Action")
         .disabled(selectedAction == nil)
@@ -116,9 +115,10 @@ struct QuickActionsSettingsTab: View {
             Button("Export…", action: exportAction)
                 .disabled(selectedAction == nil)
         } label: {
-            Image(systemName: "ellipsis").frame(width: 24, height: 22)
+            Image(systemName: "ellipsis")
+                .frame(width: GlassIconMenu.diameter, height: GlassIconMenu.diameter)
         }
-        .padding(.trailing, Self.menuSymbolOffset)
+        .glassIconMenu()
         .help("Import and Export")
     }
 
@@ -139,7 +139,7 @@ struct QuickActionsSettingsTab: View {
                 .id(action.id)
         } else {
             Text("Select an action.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GlassColor.secondaryText)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }

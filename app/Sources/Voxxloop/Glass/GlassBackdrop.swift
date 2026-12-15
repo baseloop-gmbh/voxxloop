@@ -1,13 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// The translucent sidebar material of macOS, behind the settings sidebar.
-struct SidebarMaterial: NSViewRepresentable {
+/// What is behind the window, blurred: the glass that the tinted layers lie on.
+struct GlassBackdrop: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
-        view.material = .sidebar
+        view.material = .fullScreenUI
         view.blendingMode = .behindWindow
-        view.state = .followsWindowActiveState
+        // The same glass whether the window is in front or not.
+        view.state = .active
         return view
     }
 

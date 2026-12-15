@@ -11,20 +11,18 @@ struct GeneralSettingsTab: View {
 
     var body: some View {
         @Bindable var general = general
-        @Bindable var loginItem = loginItem
         @Bindable var microphone = microphone
         @Bindable var sounds = sounds
-        @Bindable var updater = updater
 
-        Form {
+        GlassForm {
             DictationKeysSection(hotkey: hotkey)
 
-            Section {
+            GlassSection {
                 Toggle("Sound at start and stop", isOn: $sounds.isEnabled)
             }
 
-            Section {
-                Picker("Microphone", selection: $microphone.preferredUID) {
+            GlassSection {
+                GlassPicker("Microphone", selection: $microphone.preferredUID) {
                     Text("System Default").tag(String?.none)
                     Divider()
                     ForEach(microphone.devices) { device in
@@ -34,7 +32,7 @@ struct GeneralSettingsTab: View {
                         Text("\(microphone.preferredName ?? uid) (not connected)").tag(String?.some(uid))
                     }
                 }
-                Picker("Language", selection: $general.language) {
+                GlassPicker("Language", selection: $general.language) {
                     Text("Automatic").tag(Language?.none)
                     Text(verbatim: "Deutsch").tag(Language?.some(.german))
                     Text(verbatim: "English").tag(Language?.some(.english))
@@ -46,27 +44,41 @@ struct GeneralSettingsTab: View {
                     .settingsFooter()
             }
 
-            if updater.isAvailable {
-                Section("Updates") {
-                    Toggle("Check for updates automatically", isOn: $updater.checksAutomatically)
+            if updater.isAvailable, !loginItem.needsApproval {
+                // Two short sections share a line.
+                HStack(alignment: .top, spacing: SettingsPage.listSpacing) {
+                    updates
+                    startup
                 }
-            }
-
-            Section("Startup") {
-                Toggle("Open at login", isOn: $loginItem.isEnabled)
-                if loginItem.needsApproval {
-                    SettingsHint(
-                        "Allow voxxloop in Login Items.", button: "Open Settings…",
-                        action: loginItem.openSystemSettings)
+            } else {
+                if updater.isAvailable {
+                    updates
                 }
+                startup
             }
         }
-        .formStyle(.grouped)
-        .scrollDisabled(true)
         .settingsPage()
-        .fixedSize(horizontal: false, vertical: true)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             loginItem.refresh()
+        }
+    }
+
+    private var updates: some View {
+        @Bindable var updater = updater
+        return GlassSection("Updates") {
+            Toggle("Check for updates automatically", isOn: $updater.checksAutomatically)
+        }
+    }
+
+    private var startup: some View {
+        @Bindable var loginItem = loginItem
+        return GlassSection("Startup") {
+            Toggle("Open at login", isOn: $loginItem.isEnabled)
+            if loginItem.needsApproval {
+                SettingsHint(
+                    "Allow voxxloop in Login Items.", button: "Open Settings…",
+                    action: loginItem.openSystemSettings)
+            }
         }
     }
 }

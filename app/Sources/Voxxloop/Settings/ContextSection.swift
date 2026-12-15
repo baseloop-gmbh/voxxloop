@@ -7,14 +7,16 @@ struct ContextSection: View {
     var body: some View {
         @Bindable var context = context
 
-        Section {
+        GlassSection {
             Toggle(isOn: $context.useSelection) {
                 Text("Use selected text")
                 Text("What is selected when you start dictating is sent to the Anthropic API with what you say.")
+                    .glassSubtitle()
             }
             Toggle(isOn: $context.useClipboard) {
                 Text("Include the clipboard")
                 Text("The text on the clipboard is sent to the Anthropic API with every dictation.")
+                    .glassSubtitle()
             }
         } header: {
             Text("Context")

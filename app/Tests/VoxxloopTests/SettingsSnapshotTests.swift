@@ -95,7 +95,7 @@ struct SettingsSnapshotTests {
             case .cleanupSections:
                 // The whole page, which scrolls in the window.
                 view = AnyView(
-                    Form {
+                    GlassForm {
                         CleanupBackendSection(cleanup: CleanupSettings(defaults: defaults))
                         LocalCleanupSection(models: Self.cleanupModels)
                         ClaudeSection(
@@ -103,7 +103,6 @@ struct SettingsSnapshotTests {
                             polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()))
                         ContextSection(context: ContextSettings(defaults: defaults))
                     }
-                    .formStyle(.grouped)
                     .frame(width: SettingsPage.width, height: 1_000))
             case .onboardingLocal:
                 // Settings of its own: the choice must not show on the other pages.
@@ -134,7 +133,16 @@ struct SettingsSnapshotTests {
                         modeID: "terminal", modeName: "Terminal"))
                 view = AnyView(HistorySettingsTab(history: history))
             }
-            try await render(view, appearance: appearance, to: directory, name: "settings-\(tab.rawValue)")
+            // A page alone stands on the window's glass, as it does in the window. The guide
+            // has a window of its own.
+            let shown: AnyView =
+                switch tab {
+                case .window, .windowModes, .windowQuickActions, .onboardingLocal: view
+                default:
+                    AnyView(
+                        view.foregroundStyle(GlassColor.text).tint(GlassColor.blue).background(GlassWindowBackground()))
+                }
+            try await render(shown, appearance: appearance, to: directory, name: "settings-\(tab.rawValue)")
         }
     }
 

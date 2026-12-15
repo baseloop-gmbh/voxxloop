@@ -15,6 +15,7 @@ struct OverlaySnapshotTests {
         ("listening-loud", .listening, 0.85, nil),
         ("listening-terminal", .listening, 0.4, Mode.terminal.name),
         ("processing", .processing, 0, nil),
+        ("writing", .processing, 0, "Writing… · Anthropic API"),
         ("failed", .failed, 0, TextInserterError.secureInput.errorDescription),
     ]
 
@@ -28,7 +29,7 @@ struct OverlaySnapshotTests {
                 (dark ? Color(white: 0.12) : Color(white: 0.96))
                 OverlayGlow(phase: snapshot.phase, level: snapshot.level, time: 0.8)
                 if let label = snapshot.label {
-                    OverlayLabelView(text: label).padding(.bottom, 28)
+                    OverlayLabelView(text: label, phase: snapshot.phase).padding(.bottom, 28)
                 }
             }
             .frame(width: size.width, height: size.height)
@@ -71,7 +72,10 @@ struct OverlaySnapshotTests {
             "Dear all, the meeting is moved to monday at 10 o clock. Please let me know if that suites you."
 
         var views: [(String, AnyView)] = [
-            ("running", AnyView(QuickActionCapsuleView(text: "Translate · Deutsch → English · Anthropic API"))),
+            (
+                "running",
+                AnyView(QuickActionCapsuleView(text: "Translate · Deutsch → English · Anthropic API", isBusy: true))
+            ),
             (
                 "done",
                 AnyView(QuickActionCapsuleView(text: "Translated", buttons: [.undo, .again, .changes]))
@@ -85,7 +89,7 @@ struct OverlaySnapshotTests {
                 AnyView(
                     VStack(spacing: 10) {
                         QuickActionPreviewCard(session: translated)
-                        QuickActionCapsuleView(text: "3 versions · Anthropic API")
+                        QuickActionCapsuleView(text: "3 versions · Anthropic API", showsOrb: false)
                     })
             ),
             (
@@ -93,7 +97,7 @@ struct OverlaySnapshotTests {
                 AnyView(
                     VStack(spacing: 10) {
                         QuickActionPreviewCard(session: translated, isListening: true)
-                        QuickActionCapsuleView(text: "Refine · Say what to change")
+                        QuickActionCapsuleView(text: "Refine · Say what to change", showsOrb: false)
                     })
             ),
             (
@@ -102,7 +106,8 @@ struct OverlaySnapshotTests {
                     VStack(spacing: 10) {
                         ChangesCard(name: fixed.action.name, before: misspelled, after: fixed.text)
                         QuickActionCapsuleView(
-                            text: "Text replaced", buttons: [.undo, .again, .changes], card: .changes)
+                            text: "Text replaced", buttons: [.undo, .again, .changes], card: .changes,
+                            showsOrb: false)
                     })
             ),
             (
@@ -162,7 +167,8 @@ struct OverlaySnapshotTests {
                 AnyView(
                     VStack(spacing: 10) {
                         DictationChangesCard(dictation: cleaned)
-                        QuickActionCapsuleView(text: "Cleaned up", buttons: [.undo, .changes], card: .changes)
+                        QuickActionCapsuleView(
+                            text: "Cleaned up", buttons: [.undo, .changes], card: .changes, showsOrb: false)
                     })
             ),
             (

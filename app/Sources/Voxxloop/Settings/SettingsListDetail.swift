@@ -1,41 +1,34 @@
 import SwiftUI
 
 /// The layout of a settings page with a list on the left and the selected entry on the
-/// right, as Modes and Quick Actions have it. The list and its buttons are one box that
-/// looks like a section of the form next to it and starts and ends with the page.
+/// right, as Modes and Quick Actions have it. The list and its buttons are one glass
+/// card that starts and ends with the page.
 struct SettingsListDetail<ID: Hashable, Header: View, Rows: View, Buttons: View, Detail: View>: View {
     @Binding var selection: ID?
+    /// The IDs of the rows from top to bottom, for the arrow keys.
+    let order: [ID]
     /// Stands above the list and the detail area, across the page.
     @ViewBuilder var header: Header
-    /// The rows of the list, each tagged with its ID.
+    /// The rows of the list, each styled with `settingsListRow`.
     @ViewBuilder var rows: Rows
-    /// The buttons under the list, such as add and delete.
+    /// The round buttons under the list, such as add and delete.
     @ViewBuilder var buttons: Buttons
-    /// The selected entry: a grouped form, which brings its own margin.
+    /// The selected entry: a `GlassForm` with `SettingsPage.detailInsets`.
     @ViewBuilder var detail: Detail
 
     /// Wide enough for the names of the shipped quick actions.
     static var listWidth: CGFloat { 200 }
-    /// The height of a row of the list: the shipped quick actions and the library fit
-    /// without scrolling.
-    static var listRowHeight: CGFloat { 24 }
-    /// How far the list is moved up in its box. The list style keeps 10 points free
-    /// above the first row; moved up by this much, the text of that row stands on the
-    /// line of the first row of the form next to it.
-    static var listRaise: CGFloat { 3.5 }
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: SettingsPage.listSpacing) {
                 list
                     .frame(width: Self.listWidth)
-                    .padding([.leading, .vertical], SettingsPage.margin)
-                    .zIndex(1)
-                // The form keeps its margin on the left too. Its sections stand as far
-                // from the list as they stand from each other.
+                    .padding(.leading, SettingsPage.margin)
+                    .padding(.top, SettingsPage.insets.top)
+                    .padding(.bottom, SettingsPage.insets.bottom)
                 detail
-                    .padding(.leading, SettingsPage.sectionSpacing - SettingsPage.margin)
             }
         }
         .settingsPage()
@@ -43,37 +36,52 @@ struct SettingsListDetail<ID: Hashable, Header: View, Rows: View, Buttons: View,
 
     private var list: some View {
         VStack(spacing: 0) {
-            List(selection: $selection) {
+            // Without the list's own selection, whose highlight cannot be restyled.
+            List {
                 rows
                     .listRowSeparator(.hidden)
             }
-            .listStyle(.inset)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, Self.listRowHeight)
-            .padding(.top, -Self.listRaise)
-            Divider()
-                .padding(.horizontal, SettingsPage.rowInset)
-            HStack(spacing: 0) {
+            .environment(\.defaultMinListRowHeight, SettingsListRow.height)
+            .focusable()
+            .focusEffectDisabled()
+            .onMoveCommand(perform: move)
+            .padding(.top, 6)
+            HStack(spacing: 8) {
                 buttons
             }
-            .buttonStyle(.borderless)
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
+            .buttonStyle(GlassIconButtonStyle())
             .fixedSize(horizontal: false, vertical: true)
-            // The symbol of the first button starts where the rows' highlight does.
-            .padding(.horizontal, 3.5)
-            .padding(.vertical, 5)
+            .padding(10)
         }
-        .clipped()
-        .settingsCard()
+        .clipShape(RoundedRectangle(cornerRadius: GlassCard.cornerRadius, style: .continuous))
+        .glassCard()
+        .foregroundStyle(GlassColor.text)
+    }
+
+    /// The arrow keys select the row above or below.
+    private func move(_ direction: MoveCommandDirection) {
+        guard let next = Self.neighbour(of: selection, in: order, direction: direction) else { return }
+        selection = next
+    }
+
+    static func neighbour(of selection: ID?, in order: [ID], direction: MoveCommandDirection) -> ID? {
+        guard direction == .up || direction == .down else { return nil }
+        guard let selection, let index = order.firstIndex(of: selection) else {
+            return direction == .down ? order.first : order.last
+        }
+        let next = direction == .down ? index + 1 : index - 1
+        return order.indices.contains(next) ? order[next] : nil
     }
 }
 
 extension SettingsListDetail where Header == EmptyView {
     init(
-        selection: Binding<ID?>, @ViewBuilder rows: () -> Rows, @ViewBuilder buttons: () -> Buttons,
+        selection: Binding<ID?>, order: [ID], @ViewBuilder rows: () -> Rows, @ViewBuilder buttons: () -> Buttons,
         @ViewBuilder detail: () -> Detail
     ) {
-        self.init(selection: selection, header: { EmptyView() }, rows: rows, buttons: buttons, detail: detail)
+        self.init(
+            selection: selection, order: order, header: { EmptyView() }, rows: rows, buttons: buttons, detail: detail)
     }
 }

@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// What changed between two texts, after a quick action or a cleaned-up dictation: the
-/// text before on the left with what was taken out marked, the text after on the right
-/// with what was put in marked. Where the two share too little for a difference, as with
-/// a translation, they stand next to each other as they are.
+/// What changed between two texts, after a quick action or a cleaned-up dictation.
+/// After a quick action in the same language it is one text, with what was taken out
+/// struck through and what was put in marked. A cleaned-up dictation shows what was said
+/// and what was written in two columns, each with its marks. Where the two share too
+/// little for a difference, as with a translation, they stand next to each other as
+/// they are.
 struct ChangesCard: View {
     /// What made the change: the name of the action, or the cleanup.
     let name: String
@@ -15,6 +17,9 @@ struct ChangesCard: View {
     /// Whether the two texts are in different languages, so that a difference in words
     /// says nothing.
     var isTranslation = false
+    /// Whether the two texts stand next to each other even where they can be told apart
+    /// word by word: what was said is a text of its own, not an earlier state.
+    var inColumns = false
     var beforeTitle: LocalizedStringKey = "Before"
     var afterTitle: LocalizedStringKey = "After"
     var onClose: () -> Void = {}
@@ -24,30 +29,38 @@ struct ChangesCard: View {
         let marked = !isTranslation && !WordDiff.isRewrite(segments)
         VStack(alignment: .leading, spacing: 0) {
             QuickActionCardHeader(name: name, detail: marked ? Self.count(segments) : detail) {
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 9, weight: .bold))
-                        .padding(.horizontal, -5)
-                }
-                .buttonStyle(OverlayPillButtonStyle(height: 20))
-                .accessibilityLabel(Text("Close"))
+                Button("Close", systemImage: "xmark", action: onClose)
+                    .buttonStyle(GlassIconButtonStyle(diameter: 24))
             }
             ScrollView {
-                HStack(alignment: .top, spacing: 16) {
-                    column(
-                        beforeTitle, marked ? ChangesText.before(segments) : AttributedString(before),
-                        secondary: true)
-                    column(
-                        afterTitle, marked ? ChangesText.after(segments) : AttributedString(after),
-                        secondary: false)
+                Group {
+                    if marked, !inColumns {
+                        text(ChangesText.attributed(segments), dimmed: false)
+                    } else {
+                        HStack(alignment: .top, spacing: 16) {
+                            column(
+                                beforeTitle, marked ? ChangesText.before(segments) : AttributedString(before),
+                                dimmed: true
+                            )
+                            Rectangle().fill(GlassColor.divider).frame(width: 1)
+                            column(
+                                afterTitle, marked ? ChangesText.after(segments) : AttributedString(after),
+                                dimmed: false
+                            )
+                        }
+                        // As tall as the longer text, so the hairline divides all of it.
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 14)
+                .padding(.horizontal, 16)
+                .padding(.top, 2)
+                .padding(.bottom, 16)
             }
             .frame(maxHeight: 260)
         }
         .frame(width: QuickActionPreviewCard.width)
-        .overlaySurface(RoundedRectangle(cornerRadius: 18, style: .continuous), isCard: true)
+        .overlaySurface(
+            RoundedRectangle(cornerRadius: QuickActionPreviewCard.cornerRadius, style: .continuous), kind: .card)
     }
 
     static func count(_ segments: [WordDiff.Segment]) -> String {
@@ -55,18 +68,23 @@ struct ChangesCard: View {
         return count == 1 ? String(localized: "1 change") : String(localized: "\(count) changes")
     }
 
-    private func column(_ title: LocalizedStringKey, _ text: AttributedString, secondary: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func column(_ title: LocalizedStringKey, _ text: AttributedString, dimmed: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
             Text(title)
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
-            // The colour of a marked word comes with the text and wins over this one.
-            Text(text)
-                .font(.system(size: 13))
-                .lineSpacing(2)
-                .foregroundStyle(secondary ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                .fixedSize(horizontal: false, vertical: true)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(GlassColor.secondaryText)
+            self.text(text, dimmed: dimmed)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func text(_ text: AttributedString, dimmed: Bool) -> some View {
+        // The colour of a marked word comes with the text and wins over this one.
+        Text(text)
+            .font(.system(size: 13.5))
+            .lineSpacing(3)
+            .foregroundStyle(dimmed ? GlassColor.secondaryText : GlassColor.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

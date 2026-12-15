@@ -8,7 +8,7 @@ struct LocalCleanupSection: View {
     @State private var appleIssue = AppleIntelligence.issue
 
     var body: some View {
-        Section {
+        GlassSection {
             CleanupModelRow(store: models)
             AppleIntelligenceRow(issue: appleIssue)
         } header: {

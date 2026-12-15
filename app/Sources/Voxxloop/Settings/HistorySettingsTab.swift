@@ -18,8 +18,8 @@ struct HistorySettingsTab: View {
     var body: some View {
         @Bindable var history = history
 
-        Form {
-            Section {
+        GlassForm {
+            GlassSection {
                 Toggle("Keep recent dictations", isOn: $history.isEnabled)
             } footer: {
                 Text(
@@ -28,35 +28,40 @@ struct HistorySettingsTab: View {
                 .settingsFooter()
             }
 
-            Section {
+            if !history.entries.isEmpty {
+                searchBar
+            }
+
+            GlassSection {
                 if history.entries.isEmpty {
                     Text("No dictations kept.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(GlassColor.secondaryText)
+                        .glassRow()
                 } else {
-                    searchBar
                     let shown = history.entries(
                         matching: query, filter: filter, in: period.interval(from: from, to: to))
                     if shown.isEmpty {
                         Text("No matching dictations.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(GlassColor.secondaryText)
+                            .glassRow()
                     }
                     ForEach(shown.prefix(visibleCount)) { entry in
                         HistoryEntryRow(entry: entry)
                     }
                     if shown.count > visibleCount {
                         Button("Show More") { visibleCount += Self.pageSize }
+                            .glassRow()
                     }
                 }
             } header: {
                 Text("Recent Dictations")
             }
 
-            Section {
-                Button("Clear History…", role: .destructive) { isConfirmingClear = true }
-                    .disabled(history.entries.isEmpty)
-            }
+            Button("Clear History…", role: .destructive) { isConfirmingClear = true }
+                .buttonStyle(GlassButtonStyle(kind: .destructive))
+                .disabled(history.entries.isEmpty)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .formStyle(.grouped)
         .settingsPage()
         .onChange(of: history.filters) { _, filters in
             // A mode filter whose entries are gone would show nothing.
@@ -75,13 +80,22 @@ struct HistorySettingsTab: View {
     /// The search field keeps its width: both menus next to it have a fixed one, and the
     /// date range opens in a popover instead of a row of its own.
     private var searchBar: some View {
-        HStack {
-            TextField("Search", text: $query, prompt: Text("Search"))
-                .textFieldStyle(.roundedBorder)
-                .labelsHidden()
+        HStack(spacing: 8) {
+            HStack(spacing: 7) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(GlassColor.secondaryText)
+                TextField("Search", text: $query, prompt: Text("Search"))
+                    .labelsHidden()
+            }
+            .glassField()
             // Wide enough for "Gesamter Zeitraum" and a range across two months.
             periodMenu
-                .frame(width: 210)
+            filterMenu
+        }
+    }
+
+    private var filterMenu: some View {
+        GlassMenu(filterTitle, width: 150) {
             Picker("Show", selection: $filter) {
                 ForEach(history.filters.filter(\.isGeneral), id: \.self) { filter in
                     switch filter {
@@ -92,8 +106,18 @@ struct HistorySettingsTab: View {
                 filterSection("Model", history.filters.filter(\.isModel))
                 filterSection("Mode", history.filters.filter(\.isMode))
             }
+            .pickerStyle(.inline)
             .labelsHidden()
-            .frame(width: 150)
+        }
+        .accessibilityLabel(Text("Show"))
+        .accessibilityValue(Text(verbatim: filterTitle))
+    }
+
+    private var filterTitle: String {
+        switch filter {
+        case .all: String(localized: "All Dictations")
+        case .cleanedUp: String(localized: "Cleaned Up")
+        case .model, .mode: filter.name ?? ""
         }
     }
 
@@ -110,7 +134,7 @@ struct HistorySettingsTab: View {
     }
 
     private var periodMenu: some View {
-        Menu {
+        GlassMenu(periodTitle, width: 200) {
             Picker("Period", selection: $period) {
                 Text("Any Time").tag(HistoryPeriod.anyTime)
                 Text("Today").tag(HistoryPeriod.today)
@@ -121,11 +145,9 @@ struct HistorySettingsTab: View {
             .labelsHidden()
             Divider()
             Button("Date Range…") { isPickingRange = true }
-        } label: {
-            Text(periodTitle)
-                .lineLimit(1)
-                .truncationMode(.tail)
         }
+        .accessibilityLabel(Text("Period"))
+        .accessibilityValue(Text(verbatim: periodTitle))
         .popover(isPresented: $isPickingRange, arrowEdge: .bottom) {
             dateRange
         }

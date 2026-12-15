@@ -10,13 +10,12 @@ struct CleanupSettingsTab: View {
     let context: ContextSettings
 
     var body: some View {
-        Form {
+        GlassForm {
             CleanupBackendSection(cleanup: cleanup)
             LocalCleanupSection(models: models)
             ClaudeSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher)
             ContextSection(context: context)
         }
-        .formStyle(.grouped)
         .settingsPage()
         .onAppear { models.refresh() }
     }

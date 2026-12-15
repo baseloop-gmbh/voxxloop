@@ -1,49 +1,23 @@
 import AppKit
 import SwiftUI
 
-/// The top of the settings sidebar: the app icon, the name, the version, and whether the
-/// speech model is ready.
+/// The top of the settings sidebar: the app icon, the name and the version.
 struct SettingsBrandHeader: View {
-    let status: TranscriberStatus
-    let modelName: String
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        HStack(spacing: 12) {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
                 .interpolation(.high)
-                .frame(width: 56, height: 56)
+                .frame(width: 50, height: 50)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "voxxloop")
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
                 Text("Version \(Self.version)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.white.opacity(0.75))
             }
-
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(dotColor)
-                        .frame(width: 7, height: 7)
-                        .shadow(color: dotColor.opacity(0.8), radius: 3)
-                    Text(status.localizedDescription)
-                        .lineLimit(2)
-                }
-                Text(verbatim: modelName)
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 13)
-            }
-            .font(.caption)
-        }
-    }
-
-    private var dotColor: Color {
-        switch status {
-        case .ready: .green
-        case .failed: .red
-        case .notPrepared, .loading, .downloading: .orange
         }
     }
 

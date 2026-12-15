@@ -20,10 +20,10 @@ enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
-        case .general: "gearshape.fill"
-        case .modes: "rectangle.stack.fill"
-        case .quickActions: "bolt.fill"
-        case .vocabulary: "character.book.closed.fill"
+        case .general: "slider.horizontal.3"
+        case .modes: "square.2.layers.3d"
+        case .quickActions: "bolt"
+        case .vocabulary: "character.book.closed"
         case .cleanup: "text.badge.checkmark"
         case .speechModel: "waveform"
         case .history: "clock.arrow.circlepath"
