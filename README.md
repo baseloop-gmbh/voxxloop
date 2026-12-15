@@ -28,17 +28,20 @@ transcribed on your Mac. If you add an Anthropic API key, Claude tidies up the
 transcript to fit the app you are in: a clear instruction in the terminal, a short
 message in Teams, a proper email in Outlook.
 
-Cleanup also works without a key and without a network: a model on the Mac itself
-removes filler words and fixes punctuation, and runs quick actions on shorter texts. With
-"Local only" switched on nothing you say or select ever leaves the Mac.
+Cleanup also works without a key and without a network, on the Mac itself: with Qwen3.5 4B,
+downloaded once, which removes filler words, fixes punctuation and keeps your wording, or
+with Apple's model on macOS 26 as a basic cleanup without a download. If a model on the
+Mac returns another text than what you said, a translation for example, what you said is
+inserted. A mode can name its own cleanup. With "Local only" switched on nothing you say
+or select ever leaves the Mac.
 
-With an API key, voxxloop also reworks text that is already there. Select it in any app
-and press ⌥A: a quick action corrects, translates, shortens or summarises it in place. You
-can write your own actions.
+voxxloop also reworks text that is already there. Select it in any app and press ⌥A: a
+quick action corrects, translates, shortens or summarises it in place. You can write your
+own actions. With an API key they run with Claude; with cleanup set to Qwen3.5 4B they run
+on the Mac, on selections of up to 3,000 characters. There they translate and correct
+well and reword less well than Claude.
 
 > Status: beta. Details may still change before 1.0.
-
-[`app/SPEC.md`](app/SPEC.md) describes how the app works.
 
 ## Why another dictation app
 
@@ -56,8 +59,9 @@ can write your own actions.
 
 While idle, voxxloop uses about 90 MB of memory (Activity Monitor, default speech model
 loaded). The cleanup model takes about 2.4 GB more while it is loaded, and up to 3.4 GB while it
-works; it is loaded with the first dictation that uses it and let go after 15 minutes
-without one.
+works. It is loaded when a dictation that uses it starts, and let go after 15 minutes
+without one or when macOS runs short of memory. On a Mac with less than 16 GB, Settings
+recommends the basic cleanup by Apple instead.
 
 ## Install
 
@@ -69,7 +73,9 @@ Or download the DMG from [Releases](https://github.com/baseloop-gmbh/voxxloop/re
 and drag voxxloop to Applications. The app is signed and notarized and updates itself.
 
 On first start voxxloop asks for the microphone and for Accessibility (to insert text into
-other apps) and downloads the speech model. Tap Fn to start and stop a dictation.
+other apps), downloads the speech model and lets you choose the cleanup: Claude with an API
+key, the model on the Mac, the basic one by Apple where Apple Intelligence is ready, or
+none. Tap Fn to start and stop a dictation.
 
 ## Building from source
 
@@ -87,15 +93,20 @@ Releases are built with `make release`, see [`app/docs/RELEASING.md`](app/docs/R
 The cleanup model for the Mac is Qwen3.5 4B by Alibaba Cloud (Apache 2.0), converted to
 MLX by [`app/Tools/ModelConversion/convert-qwen35-4b.sh`](app/Tools/ModelConversion/convert-qwen35-4b.sh)
 and published as [baseloop/voxxloop-qwen3.5-4b-mlx-4bit](https://huggingface.co/baseloop/voxxloop-qwen3.5-4b-mlx-4bit).
-`make eval-cleanup` measures it on your own dictation history, on your Mac.
+`make eval-cleanup` measures it on your Mac: on your own dictation history, with what
+Claude made of each dictation as the reference, and on made-up cases for cleanup and quick
+actions. See [`app/Tools/CleanupEval/README.md`](app/Tools/CleanupEval/README.md).
 
 ## Privacy
 
 Audio is processed in memory and never stored or uploaded. With cleanup by Claude, the
 transcript is sent to the Anthropic API, together with the selected text or the clipboard
 if you let voxxloop use them. A quick action then sends the selected text and its instruction.
-With cleanup on the Mac, transcript and selected text are processed there and go nowhere; with "Local
-only" on, voxxloop never calls the API at all. There is no telemetry.
+With cleanup on the Mac, the transcript is processed there and goes nowhere; selected text
+and the clipboard are not used for it. A quick action on the Mac processes the selected
+text there too. With "Local only" on, voxxloop never calls the API at all, whatever a mode
+asks for, and writing is off. The history keeps which model cleaned up each dictation.
+There is no telemetry.
 
 ## Contributing
 
