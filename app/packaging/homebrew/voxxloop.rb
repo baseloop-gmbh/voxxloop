@@ -6,7 +6,7 @@ cask "voxxloop" do
 
   url "https://github.com/baseloop-gmbh/voxxloop/releases/download/v#{version}/voxxloop-#{version}.dmg"
   name "voxxloop"
-  desc "Local dictation with per-app cleanup, on the Mac or with Claude"
+  desc "Local dictation with per-app cleanup, on-device or with Claude"
   homepage "https://github.com/baseloop-gmbh/voxxloop"
 
   livecheck do
