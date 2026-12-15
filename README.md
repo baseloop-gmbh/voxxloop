@@ -1,6 +1,27 @@
-# voxxloop
+<p align="center">
+  <img src="docs/images/voxxloop-icon.png" alt="voxxloop app icon: a light blue loop on a dark blue square" width="128" height="128">
+</p>
 
-Local dictation for macOS with per-app cleanup by Claude.
+<h1 align="center">voxxloop</h1>
+
+<p align="center">Local dictation for macOS with per-app cleanup by Claude.</p>
+
+<p align="center">
+  <a href="https://github.com/baseloop-gmbh/voxxloop/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/baseloop-gmbh/voxxloop?label=version&color=2e7aff"></a>
+  <a href="#requirements"><img alt="macOS 14 or later, Apple Silicon" src="https://img.shields.io/badge/macOS-14%2B%20%7C%20Apple%20Silicon-2e7aff?logo=apple&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2e7aff"></a>
+  <a href="https://github.com/baseloop-gmbh/voxxloop/actions/workflows/app.yml?query=branch%3Amain"><img alt="Build status of the app workflow on main" src="https://img.shields.io/github/actions/workflow/status/baseloop-gmbh/voxxloop/app.yml?branch=main&label=build"></a>
+</p>
+
+<p align="center">
+  <a href="https://voxxloop.com">Website</a> ·
+  <a href="https://voxxloop.de">Auf Deutsch</a> ·
+  <a href="https://github.com/baseloop-gmbh/voxxloop/releases">Releases</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+![voxxloop: the Settings window with the speech model and the cleanup on this Mac, and a dictation into a mail that is cleaned up and inserted](docs/design/glass-ui/readme-overview.gif)
 
 Hold a key, speak, release. The text appears where your cursor is. Speech is
 transcribed on your Mac. If you add an Anthropic API key, Claude tidies up the
@@ -15,13 +36,9 @@ With an API key, voxxloop also reworks text that is already there. Select it in 
 and press ⌥A: a quick action corrects, translates, shortens or summarises it in place. You
 can write your own actions.
 
-Website: [voxxloop.com](https://voxxloop.com) · auf Deutsch: [voxxloop.de](https://voxxloop.de)
+> Status: beta. Details may still change before 1.0.
 
-> Status: beta. Details may still change before 1.0. The current version is on the
-> [Releases](https://github.com/baseloop-gmbh/voxxloop/releases/latest) page.
-
-See [ROADMAP.md](ROADMAP.md) for planned work, [CHANGELOG.md](CHANGELOG.md) for what changed
-in each version and [`app/SPEC.md`](app/SPEC.md) for how the app works.
+[`app/SPEC.md`](app/SPEC.md) describes how the app works.
 
 ## Why another dictation app
 
