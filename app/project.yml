@@ -18,6 +18,10 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     from: 2.10.1
+  # Runs the cleanup model on this Mac (SPEC section 5, Cleanup on this Mac).
+  MLXSwiftLM:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    minorVersion: 3.33.0
 
 settings:
   base:
@@ -49,6 +53,10 @@ targets:
         product: WhisperKit
       - package: KeyboardShortcuts
       - package: Sparkle
+      - package: MLXSwiftLM
+        product: MLXLLM
+      - package: MLXSwiftLM
+        product: MLXLMCommon
     entitlements:
       path: Sources/Voxxloop/Voxxloop.entitlements
       properties:
