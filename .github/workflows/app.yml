@@ -39,6 +39,11 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      # MLX, which runs the cleanup model, compiles Metal shaders; Xcode does not bring
+      # the compiler for them by itself.
+      - name: Install Metal Toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
       - name: Lint
         run: make lint
 
