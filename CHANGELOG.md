@@ -4,6 +4,8 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+## 0.11.0 (2026-12-15)
+
 - Cleanup on the Mac itself, without an API key: Settings > Cleanup (the former Claude
   page) has "Cleaned up by" with Claude, On this Mac (Qwen3.5 4B) and On this Mac, basic
   (Apple). The Qwen model is downloaded once (2.4 GB, for Macs with 16 GB of memory) and
