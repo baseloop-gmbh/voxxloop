@@ -11,7 +11,7 @@ terms, tone) according to the app you are dictating into: by Claude, or by a mod
 the Mac itself, so that nothing leaves it.
 
 **One-line pitch:** local dictation for people who work with AI agents all day,
-with per-app cleanup by Claude.
+with per-app cleanup, on the Mac or with Claude.
 
 ### Goals
 
