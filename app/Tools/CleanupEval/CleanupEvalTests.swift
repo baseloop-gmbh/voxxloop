@@ -90,6 +90,23 @@ struct CleanupEvalTests {
         }
     }
 
+    /// A cleanup that meets a model still loading ends with its time limit, not with the
+    /// load, and the load goes on for the next dictation.
+    @Test(.enabled(if: isEnabled && environment["CLEANUP_EVAL_BACKEND"] != "apple"))
+    func theTimeLimitHoldsWhileTheModelLoads() async throws {
+        let environment = Self.environment.filter { !$0.value.isEmpty }
+        let directory = environment["CLEANUP_EVAL_MODEL"].map { URL(filePath: $0) } ?? CleanupModel.storageDirectory
+        let polisher = MLXPolisher(modelDirectory: directory)
+        let request = PolishRequest(transcript: "um hello world how are you today", mode: .standard)
+
+        let start = ContinuousClock.now
+        await #expect(throws: Deadline.Exceeded.self) {
+            try await Deadline.run(within: .milliseconds(10)) { try await polisher.polish(request) }
+        }
+        #expect(ContinuousClock.now - start < .milliseconds(250))
+        #expect(try await polisher.polish(request).text.isEmpty == false)
+    }
+
     /// Writes the prompt of every case with the tokens the app makes of it, for
     /// `check-tokens.py`: the app writes the model's chat prompt itself and uses the
     /// speech engine's tokenizer, and both have to give what the model's own template

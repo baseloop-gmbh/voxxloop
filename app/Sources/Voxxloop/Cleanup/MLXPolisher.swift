@@ -54,6 +54,8 @@ actor MLXPolisher: Polisher {
         let output = try await generate(
             prompt: prompt, maxTokens: SmallModelCleanupPrompt.maxTokens(forUser: user), temperature: 0,
             timing: ("local cleanup first token", "local cleanup complete"))
+        // Cut off at the limit: a dictation without its end must not pass as cleaned up.
+        guard !output.reachedLimit else { throw PolisherError.unusableResponse }
 
         let text = SmallModelCleanupPrompt.clean(output.text)
         guard !text.isEmpty else { throw PolisherError.unusableResponse }
@@ -126,24 +128,48 @@ actor MLXPolisher: Polisher {
     // MARK: Loading
 
     /// The model, loaded if it is not. Callers that arrive while it loads wait for the
-    /// same load.
+    /// same load. A caller that is cancelled, as by the time limit of a cleanup, leaves
+    /// at once; the load goes on for the next dictation.
     private func loaded() async throws -> ModelContainer {
         if let container {
             scheduleUnload()
             return container
         }
-        if let loading {
-            return try await loading.value
+        // Nothing is awaited between the look at `loading` and setting it, so two
+        // callers never start two loads.
+        let load = loading ?? startLoading()
+        // A task's value does not come back early when the one waiting is cancelled; a
+        // stream's does.
+        let results = AsyncThrowingStream<ModelContainer, any Error> { continuation in
+            Task {
+                do {
+                    continuation.yield(try await load.value)
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
         }
-        guard let directory = await modelDirectory() else { throw PolisherError.modelUnavailable }
+        for try await container in results {
+            return container
+        }
+        throw CancellationError()
+    }
 
+    /// Starts the one load. It keeps the model when it is done, whoever still waits.
+    private func startLoading() -> Task<ModelContainer, any Error> {
         let task = Task<ModelContainer, any Error> {
+            defer { loading = nil }
+            guard let directory = await modelDirectory() else { throw PolisherError.modelUnavailable }
             let start = ContinuousClock.now
             do {
                 let container = try await LLMModelFactory.shared.loadContainer(
                     from: directory, using: CleanupTokenizerLoader())
                 Log.timing("cleanup model load", since: start, logger: Log.cleanup)
                 Log.cleanup.info("Cleanup model loaded: \(Memory.activeMemory / 1_048_576) MB")
+                self.container = container
+                observeMemoryPressure()
+                scheduleUnload()
                 return container
             } catch {
                 Log.cleanup.error("Cleanup model load failed: \(error.localizedDescription, privacy: .public)")
@@ -151,12 +177,7 @@ actor MLXPolisher: Polisher {
             }
         }
         loading = task
-        defer { loading = nil }
-        let container = try await task.value
-        self.container = container
-        observeMemoryPressure()
-        scheduleUnload()
-        return container
+        return task
     }
 
     private func modelDirectory() async -> URL? {

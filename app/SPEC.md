@@ -325,8 +325,8 @@ part of the app bundle.
 
 **Running it** (`MLXPolisher`, `mlx-swift-lm`):
 
-- Loaded when a recording starts in a mode that uses it, while the user speaks. It then stays in memory, and is let go after 15 minutes without a dictation and when macOS reports memory pressure.
-- Greedy decoding, thinking switched off, no streaming, at most half as many tokens as the prompt line has characters plus 64. Inference runs off the main actor.
+- Loaded when a recording starts in a mode that uses it, while the user speaks. It then stays in memory, and is let go after 15 minutes without a dictation and when macOS reports memory pressure. There is one load at a time, whoever asks for the model. A cleanup that meets a model still loading ends with its time limit like any other, and the load goes on for the next dictation.
+- Greedy decoding, thinking switched off, no streaming, at most half as many tokens as the prompt line has characters plus 64; an output that runs into that limit is cut off and discarded, and the transcript is inserted. Inference runs off the main actor.
 - The chat prompt is written by the app (`QwenChatPrompt`) and tokenized with the tokenizer WhisperKit brings; `make eval-cleanup` checks both against the model's own template and tokenizer.
 - Below 16 GB of memory Settings warns and recommends the basic cleanup. The model takes about 2.4 GB while loaded and up to 3.4 GB while it works (measured by `make eval-cleanup`), next to the speech model.
 
