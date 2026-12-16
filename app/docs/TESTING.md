@@ -93,7 +93,7 @@ line. That takes about five minutes of speech, so the unit tests cover it.
 | 6.1 | Mail, new message, cursor in the body | ⌥⇧Space, say "schreib Anna, dass ich Donnerstag komme", ⌥⇧Space | The overlay says Write; a finished short email is inserted, not the instruction | |
 | 6.2 | Cleanup off (Settings > Cleanup) | ⌥⇧Space | Nothing is recorded; the overlay says that writing needs Claude | |
 | 6.3 | Mail, a received mail selected, cursor in the reply | ⌥⇧Space, "antworte, dass ich zusage" | A reply to the selected mail is written | |
-| 6.4 | Settings > Modes > Email, Model for writing set to a larger model | Repeat 6.1 | Works; noticeably slower is fine, more than 15 seconds is a problem | |
+| 6.4 | Settings > Modes > Email, Model for replies and rewrites set to a larger model | Repeat 6.1 | Works; noticeably slower is fine, more than 15 seconds is a problem | |
 | 6.5 | Chrome on claude.ai, cursor in the prompt | Dictate with Fn | The overlay shows Agents & IDEs (not Default) | |
 | 6.6 | Safari on outlook.office.com, new mail | Dictate | The overlay shows Email | |
 | 6.7 | Chrome on another site, e.g. github.com | Dictate | The overlay shows the browser's own mode (Default) | |
@@ -304,7 +304,7 @@ An API key is saved and Local only is off, unless a line says otherwise.
 
 | # | Situation | Do | Expected | Result |
 |---|---|---|---|---|
-| 13.1 | Settings > Cleanup, Claude | Open the menu next to Model | The models of your key with their names, Claude Haiku 5.5 (default) chosen, Other… at the end; none that is being retired | |
+| 13.1 | Settings > Cleanup, Claude | Open the menu next to Model | The models of your key with their names, Claude Haiku 5.5 (default) chosen, Other… at the end; none that is being retired, and no Fable or Opus 5.5, which the menu for replies and rewrites does have | |
 | 13.2 | Settings > Modes > Email: Model set to Claude Sonnet 5.5, Wait at most 10 seconds; Message as in Cleanup settings | Dictate with fillers into Mail, then into Teams; open History | Both texts are cleaned up; the entries name two different models | |
 | 13.3 | Model > Other… | Type `claude-gone`, then dictate twice | The text is cleaned up both times; the overlay says once that the model is not available; History names the default model | |
 | 13.4 | As 13.3 | Press Test next to the key | It says the model was not found. Choose the default again afterwards | |

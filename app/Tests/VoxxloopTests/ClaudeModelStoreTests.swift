@@ -66,16 +66,26 @@ struct ClaudeModelStoreTests {
 
     @Test func retiringModelsAreNotOffered() async {
         let store = makeStore()
-        #expect(store.choices(chosen: "").map(\.id) == [CleanupSettings.defaultModel])
+        #expect(store.choices(chosen: "", forCleanup: false).map(\.id) == [CleanupSettings.defaultModel])
 
         await store.load()
         let offered = ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"]
-        #expect(store.choices(chosen: "").map(\.id) == offered)
+        #expect(store.choices(chosen: "", forCleanup: false).map(\.id) == offered)
         // One in use stays visible, with its name.
-        let choices = store.choices(chosen: "claude-haiku-4-5")
+        let choices = store.choices(chosen: "claude-haiku-4-5", forCleanup: false)
         #expect(choices.map(\.id) == offered + ["claude-haiku-4-5"])
         #expect(choices.last?.name == "Claude Haiku 4.5")
         #expect(choices.last?.isDeprecated == true)
+    }
+
+    @Test func cleanupOffersOnlyModelsThatCanSkipThinking() async {
+        let store = makeStore()
+        await store.load()
+
+        #expect(
+            store.choices(chosen: "", forCleanup: true).map(\.id) == ["claude-sonnet-5-5", "claude-haiku-5-5"])
+        // Chosen before, or typed: it stays visible.
+        #expect(store.choices(chosen: "claude-opus-5-5", forCleanup: true).last?.name == "Claude Opus 5.5")
     }
 
     @Test func isLoadedOncePerLaunchAndKept() async {

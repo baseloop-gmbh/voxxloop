@@ -52,8 +52,8 @@ struct ClaudeSection: View {
                 }
             }
 
-            ClaudeModelPicker("Model", selection: $cleanup.model, models: models)
-            ClaudeModelPicker("Model for writing", selection: $cleanup.writingModel, models: models)
+            ClaudeModelPicker("Model", selection: $cleanup.model, models: models, forCleanup: true)
+            ClaudeModelPicker("Model for replies and rewrites", selection: $cleanup.writingModel, models: models)
             if models.hasFailed {
                 Text("The list of models could not be loaded. Choose Other… to enter a model ID.")
                     .foregroundStyle(GlassColor.secondaryText)
@@ -84,7 +84,7 @@ struct ClaudeSection: View {
             Text("Claude")
         } footer: {
             Text(
-                "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Writing can use a larger model; a mode can name its own for both. The key is stored in your Keychain."
+                "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Replies and rewrites can use a larger model; for cleanup, only models that answer without thinking first are listed. A mode can name its own for both. The key is stored in your Keychain."
             )
             .settingsFooter()
         }

@@ -104,7 +104,7 @@ struct ModeDetailView: View {
                 GlassSection {
                     if !staysOnThisMac {
                         ClaudeModelPicker(
-                            "Model", selection: $mode.cleanupModel, models: claudeModels,
+                            "Model", selection: $mode.cleanupModel, models: claudeModels, forCleanup: true,
                             emptyTitle: "As in Cleanup settings")
                     }
                     GlassPicker("Wait at most", selection: $mode.cleanupTimeout) {
@@ -124,7 +124,7 @@ struct ModeDetailView: View {
 
             GlassSection {
                 ClaudeModelPicker(
-                    "Model for writing", selection: $mode.writingModel, models: claudeModels,
+                    "Model for replies and rewrites", selection: $mode.writingModel, models: claudeModels,
                     emptyTitle: "As in Cleanup settings"
                 )
                 .disabled(staysOnThisMac)

@@ -2514,12 +2514,12 @@
         }
       }
     },
-    "Model for writing": {
+    "Model for replies and rewrites": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modell zum Schreiben"
+            "value": "Modell für Antworten und Texte"
           }
         }
       }
@@ -3694,12 +3694,12 @@
         }
       }
     },
-    "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Writing can use a larger model; a mode can name its own for both. The key is stored in your Keychain.": {
+    "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Replies and rewrites can use a larger model; for cleanup, only models that answer without thinking first are listed. A mode can name its own for both. The key is stored in your Keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Claude wird das Transkript an die Anthropic API gesendet und über deinen API-Schlüssel abgerechnet. Zum Schreiben kann ein größeres Modell dienen; ein Modus kann für beides ein eigenes nennen. Der Schlüssel liegt in deinem Schlüsselbund."
+            "value": "Mit Claude wird das Transkript an die Anthropic API gesendet und über deinen API-Schlüssel abgerechnet. Antworten und Umformulierungen können ein größeres Modell nutzen; für die Bereinigung stehen nur Modelle zur Wahl, die ohne vorheriges Nachdenken antworten. Ein Modus kann für beides ein eigenes nennen. Der Schlüssel liegt in deinem Schlüsselbund."
           }
         }
       }

@@ -6,6 +6,7 @@ struct ClaudeModelPicker: View {
     private let title: LocalizedStringKey
     @Binding private var selection: String
     private let models: ClaudeModelStore
+    private let forCleanup: Bool
     private let emptyTitle: LocalizedStringKey?
 
     @State private var isTyping = false
@@ -13,15 +14,17 @@ struct ClaudeModelPicker: View {
     /// Not a model ID.
     private static let other = "other…"
 
+    /// - Parameter forCleanup: Offer only models that are quick enough for a dictation.
     /// - Parameter emptyTitle: What no choice means. Without it, no choice is the default
     ///   model.
     init(
         _ title: LocalizedStringKey, selection: Binding<String>, models: ClaudeModelStore,
-        emptyTitle: LocalizedStringKey? = nil
+        forCleanup: Bool = false, emptyTitle: LocalizedStringKey? = nil
     ) {
         self.title = title
         _selection = selection
         self.models = models
+        self.forCleanup = forCleanup
         self.emptyTitle = emptyTitle
     }
 
@@ -32,7 +35,7 @@ struct ClaudeModelPicker: View {
                     Text(emptyTitle).tag("")
                     Divider()
                 }
-                ForEach(models.choices(chosen: chosen)) { model in
+                ForEach(models.choices(chosen: chosen, forCleanup: forCleanup)) { model in
                     Text(verbatim: name(of: model)).tag(model.id)
                 }
                 Divider()
