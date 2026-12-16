@@ -9,6 +9,7 @@ criteria. Order and scope may change.
 
 ## Next
 
+- [ ] Voice commands: reminders, Shortcuts and notes (#25)
 - [ ] Agent announcements: spoken status for coding agent sessions (#5)
 - [ ] Voice replies to coding agent sessions (#6)
 - [ ] Additional cleanup providers: OpenAI and OpenAI-compatible endpoints (#11)
