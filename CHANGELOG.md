@@ -4,6 +4,8 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+## 0.12.0 (2026-12-16)
+
 - Correct a dictation by voice: while the capsule is there after a dictation, press ⌥C or
   click Correct and say what should be different, such as "Tuesday, not Monday" or "make it
   shorter". The corrected text takes the place of the inserted one; Undo goes back one
