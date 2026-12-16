@@ -9,6 +9,7 @@ import Observation
 final class RecordingLibrary {
     private static let enabledKey = "historyAudioEnabled"
     private static let deletionKey = "historyAudioDeletionDays"
+    private static let offeredKey = "historyAudioOffered"
 
     var isEnabled: Bool {
         didSet { defaults.set(isEnabled, forKey: Self.enabledKey) }
@@ -40,6 +41,14 @@ final class RecordingLibrary {
 
     func bytes(of ids: some Sequence<UUID>) -> Int64 {
         ids.reduce(0) { $0 + (files[$1]?.bytes ?? 0) }
+    }
+
+    /// True the first time a dictation was lost while audio was not kept, on this Mac and
+    /// not only since the last start.
+    func takeOffer() -> Bool {
+        guard !isEnabled, !defaults.bool(forKey: Self.offeredKey) else { return false }
+        defaults.set(true, forKey: Self.offeredKey)
+        return true
     }
 
     func save(_ audio: [Float], details: RecordingDetails) async -> RecordingSaveResult {

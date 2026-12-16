@@ -17,6 +17,11 @@ struct OverlaySnapshotTests {
         ("processing", .processing, 0, nil),
         ("writing", .processing, 0, "Writing… · Anthropic API"),
         ("failed", .failed, 0, TextInserterError.secureInput.errorDescription),
+        // The longest one, in German.
+        (
+            "failed-offer", .failed, 0,
+            "Die Aufnahme konnte nicht transkribiert werden. Mit „Audio behalten“ unter Einstellungen > Verlauf kannst du es nächstes Mal erneut versuchen."
+        ),
     ]
 
     @Test(.enabled(if: directory != nil), arguments: [false, true])

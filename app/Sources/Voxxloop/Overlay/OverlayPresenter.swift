@@ -12,6 +12,8 @@ final class OverlayPresenter {
     static let height: CGFloat = 240
     /// Long enough to read a one-sentence notice.
     static let failureDuration: Duration = .milliseconds(2_500)
+    /// For a failure that also says what to do about it.
+    static let longFailureDuration: Duration = .seconds(6)
     static let cancelledDuration: Duration = .milliseconds(700)
 
     private let controller: DictationController
@@ -77,9 +79,9 @@ final class OverlayPresenter {
         case .cancelled:
             // The glow stays as it was and fades out with the label.
             hide(after: Self.cancelledDuration)
-        case .failed:
+        case .failed(let message):
             show(.failed)
-            hide(after: Self.failureDuration)
+            hide(after: Self.duration(of: message))
         case .recording, .transcribing, .polishing, .writing, .inserting:
             show(OverlayPhase(state))
         }
@@ -90,6 +92,11 @@ final class OverlayPresenter {
     /// something else changes later, such as a quick action, there is nothing to show.
     static func dictationToShow(_ state: DictationState, after last: DictationState) -> DictationState {
         state == last && state.isFinished ? .idle : state
+    }
+
+    /// How long a failure is shown: two sentences take longer to read than one.
+    static func duration(of message: String) -> Duration {
+        message.count > 100 ? longFailureDuration : failureDuration
     }
 
     private func hide(after delay: Duration) {

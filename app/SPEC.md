@@ -36,7 +36,7 @@ Primary interaction is **toggle**: tap once to start, tap again to stop. Holding
 supported as a second style, but the product is designed around toggle, because the
 main use case is speaking for a while without holding a key.
 
-1. First launch: a setup guide walks through Microphone, Accessibility, the dictation key (⌥Space or Fn, with Input Monitoring and the macOS Globe key setting when Fn needs them), the choice of a cleanup (Claude with an API key, the model on this Mac with its download, Apple's model where Apple Intelligence is ready, or none), and a field to try the first dictation once the speech model is ready (it downloads in the background from launch). Closing the guide counts as done; it stays available from the menu as Setup Guide.
+1. First launch: a setup guide walks through Microphone, Accessibility, the dictation key (⌥Space or Fn, with Input Monitoring and the macOS Globe key setting when Fn needs them), the choice of a cleanup (Claude with an API key, the model on this Mac with its download, Apple's model where Apple Intelligence is ready, or none), whether dictations and their audio are kept (both off until switched on), and a field to try the first dictation once the speech model is ready (it downloads in the background from launch). Closing the guide counts as done; it stays available from the menu as Setup Guide.
 2. User taps the dictation key (⌥Space, which the user can change, and the Fn/Globe key once switched on in Settings; onboarding offers Fn). Recording starts on the key press. A soft glow along the bottom edge of the screen pulses with the voice, so it is clear that recording is on, without covering anything. A small label above it names the mode, unless it is the default mode, and shows notices such as "the text is on the clipboard".
 3. User speaks, for as long as needed (hard limit 10 minutes).
 4. User taps the key again. The glow turns calm and paler while transcribing, and while polishing if the mode uses cleanup.
@@ -506,6 +506,7 @@ With Keep audio on, the recording of every dictation is kept next to its history
 - **Details** kept with the entry: duration, speech model, language and microphone.
 - **Independent of the texts:** with only audio on, an entry holds the time, the mode and the details, but no text.
 - **Kept until the user deletes it.** By default nothing is deleted automatically. The user can delete the audio of one entry, pick recordings by age and mode (the number and size are shown first), or set an age after which audio is deleted. The texts stay; an entry that was nothing but its audio goes with it. Clear History deletes everything.
+- **Offered twice:** on a page of the setup guide, and once in the overlay when a transcription fails while audio is not kept, since that dictation is lost.
 - **Little disk space:** with less than 5 GB free no audio is saved. The overlay says so once per launch and the History page as long as it lasts; what is there is not touched. If saving fails, the dictation goes on without audio.
 - **Processing again** uses the speech model, language and vocabulary of now and the mode of the entry or another one. The selection of that time is not kept, so nothing is written from an instruction. An entry that has a text keeps it until the user replaces it.
 

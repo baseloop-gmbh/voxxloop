@@ -30,7 +30,8 @@ struct OnboardingSnapshotTests {
                 cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
                 polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings(defaults: defaults)),
                 cleanupModels: CleanupModelStore(model: nil, directory: URL.temporaryDirectory),
-                loginItem: LoginItem(), onFinish: {}, step: step)
+                history: DictationHistory(defaults: defaults, log: nil), loginItem: LoginItem(), onFinish: {},
+                step: step)
             let hosting = NSHostingView(rootView: view)
             let window = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 600, height: 560), styleMask: [.titled], backing: .buffered,

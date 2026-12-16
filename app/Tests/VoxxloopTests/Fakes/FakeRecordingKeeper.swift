@@ -5,6 +5,7 @@ import Foundation
 @MainActor
 final class FakeRecordingKeeper: RecordingKeeper {
     var isKeepingAudio = true
+    var offers = 0
     private let result: RecordingSaveResult?
     private let gate: Gate?
 
@@ -17,6 +18,11 @@ final class FakeRecordingKeeper: RecordingKeeper {
     init(result: RecordingSaveResult? = nil, gate: Gate? = nil) {
         self.result = result
         self.gate = gate
+    }
+
+    func takeOffer() -> Bool {
+        offers += 1
+        return offers == 1
     }
 
     func save(_ audio: [Float], details: RecordingDetails) async -> RecordingSaveResult {

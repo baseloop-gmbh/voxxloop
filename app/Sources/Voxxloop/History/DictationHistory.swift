@@ -184,6 +184,8 @@ final class DictationHistory {
 extension DictationHistory: RecordingKeeper {
     var isKeepingAudio: Bool { recordings.isEnabled }
 
+    func takeOffer() -> Bool { recordings.takeOffer() }
+
     func save(_ audio: [Float], details: RecordingDetails) async -> RecordingSaveResult {
         await recordings.save(audio, details: details)
     }

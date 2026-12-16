@@ -280,7 +280,7 @@ final class DictationController {
         } catch {
             guard current == session else { return }
             unfinished?.failure = .notTranscribed
-            fail(with: error)
+            fail(with: error, isLost: true)
             return
         }
         guard current == session else { return }
@@ -657,8 +657,9 @@ final class DictationController {
         }
     }
 
-    private func fail(with error: any Error) {
-        let message = Self.message(for: error)
+    /// - Parameter isLost: What was said is gone unless its audio was kept.
+    private func fail(with error: any Error, isLost: Bool = false) {
+        var message = Self.message(for: error)
         Log.dictation.error("State: failed (\(String(describing: type(of: error)), privacy: .public))")
         // A failed correction is reported in the quick action's overlay.
         if let receive = takeReceiver() {
@@ -669,6 +670,8 @@ final class DictationController {
         if let unfinished {
             self.unfinished = nil
             recordings?.keep(unfinished)
+        } else if isLost, recordings?.takeOffer() == true {
+            message += " " + String(localized: "With “Keep audio” in Settings > History you can try again next time.")
         }
         state = .failed(message)
     }

@@ -58,6 +58,14 @@ struct HistoryAudioTests {
         #expect(!FileManager.default.fileExists(atPath: url.appending(path: "Audio").path))
     }
 
+    @Test func keepingAudioIsOfferedOnceAndNotWhileItIsOn() {
+        defer { remove() }
+        #expect(!makeHistory(audio: true).takeOffer())
+        #expect(makeHistory(audio: false).takeOffer())
+        // Also not after a restart.
+        #expect(!makeHistory(audio: false).takeOffer())
+    }
+
     @Test func anEntryHasItsAudioAfterARestart() async throws {
         defer { remove() }
         let history = makeHistory()

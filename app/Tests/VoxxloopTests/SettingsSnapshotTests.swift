@@ -116,7 +116,8 @@ struct SettingsSnapshotTests {
                         controller: controller, permissions: PermissionMonitor(), hotkey: HotkeyMonitor(),
                         cleanup: cleanup, apiKeys: FakeAPIKeyStore(),
                         polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: cleanup),
-                        cleanupModels: Self.cleanupModels, loginItem: LoginItem(), onFinish: {}, step: .cleanup))
+                        cleanupModels: Self.cleanupModels, history: DictationHistory(defaults: defaults, log: nil),
+                        loginItem: LoginItem(), onFinish: {}, step: .cleanup))
             case .speechModel:
                 let models = SpeechModelSettings(defaults: defaults, storageDirectory: URL.temporaryDirectory)
                 view = AnyView(SpeechModelSettingsTab(models: models, controller: controller))

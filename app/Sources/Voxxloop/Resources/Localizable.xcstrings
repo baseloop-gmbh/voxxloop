@@ -341,6 +341,16 @@
         }
       }
     },
+    "History (optional)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf (optional)"
+          }
+        }
+      }
+    },
     "In Keyboard settings, set the 🌐 key to do nothing, or macOS reacts to it as well.": {
       "localizations": {
         "de": {
@@ -941,6 +951,16 @@
         }
       }
     },
+    "The recording too, about 0.8 MB per minute. A dictation that failed is not lost: you can transcribe it again. It stays until you delete it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch die Aufnahme, etwa 0,8 MB pro Minute. Ein fehlgeschlagenes Diktat ist nicht verloren: Du kannst es erneut transkribieren. Sie bleibt, bis du sie löschst."
+          }
+        }
+      }
+    },
     "The speech model could not be downloaded. Check the internet connection.": {
       "localizations": {
         "de": {
@@ -997,6 +1017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Text ließ sich hier nicht zurücknehmen. Was du gesagt hast, liegt in der Zwischenablage."
+          }
+        }
+      }
+    },
+    "The text of every dictation, to search and copy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text jedes Diktats, zum Suchen und Kopieren."
           }
         }
       }
@@ -1464,12 +1494,32 @@
         }
       }
     },
+    "voxxloop can keep your dictations, so that you find them again. Nothing is kept unless you switch it on, and what is kept stays on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop kann deine Diktate behalten, damit du sie wiederfindest. Behalten wird nur, was du einschaltest, und es bleibt auf diesem Mac."
+          }
+        }
+      }
+    },
     "voxxloop quit before this was transcribed.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "voxxloop wurde beendet, bevor das transkribiert war."
+          }
+        }
+      }
+    },
+    "With “Keep audio” in Settings > History you can try again next time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Audio behalten“ unter Einstellungen > Verlauf kannst du es nächstes Mal erneut versuchen."
           }
         }
       }
@@ -1764,12 +1814,12 @@
         }
       }
     },
-    "voxxloop listens only while you dictate. Audio never leaves this Mac and is not stored.": {
+    "voxxloop listens only while you dictate. Audio never leaves this Mac and is kept only if you want it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "voxxloop hört nur zu, während du diktierst. Audio verlässt diesen Mac nie und wird nicht gespeichert."
+            "value": "voxxloop hört nur zu, während du diktierst. Audio verlässt diesen Mac nie und wird nur behalten, wenn du es möchtest."
           }
         }
       }
@@ -1850,6 +1900,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schalte voxxloop in den Systemeinstellungen ein. Diese Seite merkt das von selbst."
+          }
+        }
+      }
+    },
+    "You can change both later in Settings > History.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beides kannst du später unter Einstellungen > Verlauf ändern."
           }
         }
       }

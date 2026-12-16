@@ -86,6 +86,34 @@ struct DictationRecordingTests {
         #expect(controller.state == .failed(TranscriberError.transcriptionFailed.errorDescription ?? ""))
     }
 
+    @Test func keepingAudioIsOfferedOnceWhenADictationIsLost() async {
+        keeper.isKeepingAudio = false
+        let controller = await makeController(
+            transcriber: FakeTranscriber(result: .failure(TranscriberError.transcriptionFailed)))
+        let plain = TranscriberError.transcriptionFailed.errorDescription ?? ""
+
+        await dictate(controller)
+        guard case .failed(let message) = controller.state else {
+            Issue.record("The dictation did not fail")
+            return
+        }
+        #expect(message.hasPrefix(plain + " "))
+        #expect(OverlayPresenter.duration(of: message) == OverlayPresenter.longFailureDuration)
+
+        await dictate(controller)
+        #expect(controller.state == .failed(plain))
+    }
+
+    @Test func nothingIsOfferedWhenTheAudioIsKeptOrNothingWasSaid() async {
+        await dictate(
+            await makeController(
+                transcriber: FakeTranscriber(result: .failure(TranscriberError.transcriptionFailed))))
+        keeper.isKeepingAudio = false
+        await dictate(await makeController(transcriber: FakeTranscriber(result: .success(""))))
+
+        #expect(keeper.offers == 0)
+    }
+
     @Test func aRecordingWithoutRecognisedSpeechIsKept() async {
         let controller = await makeController(transcriber: FakeTranscriber(result: .success(" [BLANK_AUDIO] ")))
 

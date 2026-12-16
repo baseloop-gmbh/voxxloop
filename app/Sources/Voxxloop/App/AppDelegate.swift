@@ -202,7 +202,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     OnboardingView(
                         controller: controller, permissions: permissions, hotkey: hotkey, cleanup: cleanup,
                         apiKeys: apiKeys, polisher: claudePolisher, cleanupModels: cleanupModels,
-                        loginItem: loginItem, onFinish: finish)
+                        history: history, loginItem: loginItem, onFinish: finish)
                 },
                 onFinish: { [general] in general.hasCompletedOnboarding = true }
             )

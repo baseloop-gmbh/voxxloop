@@ -7,7 +7,8 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 - Audio in the history: switch on Keep audio in Settings > History, and the recording of
   every dictation is kept on this Mac, in lossless quality at about 0.8 MB per minute. Play
   it, transcribe it again, or process it with another mode; the new text is shown first and
-  replaces the old one only if you say so. It is off by default.
+  replaces the old one only if you say so. It is off by default; the setup guide has a new
+  page for it, and voxxloop mentions it once when a dictation is lost without it.
 - With audio kept, a dictation that failed is no longer lost: it is in the history and can
   be transcribed again, also when voxxloop quit in the middle of it.
 - Kept audio stays until you delete it: for one dictation, by age and mode with Delete

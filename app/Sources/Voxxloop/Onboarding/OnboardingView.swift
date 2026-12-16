@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The first-launch guide: permissions, the dictation key, the choice of a cleanup and a
-/// field to try a first dictation (SPEC section 2, step 1).
+/// The first-launch guide: permissions, the dictation key, the choice of a cleanup, whether
+/// dictations are kept and a field to try a first one (SPEC section 2, step 1).
 struct OnboardingView: View {
     let controller: DictationController
     let permissions: PermissionMonitor
@@ -11,6 +11,7 @@ struct OnboardingView: View {
     let apiKeys: any APIKeyStore
     let polisher: ClaudePolisher
     let cleanupModels: CleanupModelStore
+    let history: DictationHistory
     let loginItem: LoginItem
     let onFinish: () -> Void
 
@@ -50,6 +51,7 @@ struct OnboardingView: View {
         case .accessibility: accessibility
         case .keys: keys
         case .cleanup: cleanupPage
+        case .history: historyPage
         case .tryIt: tryIt
         }
     }
@@ -79,7 +81,8 @@ struct OnboardingView: View {
         StepPage(
             symbol: "mic",
             title: "Microphone",
-            text: "voxxloop listens only while you dictate. Audio never leaves this Mac and is not stored.",
+            text:
+                "voxxloop listens only while you dictate. Audio never leaves this Mac and is kept only if you want it.",
             isDone: isMicrophoneGranted,
             doneText: "Microphone access is on."
         ) {
@@ -206,6 +209,38 @@ struct OnboardingView: View {
             Text("Apple's model: nothing to download and nothing leaves this Mac. It changes less and misses more.")
         case nil:
             Text("You can choose a cleanup later in Settings.")
+        }
+    }
+
+    /// Both are off until the user switches them on here or in the settings.
+    private var historyPage: some View {
+        @Bindable var history = history
+        @Bindable var recordings = history.recordings
+
+        return VStack(alignment: .leading, spacing: 12) {
+            StepHeader(
+                symbol: "clock.arrow.circlepath", title: "History (optional)",
+                text:
+                    "voxxloop can keep your dictations, so that you find them again. Nothing is kept unless you switch it on, and what is kept stays on this Mac."
+            )
+            GlassForm(scrolls: false, insets: Self.formInsets) {
+                GlassSection {
+                    Toggle("Keep recent dictations", isOn: $history.isEnabled)
+                } footer: {
+                    Text("The text of every dictation, to search and copy.")
+                        .settingsFooter()
+                }
+                GlassSection {
+                    Toggle("Keep audio", isOn: $recordings.isEnabled)
+                } footer: {
+                    Text(
+                        "The recording too, about 0.8 MB per minute. A dictation that failed is not lost: you can transcribe it again. It stays until you delete it."
+                    )
+                    .settingsFooter()
+                }
+            }
+            Text("You can change both later in Settings > History.")
+                .foregroundStyle(.secondary)
         }
     }
 

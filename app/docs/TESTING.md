@@ -296,3 +296,4 @@ Application Support/voxxloop/Audio.
 | 12.10 | Keep recent dictations off, Keep audio on | Dictate | The entry says "Only the audio was kept"; Transcribe Again shows a text that can be copied | |
 | 12.11 | Any entry | … > Delete Dictation…, confirm | Entry and file are gone, also after a restart | |
 | 12.12 | Keep audio on, each microphone you use | Dictate, hold the pointer over the length in the entry | The speech model and the right microphone are named | |
+| 12.13 | Menu > Setup Guide, page History | Switch both on and off; compare with Settings > History | Both show the same; on a new installation both are off | |

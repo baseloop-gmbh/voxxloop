@@ -4,6 +4,9 @@
 protocol RecordingKeeper: AnyObject {
     /// Whether the user wants audio to be kept.
     var isKeepingAudio: Bool { get }
+    /// Whether to tell the user, after a dictation was lost, that audio can be kept. True
+    /// once, and never while audio is kept.
+    func takeOffer() -> Bool
     /// Saves the audio of a dictation that is about to be transcribed, if audio is kept.
     func save(_ audio: [Float], details: RecordingDetails) async -> RecordingSaveResult
     /// Deletes the audio of a dictation the user cancelled or that turned out to be the
