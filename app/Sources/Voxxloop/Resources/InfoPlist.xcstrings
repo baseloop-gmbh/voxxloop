@@ -8,13 +8,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "voxxloop records your voice while you dictate. Audio is processed on this Mac and never stored."
+            "value": "voxxloop records your voice while you dictate. Audio never leaves this Mac and is only kept if you switch that on."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "voxxloop nimmt deine Stimme auf, während du diktierst. Die Aufnahme wird auf diesem Mac verarbeitet und nie gespeichert."
+            "value": "voxxloop nimmt deine Stimme auf, während du diktierst. Die Aufnahme verlässt diesen Mac nie und wird nur behalten, wenn du das einschaltest."
           }
         }
       }

@@ -277,3 +277,22 @@ a German paragraph of a few sentences, press ⌃⌥T.
 | 11.14 | Settings > History, Keep recent dictations on | Dictate with fillers once with Claude, once with Qwen and once in a mode without cleanup; open History | The first two rows name their model after the mode (Claude's model ID, "Qwen3.5 4B"), the third none; older entries name none and are all still there | |
 | 11.15 | After 11.14 | Open the filter menu; pick each model, then a mode | The menu has the headings Model and Mode; picking a model lists only its dictations | |
 
+## 12. Audio in the history (#4)
+
+Settings > History, Keep recent dictations on. The recordings are in
+Application Support/voxxloop/Audio.
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 12.1 | Keep audio off | Dictate | The text is inserted; there is no Audio folder, or nothing new in it; the entry has no play button | |
+| 12.2 | Keep audio on | Dictate a sentence, open History, press play, press it again while it plays | The entry shows its length; the sentence is heard from the first to the last word; the second press stops it | |
+| 12.3 | After 12.2, a recording playing | Tap the dictation key | Playing stops, the dictation is recorded as always | |
+| 12.4 | After 12.2 | … > Transcribe Again; then … > Process with Mode > Email | A card with the new text appears below the entry; Close leaves the entry as it was, Replace puts the new text in its place | |
+| 12.5 | Keep audio on | Start a dictation and press Esc while it is transcribed | Nothing is inserted, no entry, no new file | |
+| 12.6 | Keep audio on, a recording of a few minutes | Stop it and quit voxxloop at once with `pkill -9 -x voxxloop`; start it again | History has an entry "voxxloop quit before this was transcribed"; Transcribe Again gives the text | |
+| 12.7 | Keep audio on | Dictate and say nothing for two seconds | "No speech was recognized"; the entry says the same and can be played | |
+| 12.8 | Several entries with audio | Delete Audio…, pick an age and a mode | Number and size follow the choice; Delete Audio removes the play buttons of those entries, the texts stay | |
+| 12.9 | Delete automatically | Pick an age that covers a recording, cancel; pick it again and confirm | It asks first and names number and size; cancelling leaves Never; confirming deletes them | |
+| 12.10 | Keep recent dictations off, Keep audio on | Dictate | The entry says "Only the audio was kept"; Transcribe Again shows a text that can be copied | |
+| 12.11 | Any entry | … > Delete Dictation…, confirm | Entry and file are gone, also after a restart | |
+| 12.12 | Keep audio on, each microphone you use | Dictate, hold the pointer over the length in the entry | The speech model and the right microphone are named | |

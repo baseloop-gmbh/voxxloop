@@ -14,17 +14,33 @@ enum AudioDevices {
         var ids = [AudioDeviceID](repeating: 0, count: Int(size) / MemoryLayout<AudioDeviceID>.size)
         guard AudioObjectGetPropertyData(system, &address, 0, nil, &size, &ids) == noErr else { return [] }
 
-        return ids.compactMap { id in
-            guard hasInput(id),
-                let uid = string(kAudioDevicePropertyDeviceUID, of: id),
-                let name = string(kAudioObjectPropertyName, of: id)
-            else { return nil }
-            return AudioInputDevice(deviceID: id, uid: uid, name: name)
-        }
+        return ids.compactMap { hasInput($0) ? device($0) : nil }
+    }
+
+    /// The device the system records from unless an app chooses another.
+    static func defaultInputDevice() -> AudioInputDevice? {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultInputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain)
+        var id = AudioDeviceID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        let system = AudioObjectID(kAudioObjectSystemObject)
+        guard AudioObjectGetPropertyData(system, &address, 0, nil, &size, &id) == noErr,
+            id != kAudioObjectUnknown
+        else { return nil }
+        return device(id)
     }
 
     static func device(withUID uid: String) -> AudioInputDevice? {
         inputDevices().first { $0.uid == uid }
+    }
+
+    private static func device(_ id: AudioDeviceID) -> AudioInputDevice? {
+        guard let uid = string(kAudioDevicePropertyDeviceUID, of: id),
+            let name = string(kAudioObjectPropertyName, of: id)
+        else { return nil }
+        return AudioInputDevice(deviceID: id, uid: uid, name: name)
     }
 
     private static func hasInput(_ id: AudioDeviceID) -> Bool {

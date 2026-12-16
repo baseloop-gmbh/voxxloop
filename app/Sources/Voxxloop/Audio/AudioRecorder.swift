@@ -15,6 +15,9 @@ protocol AudioRecorder: Sendable {
     func setInterruptionHandler(_ handler: @escaping @Sendable () -> Void) async
     /// Stops capturing and returns everything recorded since `start()`.
     func stop() async -> [Float]
+    /// The name of the microphone a recording uses with this choice: the chosen device, or
+    /// the system default if none is chosen or it is not connected.
+    func deviceName(for device: String?) async -> String?
     /// Stops capturing and discards the audio.
     func cancel() async
 }

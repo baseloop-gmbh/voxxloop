@@ -49,6 +49,10 @@ actor FakeAudioRecorder: AudioRecorder {
         return samples
     }
 
+    func deviceName(for device: String?) async -> String? {
+        device ?? "Fake Microphone"
+    }
+
     func cancel() async {
         cancelCount += 1
     }

@@ -1,9 +1,11 @@
 import Foundation
 
-/// One inserted dictation, kept only while history is on.
+/// One kept dictation: one that was inserted, while history is on, or one whose audio was
+/// kept, also when it failed or history is off.
 struct HistoryEntry: Codable, Equatable, Sendable, Identifiable {
     var id = UUID()
-    /// The text that was inserted, after cleanup.
+    /// The text that was inserted, after cleanup. Empty for a dictation that was never
+    /// transcribed and for one kept while only audio was.
     var text: String
     /// What was said, kept only when cleanup changed it. Entries kept before there was
     /// a transcript have none.
@@ -16,6 +18,20 @@ struct HistoryEntry: Codable, Equatable, Sendable, Identifiable {
     /// were inserted as said, have none.
     var cleanupModel: String?
     var date: Date
+    /// How the audio was made, if it was kept. Stays when the audio is deleted; whether it
+    /// is there is up to `RecordingLibrary`.
+    var recording: RecordingDetails?
+    /// Why the dictation did not end with an inserted text.
+    var failure: HistoryFailure?
 
     var wasCleanedUp: Bool { transcript != nil }
+
+    /// The entry as it is kept while texts are not.
+    var withoutText: HistoryEntry {
+        var entry = self
+        entry.text = ""
+        entry.transcript = nil
+        entry.cleanupModel = nil
+        return entry
+    }
 }

@@ -5,6 +5,9 @@ struct HistorySettingsTab: View {
     static let pageSize = 100
 
     let history: DictationHistory
+    let modes: ModeStore
+    let reprocessor: HistoryReprocessor
+    let player: RecordingPlayer
 
     @State private var isConfirmingClear = false
     @State private var query = ""
@@ -28,6 +31,8 @@ struct HistorySettingsTab: View {
                 .settingsFooter()
             }
 
+            HistoryAudioSection(history: history, player: player)
+
             if !history.entries.isEmpty {
                 searchBar
             }
@@ -46,7 +51,8 @@ struct HistorySettingsTab: View {
                             .glassRow()
                     }
                     ForEach(shown.prefix(visibleCount)) { entry in
-                        HistoryEntryRow(entry: entry)
+                        HistoryEntryRow(
+                            entry: entry, history: history, modes: modes, reprocessor: reprocessor, player: player)
                     }
                     if shown.count > visibleCount {
                         Button("Show More") { visibleCount += Self.pageSize }
@@ -63,6 +69,7 @@ struct HistorySettingsTab: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .settingsPage()
+        .onDisappear { player.stop() }
         .onChange(of: history.filters) { _, filters in
             // A mode filter whose entries are gone would show nothing.
             if !filters.contains(filter) { filter = .all }
@@ -71,9 +78,12 @@ struct HistorySettingsTab: View {
         .onChange(of: filter) { visibleCount = Self.pageSize }
         .onChange(of: period) { visibleCount = Self.pageSize }
         .confirmationDialog("Clear the history?", isPresented: $isConfirmingClear) {
-            Button("Clear History", role: .destructive) { history.clear() }
+            Button("Clear History", role: .destructive) {
+                player.stop()
+                history.clear()
+            }
         } message: {
-            Text("The kept dictations are deleted from this Mac.")
+            Text("The kept dictations and their audio are deleted from this Mac.")
         }
     }
 

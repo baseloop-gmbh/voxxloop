@@ -31,12 +31,42 @@
         }
       }
     },
+    "After %lld Days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach %lld Tagen"
+          }
+        }
+      }
+    },
+    "Age": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alter"
+          }
+        }
+      }
+    },
     "All Dictations": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Alle Diktate"
+          }
+        }
+      }
+    },
+    "All Modes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Modi"
           }
         }
       }
@@ -61,6 +91,26 @@
         }
       }
     },
+    "Already older than %lld days: %@. The texts stay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon älter als %lld Tage: %@. Die Texte bleiben."
+          }
+        }
+      }
+    },
+    "Any Age": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Alter"
+          }
+        }
+      }
+    },
     "Any Time": {
       "localizations": {
         "de": {
@@ -71,12 +121,32 @@
         }
       }
     },
+    "Audio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio"
+          }
+        }
+      }
+    },
     "Cancelled": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Abgebrochen"
+          }
+        }
+      }
+    },
+    "Claude could not write the text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude konnte den Text nicht schreiben."
           }
         }
       }
@@ -147,6 +217,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standard"
+          }
+        }
+      }
+    },
+    "Delete Audio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio löschen"
+          }
+        }
+      }
+    },
+    "Delete Audio…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio löschen …"
+          }
+        }
+      }
+    },
+    "Delete automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch löschen"
+          }
+        }
+      }
+    },
+    "Delete Dictation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktat löschen"
+          }
+        }
+      }
+    },
+    "Delete Dictation…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktat löschen …"
+          }
+        }
+      }
+    },
+    "Delete older audio now?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Älteres Audio jetzt löschen?"
+          }
+        }
+      }
+    },
+    "Delete this dictation?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Diktat löschen?"
           }
         }
       }
@@ -231,6 +371,36 @@
         }
       }
     },
+    "Its text and its audio are deleted from this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text und Audio werden von diesem Mac gelöscht."
+          }
+        }
+      }
+    },
+    "Keep audio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio behalten"
+          }
+        }
+      }
+    },
+    "Keeps the recording of every dictation on this Mac, about 0.8 MB per minute, to play it or transcribe it again. It stays until you delete it and is left out of Time Machine. Deleting audio keeps the texts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behält die Aufnahme jedes Diktats auf diesem Mac, etwa 0,8 MB pro Minute, zum Anhören oder erneuten Transkribieren. Sie bleibt, bis du sie löschst, und wird nicht mit Time Machine gesichert. Beim Löschen von Audio bleiben die Texte erhalten."
+          }
+        }
+      }
+    },
     "Keyboard Settings…": {
       "localizations": {
         "de": {
@@ -271,6 +441,26 @@
         }
       }
     },
+    "Less than 5 GB of disk space is free. No new audio is kept until there is room again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es sind weniger als 5 GB Speicherplatz frei. Neues Audio wird erst wieder behalten, wenn Platz ist."
+          }
+        }
+      }
+    },
+    "Little disk space is left, so audio is not kept. Make room in Settings > History.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Speicherplatz ist knapp, daher wird kein Audio behalten. Platz schaffen: Einstellungen > Verlauf."
+          }
+        }
+      }
+    },
     "Microphone access is off. Turn it on in System Settings > Privacy & Security.": {
       "localizations": {
         "de": {
@@ -287,6 +477,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modell"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr"
+          }
+        }
+      }
+    },
+    "Never": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie"
+          }
+        }
+      }
+    },
+    "New Text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Text"
           }
         }
       }
@@ -341,6 +561,26 @@
         }
       }
     },
+    "Older than %lld Days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Älter als %lld Tage"
+          }
+        }
+      }
+    },
+    "Only the audio was kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur das Audio wurde behalten."
+          }
+        }
+      }
+    },
     "Open Settings…": {
       "localizations": {
         "de": {
@@ -361,12 +601,32 @@
         }
       }
     },
+    "Play": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abspielen"
+          }
+        }
+      }
+    },
     "Preparing the speech model…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sprachmodell wird vorbereitet …"
+          }
+        }
+      }
+    },
+    "Process with Mode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Modus verarbeiten"
           }
         }
       }
@@ -411,12 +671,42 @@
         }
       }
     },
+    "Recordings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahmen"
+          }
+        }
+      }
+    },
     "Recording…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Aufnahme …"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzen"
+          }
+        }
+      }
+    },
+    "Same text as before.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derselbe Text wie vorher."
           }
         }
       }
@@ -511,12 +801,12 @@
         }
       }
     },
-    "Speech is transcribed on this Mac. Audio is never stored or sent anywhere.": {
+    "Speech is transcribed on this Mac. Audio is never sent anywhere, and kept only if you switch that on in History.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Sprache wird auf diesem Mac transkribiert. Audio wird nie gespeichert oder irgendwohin gesendet."
+            "value": "Die Sprache wird auf diesem Mac transkribiert. Audio wird nie irgendwohin gesendet und nur behalten, wenn du das unter Verlauf einschaltest."
           }
         }
       }
@@ -591,6 +881,16 @@
         }
       }
     },
+    "The audio is deleted from this Mac. The texts stay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Audio wird von diesem Mac gelöscht. Die Texte bleiben."
+          }
+        }
+      }
+    },
     "The first start optimizes the model for this Mac and can take a few minutes.": {
       "localizations": {
         "de": {
@@ -601,12 +901,32 @@
         }
       }
     },
+    "The kept dictations and their audio are deleted from this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die behaltenen Diktate und ihr Audio werden von diesem Mac gelöscht."
+          }
+        }
+      }
+    },
     "The microphone could not be started.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das Mikrofon konnte nicht gestartet werden."
+          }
+        }
+      }
+    },
+    "The recording could not be read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufnahme konnte nicht gelesen werden."
           }
         }
       }
@@ -697,6 +1017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heute"
+          }
+        }
+      }
+    },
+    "Transcribe Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut transkribieren"
           }
         }
       }
@@ -1104,16 +1434,6 @@
         }
       }
     },
-    "The kept dictations are deleted from this Mac.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die behaltenen Diktate werden von diesem Mac gelöscht."
-          }
-        }
-      }
-    },
     "Hints": {
       "localizations": {
         "de": {
@@ -1140,6 +1460,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gehört"
+          }
+        }
+      }
+    },
+    "voxxloop quit before this was transcribed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop wurde beendet, bevor das transkribiert war."
           }
         }
       }

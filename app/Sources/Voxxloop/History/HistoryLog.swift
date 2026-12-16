@@ -2,7 +2,8 @@ import Foundation
 
 /// The history on disk: one JSON object per line, oldest first, in the app's folder in
 /// Application Support. A new dictation is appended, so the file is never rewritten
-/// while dictating, however long the history grows.
+/// while dictating, however long the history grows. Only changing or deleting an entry
+/// writes it anew.
 struct HistoryLog: Sendable {
     let url: URL
     /// The file of earlier versions, a JSON array of the last 20 dictations, newest first.
@@ -40,6 +41,17 @@ struct HistoryLog: Sendable {
         append([entry])
     }
 
+    /// Writes the whole file anew, so that nothing of a deleted or replaced entry is left.
+    /// - Parameter entries: Oldest first.
+    func replace(with entries: [HistoryEntry]) {
+        guard !entries.isEmpty else { return delete() }
+        do {
+            try Self.lines(entries).write(to: url, options: .atomic)
+        } catch {
+            Log.settings.error("Could not write the history: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     func delete() {
         for file in [url, legacyURL].compactMap(\.self) {
             try? FileManager.default.removeItem(at: file)
@@ -47,15 +59,8 @@ struct HistoryLog: Sendable {
     }
 
     private func append(_ entries: [HistoryEntry]) {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
         do {
-            var data = Data()
-            for entry in entries {
-                // JSON escapes line breaks inside strings, so an entry is always one line.
-                data.append(try encoder.encode(entry))
-                data.append(Self.newline)
-            }
+            var data = try Self.lines(entries)
             try FileManager.default.createDirectory(
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             guard FileManager.default.fileExists(atPath: url.path) else {
@@ -77,6 +82,18 @@ struct HistoryLog: Sendable {
         } catch {
             Log.settings.error("Could not write the history: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    private static func lines(_ entries: [HistoryEntry]) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        var data = Data()
+        for entry in entries {
+            // JSON escapes line breaks inside strings, so an entry is always one line.
+            data.append(try encoder.encode(entry))
+            data.append(newline)
+        }
+        return data
     }
 
     private func moveLegacyFile() {

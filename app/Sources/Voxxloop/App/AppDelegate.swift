@@ -14,7 +14,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let modes = ModeStore()
     let quickActionStore = QuickActionStore()
     let vocabulary = VocabularyStore()
-    let history = DictationHistory()
+    let history: DictationHistory
+    let reprocessor: HistoryReprocessor
+    let player = RecordingPlayer()
     let loginItem = LoginItem()
     let apiKeys = KeychainAPIKeyStore()
     let cleanupModels = CleanupModelStore()
@@ -52,15 +54,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ],
             rewriters: [.claude: claudePolisher, .localMLX: localPolisher])
         modeResolver = FrontmostAppModeResolver(store: modes)
+        history = DictationHistory(recordings: RecordingLibrary(folder: .standard))
         controller = DictationController.live(
             polisher: polisher,
             modeResolver: modeResolver,
+            recordings: history,
             settings: { [general, vocabulary, contextSettings, microphone, speechModels] in
                 DictationSettings(
                     language: general.language, vocabulary: vocabulary.vocabulary, context: contextSettings.options,
                     microphone: microphone.preferredUID, speechModel: speechModels.selectedID)
             }
         )
+        reprocessor = HistoryReprocessor(history: history) { [controller] audio, mode in
+            try await controller.reprocess(audio, in: mode)
+        }
         quickActions = QuickActionController(
             store: quickActionStore,
             rewriter: polisher,
@@ -152,6 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await controller.prepare()
             speechModels.refresh()
         }
+        Task { [history] in await history.loadRecordings() }
         // Without them, German words in the middle of a sentence keep their capital.
         Task { await WordClassAssets.requestMissing() }
     }
@@ -163,6 +171,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             sounds.follow(controller.state, microphoneLive: controller.isMicrophoneLive)
             switch controller.state {
             case .recording:
+                // The microphone would record it.
+                player.stop()
                 // A dictation takes the overlay; a spoken correction keeps the preview.
                 if !controller.isListeningForAction {
                     quickActions.dictationStarted()

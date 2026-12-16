@@ -147,6 +147,10 @@ actor AVAudioEngineRecorder: AudioRecorder {
             """)
     }
 
+    func deviceName(for device: String?) async -> String? {
+        (device.flatMap(AudioDevices.device(withUID:)) ?? AudioDevices.defaultInputDevice())?.name
+    }
+
     private static var hostTime: TimeInterval {
         AVAudioTime.seconds(forHostTime: mach_absolute_time())
     }

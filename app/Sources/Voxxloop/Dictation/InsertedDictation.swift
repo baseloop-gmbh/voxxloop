@@ -19,12 +19,14 @@ struct InsertedDictation: Equatable, Sendable {
     /// The model `text` came from, as the history names it; `nil` when `text` is the
     /// transcript.
     var cleanupModel: String?
+    /// The audio, if it was kept.
+    var recording: Recording?
 
     /// - Parameter cleanupApplied: Left out, it is taken from whether the two texts differ.
     init(
         text: String, transcript: String? = nil, modeID: String? = nil, modeName: String? = nil,
         insertion: TextInsertion? = nil, method: InsertionMethod = .paste, isCleanup: Bool = true,
-        cleanupApplied: Bool? = nil, cleanupModel: String? = nil
+        cleanupApplied: Bool? = nil, cleanupModel: String? = nil, recording: Recording? = nil
     ) {
         self.text = text
         self.transcript = transcript ?? text
@@ -35,6 +37,7 @@ struct InsertedDictation: Equatable, Sendable {
         self.isCleanup = isCleanup
         self.cleanupApplied = cleanupApplied ?? (self.transcript != text)
         self.cleanupModel = cleanupModel
+        self.recording = recording
     }
 
     /// Whether cleanup changed what was said.

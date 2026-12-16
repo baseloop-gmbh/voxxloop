@@ -22,7 +22,7 @@ struct SettingsSnapshotTests {
 
     private enum Tab: String, CaseIterable {
         case window, windowModes, windowQuickActions, general, modes, emailMode, agentMode, quickActions, vocabulary,
-            cleanup, cleanupSections, onboardingLocal, speechModel, history
+            cleanup, cleanupSections, onboardingLocal, speechModel, history, historyEntries, deleteAudio
     }
 
     @Test(.enabled(if: directory != nil), arguments: [NSAppearance.Name.aqua, .darkAqua])
@@ -44,6 +44,7 @@ struct SettingsSnapshotTests {
             switch tab {
             case .window, .windowModes, .windowQuickActions:
                 let history = DictationHistory(defaults: defaults, log: nil)
+                let reprocessor = HistoryReprocessor(history: history) { try await controller.reprocess($0, in: $1) }
                 let shown: SettingsTab =
                     switch tab {
                     case .windowModes: .modes
@@ -61,7 +62,8 @@ struct SettingsSnapshotTests {
                         cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
                         polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()),
                         cleanupModels: CleanupModelStore(model: nil, directory: URL.temporaryDirectory),
-                        context: ContextSettings(defaults: defaults), history: history, tab: shown))
+                        context: ContextSettings(defaults: defaults), history: history,
+                        reprocessor: reprocessor, player: RecordingPlayer(), tab: shown))
             case .general:
                 view = AnyView(
                     GeneralSettingsTab(
@@ -118,20 +120,32 @@ struct SettingsSnapshotTests {
             case .speechModel:
                 let models = SpeechModelSettings(defaults: defaults, storageDirectory: URL.temporaryDirectory)
                 view = AnyView(SpeechModelSettingsTab(models: models, controller: controller))
-            case .history:
-                let history = DictationHistory(defaults: defaults, log: nil)
-                history.isEnabled = true
-                history.record(
-                    InsertedDictation(
-                        text: "Bitte schick mir die Unterlagen bis Freitag, dann schaue ich sie mir am Wochenende an.",
-                        transcript:
-                            "äh bitte schick mir die unterlagen bis freitag dann schau ich sie mir am wochenende an",
-                        modeID: "email", modeName: "Email", cleanupModel: "Qwen3.5 4B"))
-                history.record(
-                    InsertedDictation(
-                        text: "The build fails because the signing identity is missing on the CI runner.",
-                        modeID: "terminal", modeName: "Terminal"))
-                view = AnyView(HistorySettingsTab(history: history))
+            case .history, .historyEntries, .deleteAudio:
+                let (history, reprocessor) = try await Self.historyWithAudio()
+                let modes = ModeStore(file: nil)
+                let player = RecordingPlayer()
+                view =
+                    switch tab {
+                    case .historyEntries:
+                        // Every entry, which scroll in the window.
+                        AnyView(
+                            GlassForm {
+                                GlassSection {
+                                    ForEach(history.entries) { entry in
+                                        HistoryEntryRow(
+                                            entry: entry, history: history, modes: modes, reprocessor: reprocessor,
+                                            player: player)
+                                    }
+                                }
+                            }
+                            .frame(width: SettingsPage.width, height: 620))
+                    case .deleteAudio:
+                        AnyView(DeleteAudioForm(history: history) { _ in })
+                    default:
+                        AnyView(
+                            HistorySettingsTab(
+                                history: history, modes: modes, reprocessor: reprocessor, player: player))
+                    }
             }
             // A page alone stands on the window's glass, as it does in the window. The guide
             // has a window of its own.
@@ -144,6 +158,57 @@ struct SettingsSnapshotTests {
                 }
             try await render(shown, appearance: appearance, to: directory, name: "settings-\(tab.rawValue)")
         }
+    }
+
+    /// With audio: one dictation cleaned up, one as said, one that failed, and one that was
+    /// transcribed again.
+    private static func historyWithAudio() async throws -> (DictationHistory, HistoryReprocessor) {
+        let defaults = UserDefaults(suiteName: "SettingsSnapshotTests.history") ?? .standard
+        let folder = RecordingFolder(
+            url: URL.temporaryDirectory.appending(path: "SettingsSnapshotTests-\(UUID())"), freeBytes: { _ in nil })
+        let history = DictationHistory(
+            defaults: defaults, log: nil, recordings: RecordingLibrary(defaults: defaults, folder: folder))
+        history.isEnabled = true
+        history.recordings.isEnabled = true
+
+        func recording(seconds: Double) async throws -> Recording {
+            let details = RecordingDetails(
+                duration: seconds, speechModel: SpeechModel.default.id, language: "de", microphone: "MacBook Pro")
+            let audio = [Float](repeating: 0.01, count: Int(seconds * 16_000))
+            guard case .saved(let recording) = await history.save(audio, details: details) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            return recording
+        }
+
+        let again = try await recording(seconds: 4)
+        history.record(
+            InsertedDictation(
+                text: "We meet at tree.", modeID: "message", modeName: "Message", recording: again))
+        history.record(
+            InsertedDictation(
+                text: "Bitte schick mir die Unterlagen bis Freitag, dann schaue ich sie mir am Wochenende an.",
+                transcript:
+                    "äh bitte schick mir die unterlagen bis freitag dann schau ich sie mir am wochenende an",
+                modeID: "email", modeName: "Email", cleanupModel: "Qwen3.5 4B",
+                recording: try await recording(seconds: 8)))
+        history.keep(
+            UnfinishedDictation(
+                recording: try await recording(seconds: 73), modeID: "terminal", modeName: "Terminal",
+                failure: .notTranscribed))
+        history.record(
+            InsertedDictation(
+                text: "The build fails because the signing identity is missing on the CI runner.",
+                modeID: "terminal", modeName: "Terminal"))
+        let reprocessor = HistoryReprocessor(history: history) { _, mode in
+            ReprocessedDictation(
+                text: "We meet at three.", transcript: "We meet at three.", modeID: mode.id, modeName: mode.name,
+                speechModel: SpeechModel.default.id)
+        }
+        if let entry = history.entries.first(where: { $0.id == again.id }) {
+            await reprocessor.run(entry, in: .message)
+        }
+        return (history, reprocessor)
     }
 
     private func render(_ view: AnyView, appearance: NSAppearance.Name, to directory: String, name: String) async throws

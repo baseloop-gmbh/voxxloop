@@ -82,7 +82,7 @@ targets:
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
         INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 baseloop GmbH. MIT License."
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "voxxloop records your voice while you dictate. Audio is processed on this Mac and never stored."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "voxxloop records your voice while you dictate. Audio never leaves this Mac and is only kept if you switch that on."
         ENABLE_HARDENED_RUNTIME: YES
         ENABLE_APP_SANDBOX: NO
     scheme:

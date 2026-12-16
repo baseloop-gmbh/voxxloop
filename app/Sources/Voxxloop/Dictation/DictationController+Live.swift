@@ -5,6 +5,7 @@ extension DictationController {
     static func live(
         polisher: any Polisher,
         modeResolver: any ModeResolver,
+        recordings: any RecordingKeeper,
         settings: @escaping @MainActor () -> DictationSettings
     ) -> DictationController {
         DictationController(
@@ -14,6 +15,7 @@ extension DictationController {
             modeResolver: modeResolver,
             polisher: polisher,
             contextCapture: SystemContextCapture(),
+            recordings: recordings,
             settings: settings
         )
     }

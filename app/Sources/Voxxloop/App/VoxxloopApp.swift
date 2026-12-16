@@ -43,7 +43,9 @@ struct VoxxloopApp: App {
                 polisher: appDelegate.claudePolisher,
                 cleanupModels: appDelegate.cleanupModels,
                 context: appDelegate.contextSettings,
-                history: appDelegate.history
+                history: appDelegate.history,
+                reprocessor: appDelegate.reprocessor,
+                player: appDelegate.player
             )
         }
         // Every tab has the same fixed size, so the window keeps its size too.

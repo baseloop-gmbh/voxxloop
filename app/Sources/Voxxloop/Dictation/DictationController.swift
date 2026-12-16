@@ -64,6 +64,13 @@ final class DictationController {
     @ObservationIgnored private let polisher: any Polisher
     @ObservationIgnored private let polishTimeout: Duration
     @ObservationIgnored private let contextCapture: any ContextCapture
+    /// Keeps the audio of dictations, if the user wants that.
+    @ObservationIgnored private let recordings: (any RecordingKeeper)?
+    /// The current dictation, once its audio is saved and until it is known what became
+    /// of it.
+    @ObservationIgnored private var unfinished: UnfinishedDictation?
+    /// Whether the audio of the current dictation was not kept for lack of disk space.
+    @ObservationIgnored private var isLowOnDiskSpace = false
     @ObservationIgnored private let writeTimeout: Duration
     @ObservationIgnored private var contextTask: Task<CapturedContext, Never>?
     /// Why cleanup cannot run, such as a missing API key, is said once per launch, not
@@ -91,6 +98,7 @@ final class DictationController {
         modeResolver: any ModeResolver,
         polisher: any Polisher,
         contextCapture: any ContextCapture,
+        recordings: (any RecordingKeeper)? = nil,
         settings: @escaping @MainActor () -> DictationSettings = { DictationSettings() },
         maxRecordingDuration: Duration = DictationController.maxRecordingDuration,
         polishTimeout: Duration = DictationController.polishTimeout,
@@ -103,6 +111,7 @@ final class DictationController {
         self.polisher = polisher
         self.polishTimeout = polishTimeout
         self.contextCapture = contextCapture
+        self.recordings = recordings
         self.writeTimeout = writeTimeout
         self.settings = settings
         self.maxRecordingDuration = maxRecordingDuration
@@ -206,6 +215,8 @@ final class DictationController {
         context = nil
         cleanupApplied = false
         isWritingFromInstruction = writing
+        unfinished = nil
+        isLowOnDiskSpace = false
         // A correction is about the result shown, not about the app: no mode, no context.
         mode = resolved
         contextTask = resolved == nil ? nil : startContextCapture(for: current)
@@ -258,6 +269,9 @@ final class DictationController {
             fail(with: DictationError.nothingRecognized)
             return
         }
+        // Before anything can go wrong with it.
+        await saveRecording(audio, for: current)
+        guard current == session else { return }
 
         let transcription: Transcription
         do {
@@ -265,6 +279,7 @@ final class DictationController {
                 audio, language: active.language, hints: active.vocabulary.cleanHints)
         } catch {
             guard current == session else { return }
+            unfinished?.failure = .notTranscribed
             fail(with: error)
             return
         }
@@ -273,9 +288,12 @@ final class DictationController {
         let transcript = ReplacementApplier.apply(
             active.vocabulary.replacements, to: TranscriptNormalizer.normalize(transcription.text))
         guard !transcript.isEmpty else {
+            unfinished?.failure = .nothingRecognized
             fail(with: DictationError.nothingRecognized)
             return
         }
+        unfinished?.text = transcript
+        unfinished?.recording.details.language = active.language?.rawValue ?? transcription.languages.first
         // Counts only, never the text: few words for much audio point to lost words.
         let seconds = Double(audio.count) / SampleAccumulator.targetSampleRate
         Log.dictation.notice(
@@ -295,6 +313,7 @@ final class DictationController {
         if !isWritingFromInstruction, captured.selection != nil, let onSpokenAction,
             onSpokenAction(transcript, captured)
         {
+            discardRecording()
             state = .idle
             context = nil
             Log.dictation.info("State: idle (quick action named)")
@@ -316,7 +335,10 @@ final class DictationController {
         var dictation = InsertedDictation(
             text: text, transcript: transcript, modeID: mode?.id, modeName: mode?.name, method: method,
             isCleanup: result.kind == .cleaned, cleanupApplied: cleanupApplied,
-            cleanupModel: cleanupApplied ? result.model : nil)
+            cleanupModel: cleanupApplied ? result.model : nil, recording: unfinished?.recording)
+        unfinished?.text = text
+        unfinished?.transcript = text == transcript ? nil : transcript
+        unfinished?.cleanupModel = dictation.cleanupModel
 
         // A reply pasted now would overwrite the email it answers, which is still
         // selected. The user puts it where it belongs.
@@ -327,6 +349,7 @@ final class DictationController {
             state = .idle
             Log.dictation.info("State: idle (written text left on the clipboard, selection still active)")
             lastText = text
+            unfinished = nil
             onInserted?(dictation)
             return
         }
@@ -342,7 +365,88 @@ final class DictationController {
         state = .idle
         Log.dictation.info("State: idle")
         lastText = text
+        unfinished = nil
+        // Last, so that it does not take the place of a notice about the text.
+        if isLowOnDiskSpace, notice == nil {
+            mentionOnce(
+                String(localized: "Little disk space is left, so audio is not kept. Make room in Settings > History."))
+        }
         onInserted?(dictation)
+    }
+
+    /// Saves the audio before it is transcribed, if audio is kept. A spoken correction for
+    /// a quick action is no dictation and is never saved.
+    private func saveRecording(_ audio: [Float], for current: Int) async {
+        guard let recordings, recordings.isKeepingAudio, spokenReceiver == nil else { return }
+        let details = RecordingDetails(
+            duration: Double(audio.count) / SampleAccumulator.targetSampleRate, speechModel: active.speechModel,
+            language: active.language?.rawValue, microphone: await recorder.deviceName(for: active.microphone))
+        let result = await recordings.save(audio, details: details)
+        switch result {
+        case .saved(let recording):
+            guard current == session else {
+                // Cancelled while it was written.
+                recordings.discard(recording)
+                return
+            }
+            unfinished = UnfinishedDictation(recording: recording, modeID: mode?.id, modeName: mode?.name)
+        case .lowDiskSpace:
+            guard current == session else { return }
+            isLowOnDiskSpace = true
+        case .off, .failed:
+            break
+        }
+    }
+
+    private func discardRecording() {
+        guard let recording = unfinished?.recording else { return }
+        unfinished = nil
+        recordings?.discard(recording)
+    }
+
+    /// Transcribes a kept recording again and cleans it up as `mode` asks, with the
+    /// settings of now. Nothing is inserted and the state of the controller does not
+    /// change. What was selected at the time is not kept, so nothing is written from an
+    /// instruction.
+    func reprocess(_ audio: [Float], in mode: Mode) async throws -> ReprocessedDictation {
+        guard transcriberStatus == .ready else { throw DictationError.modelNotReady }
+        let settings = settings()
+        let transcription = try await transcriber.transcribe(
+            audio, language: settings.language, hints: settings.vocabulary.cleanHints)
+        let transcript = ReplacementApplier.apply(
+            settings.vocabulary.replacements, to: TranscriptNormalizer.normalize(transcription.text))
+        guard !transcript.isEmpty else { throw DictationError.nothingRecognized }
+        var result = ReprocessedDictation(
+            text: transcript, transcript: transcript, modeID: mode.id, modeName: mode.name,
+            speechModel: settings.speechModel,
+            language: settings.language?.rawValue ?? transcription.languages.first)
+        guard mode.polish else { return result }
+        let availability = polisher.availability(in: mode, writing: false)
+        guard availability == .ready else {
+            result.notice = availability.notice
+            return result
+        }
+
+        let request = PolishRequest(
+            transcript: transcript, mode: mode, vocabulary: settings.vocabulary.cleanHints,
+            spokenLanguages: transcription.languages,
+            possibleLanguages: settings.language.map { [$0.rawValue] } ?? Language.allCases.map(\.rawValue))
+        let polisher = polisher
+        do {
+            // Nobody waits for the text at the cursor, so it may take as long as writing.
+            let polished = try await Deadline.run(within: writeTimeout) { try await polisher.polish(request) }
+            guard PolishGuard.accepts(polished.text, for: transcript, hasStyle: mode.hasStyle) else {
+                result.notice = String(
+                    localized: "Cleanup came back much longer than what you said. The text is unedited.")
+                return result
+            }
+            result.text = polished.text
+            result.cleanupModel = polished.model
+        } catch {
+            let reason = error is Deadline.Exceeded ? .timedOut : error as? PolisherError ?? .unusableResponse
+            result.notice = reason.errorDescription
+        }
+        return result
     }
 
     /// Called when the text of the last dictation in the app was exchanged for another
@@ -409,6 +513,7 @@ final class DictationController {
         case .transcribing, .polishing, .writing:
             session += 1
             state = ended
+            discardRecording()
         case .idle, .inserting, .cancelled, .failed:
             return
         }
@@ -498,6 +603,7 @@ final class DictationController {
                 // the user instead of inserting it.
                 Log.cleanup.info("Writing failed: \(String(describing: reason), privacy: .public)")
                 inserter.leaveOnClipboard(transcript)
+                unfinished?.failure = .notWritten
                 fail(with: DictationError.writingFailed)
                 return nil
             }
@@ -513,7 +619,13 @@ final class DictationController {
         guard let sentence = availability.notice else { return }
         if case .downloading = availability {
             notice = sentence
-        } else if mentionedNotices.insert(sentence).inserted {
+        } else {
+            mentionOnce(sentence)
+        }
+    }
+
+    private func mentionOnce(_ sentence: String) {
+        if mentionedNotices.insert(sentence).inserted {
             notice = sentence
         }
     }
@@ -553,6 +665,10 @@ final class DictationController {
             state = .idle
             Task { await receive(.failed(message)) }
             return
+        }
+        if let unfinished {
+            self.unfinished = nil
+            recordings?.keep(unfinished)
         }
         state = .failed(message)
     }

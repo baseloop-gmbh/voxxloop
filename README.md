@@ -99,7 +99,9 @@ actions. See [`app/Tools/CleanupEval/README.md`](app/Tools/CleanupEval/README.md
 
 ## Privacy
 
-Audio is processed in memory and never stored or uploaded. With cleanup by Claude, the
+Audio is processed on your Mac and never uploaded. It is kept only if you switch that on in
+Settings > History, to listen to a dictation or transcribe it again, and stays until you
+delete it. With cleanup by Claude, the
 transcript is sent to the Anthropic API, together with the selected text or the clipboard
 if you let voxxloop use them. A quick action then sends the selected text and its instruction.
 With cleanup on the Mac, the transcript is processed there and goes nowhere; selected text

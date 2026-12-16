@@ -51,10 +51,12 @@ struct MenuContent: View {
             modePicker
         }
 
-        if !history.entries.isEmpty {
+        // Not those that hold only audio.
+        let recent = history.entries.lazy.filter { !$0.text.isEmpty }.prefix(5)
+        if !recent.isEmpty {
             Divider()
             Menu("Recent") {
-                ForEach(history.entries.prefix(5)) { entry in
+                ForEach(Array(recent)) { entry in
                     Button(Self.preview(of: entry.text)) {
                         ClipboardFallback.leave(entry.text, on: .general)
                     }

@@ -128,7 +128,9 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 | `VocabularyCorrector` | Writes vocabulary terms into the transcript where the speech model heard something close | Deterministic, before a backend on this Mac. Section 4, Vocabulary |
 | `CleanupModelStore` | The cleanup model on disk: download with resume and SHA-256 check, state, delete | Application Support/voxxloop/Models/cleanup |
 | `TextInserter` | Puts text at the cursor of the frontmost app | Pasteboard + synthetic Cmd+V, restores the previous pasteboard content |
-| `ModeStore`, `VocabularyStore`, `DictationHistory`, `GeneralSettings`, `CleanupSettings` | Modes, vocabulary, history, language, cleanup (on or off, backend, local only, Claude's models) | Modes and vocabulary as JSON files, history as JSON Lines (appended), in Application Support/voxxloop; small switches in UserDefaults; API key in the Keychain |
+| `ModeStore`, `VocabularyStore`, `DictationHistory`, `GeneralSettings`, `CleanupSettings` | Modes, vocabulary, history, language, cleanup (on or off, backend, local only, Claude's models) | Modes and vocabulary as JSON files, history as JSON Lines (appended; written anew only when an entry is changed or deleted), in Application Support/voxxloop; small switches in UserDefaults; API key in the Keychain |
+| `RecordingLibrary`, `RecordingFolder` | The recordings of the history: settings, what is there, files on disk | Behind `RecordingKeeper` for the controller, which `DictationHistory` implements. Section 7, Audio in the history |
+| `HistoryReprocessor` | Transcribes a kept recording again and holds the new text until the user takes it | Runs `DictationController.reprocess`, one recording at a time |
 | `OverlayWindow` | Non-activating, click-through panel along the bottom edge of the screen with a glow that follows the voice level, and status | Must never take focus from the target app |
 | `QuickActionController` and its units | Quick actions on selected text | Section 13; its capsule and cards are in a second non-activating panel that takes clicks |
 | `DictationReviewController` | After a dictation that cleanup changed: puts what was said in place of the cleaned-up text and back, and shows the changes | Section 5, Taking cleanup back; fed by `DictationController` with every inserted dictation, shown in a panel like the quick actions' (`ClickOverlay`) |
@@ -480,7 +482,7 @@ Known problem cases, all in the test matrix in `docs/TESTING.md`:
 
 ## 7. Privacy and security
 
-- Audio is processed in memory and never written to disk or sent anywhere.
+- Audio is processed on this Mac and never sent anywhere. It is written to disk only if the user switches on Keep audio in the History settings, which is off by default (Audio in the history, below).
 - With Claude as the backend, the transcript text goes to the Anthropic API. The settings screen states this in one plain sentence. The mode editor and the list of modes say for every mode where its text is processed.
 - With a backend on this Mac, the transcript is processed in the app's own process (MLX) or by macOS (Apple's model) and goes nowhere. Such a backend gets no selection and no clipboard.
 - "Local only" (section 5) rules the API out for everything: no transcript, no selection and no quick action leaves the Mac while it is on. What remains are downloads the user starts (speech model, cleanup model) and the update feed; neither carries dictated text.
@@ -493,6 +495,19 @@ Known problem cases, all in the test matrix in `docs/TESTING.md`:
 - History of past dictations is off by default. If enabled, every dictation is kept locally, without a limit, and the history can be cleared. An entry holds the inserted text, the transcript when cleanup changed it, the mode, the model that cleaned it up or wrote it (Claude's model ID, "Qwen3.5 4B" or "Apple Intelligence"; none when the text was inserted as said) and the time; never the captured context. The History tab shows the model next to the mode and filters by it.
 - Personal style and example texts are stored with the modes on this Mac and sent to the Anthropic API with every cleanup by Claude in that mode. A backend on this Mac does not get them.
 - A quick action with Claude sends the selected text and the action's instruction to the Anthropic API, and for a refinement the result shown and the spoken correction. With the model on this Mac the selected text stays on the Mac. The settings page says which of the two holds below the instruction, and the capsule says it while the action runs. The selected text and its results are kept in memory while the overlay is open, never logged, and not in the dictation history.
+
+### Audio in the history
+
+With Keep audio on, the recording of every dictation is kept next to its history entry, so that it can be played, transcribed again or processed with another mode.
+
+- **One file per dictation**, named after the ID of its entry, in Application Support/voxxloop/Audio. The folder is excluded from Time Machine: a deleted recording should not live on in a backup.
+- **Saved before it is transcribed**, so it survives whatever goes wrong afterwards. A dictation that fails (not transcribed, nothing recognised, an instruction Claude could not carry out, a text that could not be inserted) gets an entry too. A recording without an entry is found at the next start: the app ended during that dictation. A cancelled dictation, the name of a quick action and a spoken correction leave no audio.
+- **Format:** Apple Lossless, 16 kHz mono, 16 bits. Measured on 300 sentences of the public FLEURS test set (59 minutes, half German, half English) with Whisper large-v3 turbo: 4.60 % word errors from the original, 5.00 % from AAC at 32 kbit/s (worse beyond chance), 4.68 % at 48 kbit/s (not beyond chance). Lossless gives the speech model exactly what was recorded, takes about 0.8 MB per minute, and writing 30 s takes about 7 ms.
+- **Details** kept with the entry: duration, speech model, language and microphone.
+- **Independent of the texts:** with only audio on, an entry holds the time, the mode and the details, but no text.
+- **Kept until the user deletes it.** By default nothing is deleted automatically. The user can delete the audio of one entry, pick recordings by age and mode (the number and size are shown first), or set an age after which audio is deleted. The texts stay; an entry that was nothing but its audio goes with it. Clear History deletes everything.
+- **Little disk space:** with less than 5 GB free no audio is saved. The overlay says so once per launch and the History page as long as it lasts; what is there is not touched. If saving fails, the dictation goes on without audio.
+- **Processing again** uses the speech model, language and vocabulary of now and the mode of the entry or another one. The selection of that time is not kept, so nothing is written from an instruction. An entry that has a text keeps it until the user replaces it.
 
 ## 8. Permissions
 

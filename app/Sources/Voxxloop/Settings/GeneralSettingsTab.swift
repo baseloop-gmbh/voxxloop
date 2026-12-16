@@ -40,8 +40,10 @@ struct GeneralSettingsTab: View {
             } header: {
                 Text("Speech")
             } footer: {
-                Text("Speech is transcribed on this Mac. Audio is never stored or sent anywhere.")
-                    .settingsFooter()
+                Text(
+                    "Speech is transcribed on this Mac. Audio is never sent anywhere, and kept only if you switch that on in History."
+                )
+                .settingsFooter()
             }
 
             if updater.isAvailable, !loginItem.needsApproval {
