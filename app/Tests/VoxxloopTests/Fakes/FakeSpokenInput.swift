@@ -4,6 +4,7 @@
 final class FakeSpokenInput: SpokenInput {
     private var receive: (@MainActor (SpokenInputResult) async -> Void)?
     private(set) var listenCount = 0
+    private(set) var cancelCount = 0
     /// What is "said" when the recording is stopped.
     var transcript = "more casual"
 
@@ -16,6 +17,12 @@ final class FakeSpokenInput: SpokenInput {
 
     func finishListening() async {
         await end(with: .transcript(transcript))
+    }
+
+    func cancelListening() async {
+        guard isListening else { return }
+        cancelCount += 1
+        await end(with: .cancelled)
     }
 
     func end(with result: SpokenInputResult) async {

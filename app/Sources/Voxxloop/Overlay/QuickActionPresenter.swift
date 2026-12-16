@@ -80,6 +80,7 @@ final class QuickActionPresenter {
         case .changes: controller.toggleChanges()
         case .apply: Task { await controller.apply() }
         case .escape: controller.escape()
+        case .correct: break
         }
     }
 }

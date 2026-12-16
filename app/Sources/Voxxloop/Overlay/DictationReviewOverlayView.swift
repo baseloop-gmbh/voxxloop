@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What follows a cleaned-up dictation: the capsule with Undo and Changes, and above it
-/// the card with what cleanup changed. Sits in a panel that takes clicks but never
+/// What follows a dictation: the capsule with Undo, Correct and Changes, and above it the
+/// card with what cleanup or a correction changed. Sits in a panel that takes clicks but never
 /// keyboard focus.
 struct DictationReviewOverlayView: View {
     let controller: DictationReviewController
@@ -10,17 +10,19 @@ struct DictationReviewOverlayView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            if controller.showsChanges, let dictation = controller.dictation {
-                DictationChangesCard(dictation: dictation) {
+            if controller.showsChanges, let changes = controller.changes {
+                DictationChangesCard(changes: changes) {
                     controller.closeChanges()
                 }
             }
-            if let text = DictationReviewLabel.text(for: controller.state) {
+            if let text = DictationReviewLabel.text(for: controller.state, message: controller.message) {
                 QuickActionCapsuleView(
                     text: text,
-                    buttons: DictationReviewLabel.buttons(for: controller.state, canExchange: controller.canExchange),
+                    buttons: controller.buttons,
                     card: controller.showsChanges ? .changes : nil,
                     showsOrb: !controller.showsChanges,
+                    isBusy: controller.state == .correcting,
+                    isListening: controller.state == .listening,
                     onButton: press)
             }
         }
@@ -39,6 +41,7 @@ struct DictationReviewOverlayView: View {
         switch button {
         case .undo: Task { await controller.undo() }
         case .redo: Task { await controller.redo() }
+        case .correct: Task { await controller.correct() }
         case .changes: controller.toggleChanges()
         case .again: break
         }

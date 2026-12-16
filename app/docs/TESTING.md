@@ -196,20 +196,20 @@ was said.
 
 | # | Situation | Do | Expected | Result |
 |---|---|---|---|---|
-| 9.1 | Notes or TextEdit | Dictate with fillers | The cleaned-up text is inserted; the capsule "Cleaned up" with Undo and Changes appears, and above it a card "Cleanup · n changes" with two columns: Spoken with the fillers orange and struck through, Cleaned Up with the added words blue. Both go after about ten seconds and stay while the pointer is on them | |
+| 9.1 | Notes or TextEdit | Dictate with fillers | The cleaned-up text is inserted; the capsule "Cleaned up" with Undo, Correct and Changes appears, and above it a card "Cleanup · n changes" with two columns: Spoken with the fillers orange and struck through, Cleaned Up with the added words blue. Both go after about ten seconds and stay while the pointer is on them | |
 | 9.2 | Right after 9.1 | Click Undo, then type a letter | The text is replaced by what was said, fillers included; the capsule says "Inserted as spoken" with Redo; the letter lands in the document, so focus never left it | |
 | 9.3 | After Undo | Click Redo | The cleaned-up text is back; the capsule says "Cleaned up" again | |
 | 9.4 | After a dictation with fillers | ⌃⌥Z, then ⇧⌃⌥Z | As Undo and Redo | |
 | 9.5 | After a dictation with fillers, card open | Click Changes (or ⌃⌥D), click it again, then Esc | The card closes and the capsule keeps its buttons; opened again by hand it stays until closed; Esc closes it | |
 | 9.5a | Settings > Cleanup, Show changes after dictating off | Dictate with fillers, then click Changes | Only the capsule appears, for about six seconds; Changes opens the card | |
-| 9.5b | A mode with cleanup | Dictate a short, clean sentence that needs no change | The capsule says "Cleanup changed nothing" for about two seconds, without buttons | |
+| 9.5b | A mode with cleanup | Dictate a short, clean sentence that needs no change | The capsule says "Cleanup changed nothing" with Correct | |
 | 9.6 | Dictate in the middle of a sentence, after a word | Undo | What was said is inserted with the same space before it and a small first letter where the cleaned-up text had one | |
 | 9.7 | Ghostty, Claude Code prompt and plain zsh prompt | Dictate with fillers, click Undo, then Redo | The typed text is deleted and what was said is typed in its place, on one line; nothing is submitted; text that was at the prompt before stays | |
 | 9.8 | Zed, Claude desktop prompt, Safari text field, Chrome multi-line field, Teams, WhatsApp, Outlook new mail | Dictate with fillers, Undo, Redo in each | As 9.2 and 9.3; where an app does not take the paste back, the capsule says that what was said is on the clipboard and the text in the app is unchanged | |
 | 9.9 | After a dictation with fillers | Switch to another app, then ⌃⌥Z | Nothing changes in either app; the capsule says that what was said is on the clipboard; ⌘V gives it | |
 | 9.5c | A mode with cleanup | Dictate a question that Claude would answer at length, such as "what is the difference between a mutex and a semaphore" | Usually the question is inserted, cleaned up. If Claude answers it, the question is inserted as spoken and the overlay says "Cleanup came back much longer than what you said. The text is unedited." | |
 | 9.5d | After a dictation with fillers | Click Undo, click into another text field, press ⌃⌥V | What was said is inserted, not the cleaned-up text; after Redo, ⌃⌥V inserts the cleaned-up text | |
-| 9.10 | A mode without cleanup (Terminal with cleanup off, Raw) | Dictate | No capsule | |
+| 9.10 | A mode without cleanup (Terminal with cleanup off, Raw) | Dictate | The capsule says "Inserted" with Correct only; with Local only on, no capsule | |
 | 9.11 | Mail, a message selected, a mode with Selected text: can be answered | Dictate "antworte, dass ich zusage" | A reply is written; no capsule with Undo | |
 | 9.12 | Capsule on screen | Tap the dictation key; and with the capsule on screen again, press ⌥A on selected text | The capsule closes and the dictation or the quick action runs as usual | |
 | 9.13 | Capsule on screen | Click into the document | The capsule closes; the click places the cursor | |
@@ -219,7 +219,7 @@ was said.
 | 9.17 | Settings > History, Keep recent dictations on, after 9.1 | Click the ± button of the entry, then again | The two texts give way to one text with the removed words struck through and the added ones blue, and come back | |
 | 9.18 | Claude desktop prompt or Teams with the window at the bottom of the screen | Dictate with fillers | The capsule sits just above the text field, not on it | |
 | 9.19 | Light and dark appearance | Dictate with fillers, click Changes | Capsule and card are readable | |
-| 9.20 | Any time the prompt changed, and before a release | `make cleanup-check` | Passes: no answered question, no carried-out instruction, no lost negation in any built-in mode | |
+| 9.20 | Any time the prompt changed, and before a release | `make cleanup-check` | Passes: no answered question, no carried-out instruction, no lost negation in any built-in mode; corrections change only what was asked for | |
 
 ## 10. Cleanup on this Mac and Local only (#7)
 
@@ -310,3 +310,23 @@ An API key is saved and Local only is off, unless a line says otherwise.
 | 13.4 | As 13.3 | Press Test next to the key | It says the model was not found. Choose the default again afterwards | |
 | 13.5 | Wi-Fi off, voxxloop restarted | Open Settings > Cleanup | The menu still lists the models; a line says the list could not be loaded | |
 | 13.6 | Local only on, voxxloop restarted, `nettop -p voxxloop` running | Open Settings > Cleanup and a mode | No connection to the API | |
+
+## 14. Correcting a dictation by voice (#24)
+
+Claude cleans up, an API key is saved and Local only is off, unless a line says otherwise.
+"Dictate" means: "We meet on Monday at ten, please bring the contract."
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 14.1 | Mail, Teams, a text field in Safari | Dictate, press ⌥C, say "Tuesday, not Monday", press ⌥C or the dictation key | The glow listens and the capsule says "Correct · Say what to change"; then "Correcting · Anthropic API"; Monday becomes Tuesday and nothing else changes; the capsule says "Corrected" and the card shows the one change | |
+| 14.2 | Right after 14.1 | Click Correct, say "make it shorter", then Undo twice, then Redo | The shorter text comes; Undo goes back to the text with Tuesday, then to the one with Monday; Redo brings Tuesday back | |
+| 14.3 | Notes | Dictate, ⌥C, speak, Esc; again, with Esc while the capsule says "Correcting" | Both times the text stays as it was, and the capsule has its buttons again | |
+| 14.4 | Notes | Dictate, ⌥C, speak; switch to another app before the correction is there | Nothing changes in either app; the corrected text is on the clipboard and the capsule says so | |
+| 14.5 | Notes, TextEdit, Mail | Dictate, ⌥C, speak, end it, and type a few words at once | What was typed stays; the corrected text is on the clipboard and the capsule says so | |
+| 14.6 | Ghostty, at a prompt with cleanup off | Dictate, ⌥C, "Tuesday, not Monday" | The capsule says "Inserted" with Correct; the typed text is replaced on one line; nothing is submitted | |
+| 14.7 | Any app | Dictate, and dictate again while the capsule is there | The second dictation is inserted after the first, as always | |
+| 14.8 | Keep recent dictations and Keep audio on | Dictate, correct, undo, redo | One entry, which always shows the text that is in the app; the correction has no entry and no audio; ⌃⌥V inserts the text that is in the app | |
+| 14.9 | Local only on; then a mode that is cleaned up on this Mac | Dictate | No Correct | |
+| 14.10 | Wi-Fi off | Dictate in a mode without cleanup, correct | "No connection to Claude. Your text is unchanged."; Correct is still there | |
+| 14.11 | No capsule on screen | Press ⌥C in TextEdit | The character of the keyboard layout is typed, as without voxxloop | |
+| 14.12 | Capsule on screen, a correction being recorded | Press ⌥A | The recording ends, the quick action runs as always | |

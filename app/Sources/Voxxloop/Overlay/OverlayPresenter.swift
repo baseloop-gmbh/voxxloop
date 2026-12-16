@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Shows the glow along the bottom of the screen while a dictation or a quick action
 /// runs, and hides it afterwards. Follows `DictationController.state` and `mode`, and
-/// `QuickActionController.state`.
+/// `QuickActionController.state`, and `DictationReviewController.state` for a correction.
 @MainActor
 final class OverlayPresenter {
     /// Height of the band the glow is drawn in. Taller than the glow itself, so it has
@@ -18,6 +18,7 @@ final class OverlayPresenter {
 
     private let controller: DictationController
     private let quickActions: QuickActionController
+    private let review: DictationReviewController
     private let model: OverlayModel
     private let panel = OverlayPanel()
     private var hideTask: Task<Void, Never>?
@@ -28,8 +29,9 @@ final class OverlayPresenter {
     /// overlay that was shown again meanwhile.
     private var generation = 0
 
-    init(controller: DictationController, quickActions: QuickActionController) {
+    init(controller: DictationController, quickActions: QuickActionController, review: DictationReviewController) {
         self.controller = controller
+        self.review = review
         self.quickActions = quickActions
         self.model = OverlayModel(levelMeter: controller.levelMeter)
         panel.contentView = NSHostingView(rootView: OverlayView(model: model))
@@ -41,7 +43,8 @@ final class OverlayPresenter {
 
     private func observe() {
         withObservationTracking {
-            // A spoken correction belongs to the quick action, which has its own capsule.
+            // A spoken correction belongs to the quick action or the review, which have their
+            // own capsule.
             let label =
                 controller.isListeningForAction
                 ? nil
@@ -49,15 +52,18 @@ final class OverlayPresenter {
                     for: controller.state, mode: controller.mode, notice: controller.notice,
                     context: controller.context, writing: controller.isWritingFromInstruction,
                     offersActions: !quickActions.store.actions.isEmpty)
+            // Only one of the two is open at a time.
+            let quickAction = OverlayPhase(quickActions.state)
+            let correction = OverlayPhase(review.state)
             apply(
                 controller.state, label: label, hasNotice: controller.notice != nil,
-                quickAction: OverlayPhase(quickActions.state))
+                quickAction: quickAction == .hidden ? correction : quickAction)
         } onChange: { [weak self] in
             Task { @MainActor in self?.observe() }
         }
     }
 
-    /// - Parameter quickAction: The glow a quick action asks for. A dictation's own state
+    /// - Parameter quickAction: The glow a quick action or the correction of a dictation asks for. A dictation's own state
     ///   comes first; a quick action shows while no dictation runs.
     private func apply(_ state: DictationState, label: String?, hasNotice: Bool, quickAction: OverlayPhase) {
         hideTask?.cancel()

@@ -24,6 +24,8 @@ final class DictationHistory {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let log: HistoryLog?
     let recordings: RecordingLibrary
+    /// The entry of the last dictation, if its text was kept.
+    @ObservationIgnored private var last: HistoryEntry.ID?
 
     /// - Parameter recordings: Left out, no audio is kept.
     init(
@@ -46,6 +48,20 @@ final class DictationHistory {
                 cleanupModel: dictation.cleanupModel,
                 date: date),
             recording: dictation.recording)
+        last = isEnabled ? entries.first?.id : nil
+    }
+
+    /// Called when another version of the last dictation took its place in the app: the
+    /// entry then holds the text that is there.
+    func replaceLast(_ old: String, with new: DictationText) {
+        guard let last, let index = entries.firstIndex(where: { $0.id == last }), entries[index].text == old
+        else { return }
+        // Without a transcript, the text is what was said.
+        let spoken = entries[index].transcript ?? entries[index].text
+        entries[index].text = new.text
+        entries[index].transcript = new.text == spoken ? nil : spoken
+        entries[index].cleanupModel = new.model
+        save()
     }
 
     /// Adds an entry if texts are kept or there is audio for it; the text only if texts are.

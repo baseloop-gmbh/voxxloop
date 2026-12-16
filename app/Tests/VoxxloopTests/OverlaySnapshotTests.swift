@@ -158,10 +158,45 @@ struct OverlaySnapshotTests {
         let translated = InsertedDictation(
             text: "I do not agree with moving the release to Monday. Let's talk about it briefly tomorrow.",
             transcript: cleaned.transcript, modeName: "Email", insertion: .pasted)
+        let correction = DictationChanges(
+            isCorrection: true, before: cleaned.text,
+            after: cleaned.text.replacingOccurrences(of: "Montag", with: "Dienstag"), modeName: "Message")
+        let cleanup = try #require(DictationChanges(cleanupOf: cleaned))
+        let translation = try #require(DictationChanges(cleanupOf: translated))
         let views: [(String, AnyView)] = [
             (
                 "cleaned",
-                AnyView(QuickActionCapsuleView(text: "Cleaned up", buttons: [.undo, .changes]))
+                AnyView(QuickActionCapsuleView(text: "Cleaned up", buttons: [.undo, .correct, .changes]))
+            ),
+            ("inserted", AnyView(QuickActionCapsuleView(text: "Inserted", buttons: [.correct]))),
+            (
+                "listening",
+                AnyView(
+                    QuickActionCapsuleView(
+                        text: "Correct · Say what to change", buttons: [.correct], isListening: true))
+            ),
+            ("correcting", AnyView(QuickActionCapsuleView(text: "Correcting · Anthropic API", isBusy: true))),
+            (
+                "corrected",
+                AnyView(
+                    VStack(spacing: 10) {
+                        DictationChangesCard(changes: correction)
+                        QuickActionCapsuleView(
+                            text: "Corrected", buttons: [.undo, .correct, .changes], card: .changes, showsOrb: false)
+                    })
+            ),
+            (
+                "german-all-buttons",
+                AnyView(
+                    QuickActionCapsuleView(text: "Bereinigt", buttons: [.undo, .redo, .correct, .changes])
+                        .environment(\.locale, Locale(identifier: "de")))
+            ),
+            (
+                "correction-failed",
+                AnyView(
+                    QuickActionCapsuleView(
+                        text: "No connection to Claude. Your text is unchanged.",
+                        buttons: [.undo, .correct, .changes]))
             ),
             (
                 "spoken",
@@ -171,16 +206,16 @@ struct OverlaySnapshotTests {
                 "changes",
                 AnyView(
                     VStack(spacing: 10) {
-                        DictationChangesCard(dictation: cleaned)
+                        DictationChangesCard(changes: cleanup)
                         QuickActionCapsuleView(
-                            text: "Cleaned up", buttons: [.undo, .changes], card: .changes, showsOrb: false)
+                            text: "Cleaned up", buttons: [.undo, .correct, .changes], card: .changes, showsOrb: false)
                     })
             ),
             (
                 "changes-other-language",
                 AnyView(
                     VStack(spacing: 10) {
-                        DictationChangesCard(dictation: translated)
+                        DictationChangesCard(changes: translation)
                         QuickActionCapsuleView(text: "Last dictation")
                     })
             ),

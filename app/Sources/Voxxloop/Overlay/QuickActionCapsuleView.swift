@@ -13,6 +13,8 @@ struct QuickActionCapsuleView: View {
     var showsOrb = true
     /// The app waits: a light runs around the loop in the orb.
     var isBusy = false
+    /// A spoken correction is being recorded: the button that ends it is filled.
+    var isListening = false
     /// The text says what went wrong: the capsule is red.
     var isFailure = false
     var onButton: (QuickActionButton) -> Void = { _ in }
@@ -44,6 +46,7 @@ struct QuickActionCapsuleView: View {
 
     /// Changes is the most likely next choice, and brand blue while its card is open.
     private func kind(of button: QuickActionButton) -> OverlayPillButtonStyle.Kind {
+        if button == .correct, isListening { return .active }
         guard button == .changes else { return .quiet }
         return card == .changes ? .active : .prominent
     }

@@ -35,4 +35,7 @@ protocol SelectionTarget {
     /// Whether the app says that the text before the cursor ends with the end of `text`:
     /// an undo did not take it back. `false` when the app does not tell.
     func endsBeforeCursor(with text: String) -> Bool
+    /// Whether the app says that the text before the cursor is no longer `text`: the user
+    /// went on writing or moved the cursor. `false` when the app does not tell.
+    func hasMovedOn(from text: String) -> Bool
 }

@@ -421,6 +421,86 @@
         }
       }
     },
+    "Inserted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingefügt"
+          }
+        }
+      }
+    },
+    "Corrected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korrigiert"
+          }
+        }
+      }
+    },
+    "Correct": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korrigieren"
+          }
+        }
+      }
+    },
+    "Correction": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korrektur"
+          }
+        }
+      }
+    },
+    "Correct · Say what to change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korrigieren · Sag, was anders sein soll"
+          }
+        }
+      }
+    },
+    "Correcting · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird korrigiert · %@"
+          }
+        }
+      }
+    },
+    "The correction changed nothing.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Korrektur hat nichts geändert."
+          }
+        }
+      }
+    },
+    "The text could not be replaced here. The corrected text is on the clipboard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text ließ sich hier nicht ersetzen. Der korrigierte Text liegt in der Zwischenablage."
+          }
+        }
+      }
+    },
     "Inserting…": {
       "localizations": {
         "de": {

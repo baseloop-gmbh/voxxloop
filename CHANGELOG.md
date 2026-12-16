@@ -4,6 +4,13 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+- Correct a dictation by voice: while the capsule is there after a dictation, press ⌥C or
+  click Correct and say what should be different, such as "Tuesday, not Monday" or "make it
+  shorter". The corrected text takes the place of the inserted one; Undo goes back one
+  version at a time. It needs Claude, and is also offered in modes without cleanup, where a
+  small capsule now appears after a dictation. It sends the text to the Anthropic API only
+  when you use it.
+- The history now holds the text that is in the app in the end, also after Undo.
 - Audio in the history: switch on Keep audio in Settings > History, and the recording of
   every dictation is kept on this Mac, in lossless quality at about 0.8 MB per minute. Play
   it, transcribe it again, or process it with another mode; the new text is shown first and

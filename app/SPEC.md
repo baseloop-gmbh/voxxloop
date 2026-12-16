@@ -134,7 +134,7 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 | `HistoryReprocessor` | Transcribes a kept recording again and holds the new text until the user takes it | Runs `DictationController.reprocess`, one recording at a time |
 | `OverlayWindow` | Non-activating, click-through panel along the bottom edge of the screen with a glow that follows the voice level, and status | Must never take focus from the target app |
 | `QuickActionController` and its units | Quick actions on selected text | Section 13; its capsule and cards are in a second non-activating panel that takes clicks |
-| `DictationReviewController` | After a dictation that cleanup changed: puts what was said in place of the cleaned-up text and back, and shows the changes | Section 5, Taking cleanup back; fed by `DictationController` with every inserted dictation, shown in a panel like the quick actions' (`ClickOverlay`) |
+| `DictationReviewController` | After a dictation: puts what was said in place of the cleaned-up text and back, shows the changes, and has Claude correct the text as the user says | Section 5, Taking cleanup back and Correcting by voice; fed by `DictationController` with every inserted dictation, shown in a panel like the quick actions' (`ClickOverlay`) |
 
 The planned structure of the menu bar menu and the settings window is in `docs/UI.md`.
 
@@ -396,16 +396,30 @@ release that changes the model, the prompt or MLX.
 Cleanup is not a black box: after a dictation that it changed, the user can see what it
 changed and put what was said in its place.
 
-- When the inserted text differs from the transcript, the capsule "Cleaned up" appears where the label was, with **Undo** and **Changes**, and above it the card with the changes. Both stay for about ten seconds, longer while the pointer is on them. With **Show changes after dictating** switched off (Settings > Cleanup; on by default) the capsule comes alone, for about six seconds, and Changes opens the card, which then stays until it is closed. The capsule is in a panel that takes clicks but never keyboard focus, placed like the quick actions' (section 13, The overlay takes clicks), with the same keys: ⌃⌥Z Undo, ⇧⌃⌥Z Redo, ⌃⌥D Changes, Esc closes the card. The next dictation, a quick action, Insert Last Dictation and a click elsewhere close it.
+- When the inserted text differs from the transcript, the capsule "Cleaned up" appears where the label was, with **Undo**, **Correct** (below) and **Changes**, and above it the card with the changes. Both stay for about ten seconds, longer while the pointer is on them. With **Show changes after dictating** switched off (Settings > Cleanup; on by default) the capsule comes alone, for about six seconds, and Changes opens the card, which then stays until it is closed. The capsule is in a panel that takes clicks but never keyboard focus, placed like the quick actions' (section 13, The overlay takes clicks), with the same keys: ⌃⌥Z Undo, ⇧⌃⌥Z Redo, ⌃⌥D Changes, Esc closes the card. The next dictation, a quick action, Insert Last Dictation and a click elsewhere close it.
 - **Undo** takes the cleaned-up text out of the app and inserts the transcript the way the dictation was inserted, with the same space and capital rules (section 6). A pasted text is taken back with ⌘Z in the app; a typed text, as in a terminal, with as many Delete keys as characters were typed. The capsule then says "Inserted as spoken" and offers **Redo**, which does the same the other way round. Insert Last Dictation inserts the version that is in the app.
 - Undo is not offered where nothing can be taken back: text left on the clipboard, and text pasted into a terminal because it was too long to type. Changes is still there.
 - If another app is in front, or the app still has the text before the cursor after ⌘Z (it has no undo for a paste), nothing more is changed: the wanted text goes to the clipboard and the capsule says so.
 - The card has two columns divided by a hairline: on the left what was said, with the words cleanup took out struck through in orange, on the right the cleaned-up text, with the words it put in in blue. Where the two texts share too little for that (less than about a third of their letters), as with a mode that writes in another language, the two texts stand next to each other without marks. **Changes** closes the card and opens it again.
-- When cleanup ran and changed nothing, the capsule says "Cleanup changed nothing" for about two seconds, without buttons. No capsule at all means that cleanup did not run: the mode has none, or cleanup is off. Where its result was not used, a notice says why.
+- When cleanup ran and changed nothing, the capsule says "Cleanup changed nothing", for about two seconds without buttons or about six with Correct. "Inserted" with Correct means that the mode has no cleanup; no capsule at all, that cleanup is off or the dictation cannot be corrected. Where its result was not used, a notice says why.
 - This works the same with every backend. A text Claude wrote from what was said (a reply, a rewrite, writing from an instruction) is not offered: there the transcript is an instruction, not another version of the text.
 - When the overlay has a notice about the dictation to show, the capsule stays away.
 - The last dictation that cleanup changed is kept in memory, never on disk and never in the log. **Show Changes of Last Dictation** in the menu opens its card again; nothing can be taken back from there, because what the app would undo by then may be something else.
 - In the History tab, an entry that cleanup changed has a button that shows the same difference in place of the two texts.
+- The entry of the dictation in the history holds the version that is in the app at the end.
+
+### Correcting by voice
+
+After a dictation the user can say what should be different, "Tuesday, not Monday" or "make
+it shorter", and the corrected text takes the place of the inserted one.
+
+- **Correct** stands in the capsule next to Undo and Changes; its key is ⌥C. It is also there when cleanup changed nothing, and after a dictation in a mode without cleanup, where the capsule says "Inserted" and stays for about six seconds. The dictation key still starts a new dictation.
+- The correction is recorded like a dictation, with the same glow and sounds. The dictation key, ⌥C and the button end it, Esc cancels it. It is never inserted, cleaned up, saved as audio or kept in the history.
+- Claude gets the text in the app, what was said first, the correction and the vocabulary, and uses the mode's model for replies and rewrites, or else the one in the Cleanup settings. It changes only what was asked for. While it works, the capsule says "Correcting · Anthropic API"; Esc stops it. After 45 seconds it is given up.
+- The text is replaced as Undo does it, with the same checks. Because speaking takes a while, the text before the cursor is compared first where text is pasted: if the user went on writing, nothing is taken back, the corrected text goes to the clipboard and the capsule says so. Where the app does not tell, and where text is typed, as in a terminal, this cannot be noticed.
+- The capsule then says "Corrected" with Undo, Correct and Changes; Changes shows what the correction changed. More corrections work on the latest version. Undo goes back one version at a time, down to what was said, and Redo forward again; a new correction drops the versions that were taken back.
+- If nothing comes of it (no connection, nothing recognized, nothing to change), the text stays as it is, the capsule says why, and Correct is still there.
+- It is offered only where the mode's text goes to Claude, or, for a mode without cleanup, would go there by its settings: not with Local only, not where a model on this Mac cleans up, as with Refine, and not without an API key. It is not offered where nothing can be taken back, and not for a text Claude wrote from an instruction.
 
 ### Context from selection and clipboard
 
@@ -498,10 +512,11 @@ Known problem cases, all in the test matrix in `docs/TESTING.md`:
 - "Local only" (section 5) rules the API out for everything: no transcript, no selection and no quick action leaves the Mac while it is on. What remains are downloads the user starts (speech model, cleanup model) and the update feed; neither carries dictated text.
 - The cleanup model is downloaded once from Hugging Face, at a pinned commit, and every file is checked against a SHA-256 that ships with the app.
 - With context enabled, the selected text and, if switched on, the clipboard text go to the Anthropic API together with the transcript. Context is never logged and never stored, also not in the dictation history.
+- Correct sends the dictation to the Anthropic API when the user asks for it, also in a mode without cleanup, whose text otherwise stays on this Mac. The capsule names the API while it works.
 - The API key is stored in the Keychain, never in the settings file or logs.
 - No analytics, no crash reporting service, no update pings beyond the update feed.
 - Logs contain states and timings, never transcript text, unless a debug toggle is on.
-- The last dictation that cleanup changed is kept in memory, with its transcript, so that cleanup can be taken back and its changes shown. It is replaced by the next dictation and gone when the app quits.
+- The last dictation is kept in memory, with its transcript and its corrected versions, so that cleanup can be taken back, its changes shown and the text corrected. It is replaced by the next dictation and gone when the app quits.
 - History of past dictations is off by default. If enabled, every dictation is kept locally, without a limit, and the history can be cleared. An entry holds the inserted text, the transcript when cleanup changed it, the mode, the model that cleaned it up or wrote it (Claude's model ID, "Qwen3.5 4B" or "Apple Intelligence"; none when the text was inserted as said) and the time; never the captured context. The History tab shows the model next to the mode and filters by it.
 - Personal style and example texts are stored with the modes on this Mac and sent to the Anthropic API with every cleanup by Claude in that mode. A backend on this Mac does not get them.
 - A quick action with Claude sends the selected text and the action's instruction to the Anthropic API, and for a refinement the result shown and the spoken correction. With the model on this Mac the selected text stays on the Mac. The settings page says which of the two holds below the instruction, and the capsule says it while the action runs. The selected text and its results are kept in memory while the overlay is open, never logged, and not in the dictation history.
@@ -560,7 +575,7 @@ same change, so this document always describes the app as it is on `main`.
 - Unit tests for everything without hardware: state machine transitions, mode resolution, prompt assembly (with and without context), length guard, context limits and concealed-clipboard filtering, settings migration.
 - `Transcriber` and `Polisher` have fakes so the controller can be tested without a microphone or network.
 - Cleanup backends: unit tests for the router (backend per mode, "Local only" never reaches the API, writing off, quick actions only with the model on this Mac, no context for a backend on this Mac), the prompt for small models, the language line, the vocabulary corrector (exact hits, pairs, near misses, false friends) and the model download against a stub server (resume, SHA-256, delete). The models themselves are checked with `make eval-cleanup` (section 5), by hand.
-- Cleanup rules: a fixture set of made-up dictations with questions, instructions and negations; unit tests for the set and its checks, and `make cleanup-check` to run it against the real model (section 5).
+- Cleanup rules: a fixture set of made-up dictations with questions, instructions and negations; unit tests for the set and its checks, and `make cleanup-check` to run it, and a few spoken corrections, against the real model (section 5).
 - Taking cleanup back: unit tests for the review controller with fakes for insertion and the target app, and for what insertion reports (pasted, typed, how many characters).
 - Quick actions: unit tests for the action files and the shipped library, the prompt, the word difference, the overlay's label, keys and placement, and the controller with fakes for the model, the selection, the keys of the action list and the spoken correction.
 - A manual test matrix in `docs/TESTING.md` for insertion: Ghostty, Terminal, Zed, VS Code, Chrome, Edge, Teams, Outlook, Slack, WhatsApp, Notes, a password field. Selection capture in Outlook, Mail, Teams, Chrome and Notes.
@@ -739,6 +754,7 @@ frontmost app only for that time:
 | ⌃⌥R | Again | after an action and in the preview |
 | ⌃⌥D | Changes | after a replacement |
 | ⌃⌥⏎ | Apply | in the preview |
+| ⌥C | Correct | after a dictation only (section 5, Correcting by voice) |
 | Esc | Stop the request, discard the preview, close a card | only then; next to the plain capsule Esc belongs to the app |
 | dictation key | Refine | in the preview |
 

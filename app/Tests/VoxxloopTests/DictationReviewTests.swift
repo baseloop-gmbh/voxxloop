@@ -10,7 +10,9 @@ struct DictationReviewTests {
 
     private func makeController(showsChangesAtOnce: Bool = false) -> DictationReviewController {
         DictationReviewController(
-            inserter: inserter, target: target, undoDelay: .zero, showsChangesAtOnce: { showsChangesAtOnce })
+            inserter: inserter, target: target, corrector: FakeDictationCorrector(isAvailable: false),
+            spokenInput: FakeSpokenInput(), mode: { _ in .standard }, undoDelay: .zero,
+            showsChangesAtOnce: { showsChangesAtOnce })
     }
 
     private func cleaned(insertion: TextInsertion? = .pasted, method: InsertionMethod = .paste) -> InsertedDictation {
@@ -47,7 +49,7 @@ struct DictationReviewTests {
         #expect(!controller.hasChanges)
         #expect(!controller.showsChanges)
         #expect(DictationReviewLabel.buttons(for: .unchanged, canExchange: true).isEmpty)
-        #expect(DictationReviewLabel.keys(for: .unchanged, canExchange: true, showsChanges: false).isEmpty)
+        #expect(keys(for: .unchanged, canExchange: true, showsChanges: false).isEmpty)
     }
 
     @Test func withANoticeNothingIsSaidAboutAnUnchangedDictation() {
@@ -188,7 +190,7 @@ struct DictationReviewTests {
     @Test func everyExchangeReportsWhichTextIsInTheAppNow() async {
         let controller = makeController()
         var exchanged: [[String]] = []
-        controller.onExchanged = { exchanged.append([$0, $1]) }
+        controller.onExchanged = { exchanged.append([$0, $1.text]) }
         controller.offer(cleaned())
 
         await controller.undo()
@@ -200,7 +202,7 @@ struct DictationReviewTests {
     @Test func anExchangeThatDidNotHappenIsNotReported() async {
         let controller = makeController()
         var exchanged: [[String]] = []
-        controller.onExchanged = { exchanged.append([$0, $1]) }
+        controller.onExchanged = { exchanged.append([$0, $1.text]) }
         target.isTargetFrontmost = false
         controller.offer(cleaned())
 
@@ -241,7 +243,9 @@ struct DictationReviewTests {
 
     @Test func aFailedInsertionIsSaid() async {
         let failing = FakeTextInserter(error: TextInserterError.secureInput)
-        let controller = DictationReviewController(inserter: failing, target: target, undoDelay: .zero)
+        let controller = DictationReviewController(
+            inserter: failing, target: target, corrector: FakeDictationCorrector(isAvailable: false),
+            spokenInput: FakeSpokenInput(), mode: { _ in .standard }, undoDelay: .zero)
         controller.offer(cleaned())
 
         await controller.undo()
@@ -316,23 +320,29 @@ struct DictationReviewTests {
 
     @Test func theButtonsFollowTheState() {
         #expect(DictationReviewLabel.buttons(for: .cleaned, canExchange: true) == [.undo, .changes])
-        #expect(DictationReviewLabel.buttons(for: .spoken, canExchange: true) == [.redo])
+        #expect(DictationReviewLabel.buttons(for: .spoken, canExchange: true, canRedo: true) == [.redo])
         #expect(DictationReviewLabel.buttons(for: .exchanging(for: .spoken), canExchange: true).isEmpty)
         #expect(DictationReviewLabel.buttons(for: .notice("x"), canExchange: true).isEmpty)
     }
 
     @Test func theKeysAreThoseOfAQuickActionAndEscapeOnlyClosesTheCard() {
         #expect(
-            DictationReviewLabel.keys(for: .cleaned, canExchange: true, showsChanges: false) == [.undo, .changes])
+            keys(for: .cleaned, canExchange: true, showsChanges: false) == [.undo, .changes])
         #expect(
-            DictationReviewLabel.keys(for: .cleaned, canExchange: true, showsChanges: true)
+            keys(for: .cleaned, canExchange: true, showsChanges: true)
                 == [.undo, .changes, .escape])
-        #expect(DictationReviewLabel.keys(for: .cleaned, canExchange: false, showsChanges: false) == [.changes])
-        #expect(DictationReviewLabel.keys(for: .spoken, canExchange: true, showsChanges: false) == [.redo])
-        #expect(DictationReviewLabel.keys(for: .shown, canExchange: true, showsChanges: true) == [.escape])
-        #expect(DictationReviewLabel.keys(for: .idle, canExchange: true, showsChanges: false).isEmpty)
+        #expect(keys(for: .cleaned, canExchange: false, showsChanges: false) == [.changes])
+        #expect(keys(for: .spoken, canExchange: true, showsChanges: false) == [.redo])
+        #expect(keys(for: .shown, canExchange: true, showsChanges: true) == [.escape])
+        #expect(keys(for: .idle, canExchange: true, showsChanges: false).isEmpty)
         #expect(
-            DictationReviewLabel.keys(for: .exchanging(for: .spoken), canExchange: true, showsChanges: false).isEmpty)
+            keys(for: .exchanging(for: .spoken), canExchange: true, showsChanges: false).isEmpty)
+    }
+
+    private func keys(for state: DictationReviewState, canExchange: Bool, showsChanges: Bool) -> Set<QuickActionKey> {
+        let buttons = DictationReviewLabel.buttons(
+            for: state, canExchange: canExchange, canRedo: state == .spoken)
+        return DictationReviewLabel.keys(for: state, buttons: buttons, showsChanges: showsChanges)
     }
 
     // MARK: Whether an undo worked

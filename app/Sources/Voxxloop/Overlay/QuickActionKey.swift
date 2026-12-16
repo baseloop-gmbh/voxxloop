@@ -1,10 +1,11 @@
 import KeyboardShortcuts
 
-/// The keys that work while the overlay of a quick action is open, next to its buttons.
+/// The keys that work while the overlay of a quick action or of the last dictation is open,
+/// next to its buttons.
 /// They are taken from the frontmost app only for that time. The keys of the action list
 /// are not among them, see `SystemActionListKeys`.
 enum QuickActionKey: CaseIterable, Sendable {
-    case undo, redo, again, changes, apply, escape
+    case undo, redo, again, changes, correct, apply, escape
 
     var shortcut: KeyboardShortcuts.Shortcut {
         switch self {
@@ -12,6 +13,8 @@ enum QuickActionKey: CaseIterable, Sendable {
         case .redo: .init(.z, modifiers: [.control, .option, .shift])
         case .again: .init(.r, modifiers: [.control, .option])
         case .changes: .init(.d, modifiers: [.control, .option])
+        // Two keys, as the quick action key: it is meant to be used often.
+        case .correct: .init(.c, modifiers: [.option])
         case .apply: .init(.return, modifiers: [.control, .option])
         case .escape: .init(.escape)
         }

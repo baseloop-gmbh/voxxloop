@@ -14,6 +14,7 @@ struct PolisherRouterTests {
     private let apple = FakePolisher(result: .success("Hello, from Apple."))
     private let rewriter = FakeTextRewriter()
     private let localRewriter = FakeTextRewriter(results: [.success("Local result")])
+    private let corrector = FakeDictationCorrector()
     private let router: PolisherRouter
     private let rewrite = RewriteRequest(action: .fixSpelling, text: "Teh text.")
 
@@ -24,7 +25,8 @@ struct PolisherRouterTests {
         settings = CleanupSettings(defaults: defaults)
         router = PolisherRouter(
             settings: settings, backends: [.claude: claude, .localMLX: qwen, .appleOnDevice: apple],
-            rewriters: [.claude: rewriter, .localMLX: localRewriter], isKnownWord: { _ in false })
+            rewriters: [.claude: rewriter, .localMLX: localRewriter], corrector: corrector,
+            isKnownWord: { _ in false })
         localRewriter.backend = .localMLX
     }
 
@@ -38,6 +40,30 @@ struct PolisherRouterTests {
         PolishRequest(
             transcript: transcript, mode: mode(backend), vocabulary: ["Worktrees"],
             context: CapturedContext(selection: "Selected text", clipboard: "Copied", wasShortened: false))
+    }
+
+    // MARK: Correcting a dictation
+
+    @Test func aDictationIsCorrectedOnlyWhereItsModeUsesClaude() async throws {
+        let request = { mode in CorrectionRequest(text: "Text.", transcript: "text", correction: "longer", mode: mode) }
+        #expect(router.canCorrect(in: mode(nil)))
+        #expect(try await router.correct(request(mode(nil))).text == "Corrected.")
+
+        #expect(!router.canCorrect(in: mode(.localMLX)))
+        await #expect(throws: PolisherError.blockedByLocalOnly) { try await router.correct(request(mode(.localMLX))) }
+
+        settings.backend = .localMLX
+        #expect(!router.canCorrect(in: mode(nil)))
+        #expect(router.canCorrect(in: mode(.claude)))
+        settings.isLocalOnly = true
+        #expect(!router.canCorrect(in: mode(.claude)))
+        await #expect(throws: PolisherError.blockedByLocalOnly) { try await router.correct(request(mode(.claude))) }
+        #expect(corrector.requests.count == 1)
+    }
+
+    @Test func withCleanupOffNothingIsCorrected() {
+        settings.isEnabled = false
+        #expect(!router.canCorrect(in: mode(nil)))
     }
 
     // MARK: Choosing the backend

@@ -1,4 +1,5 @@
 import AppKit
+import KeyboardShortcuts
 import Observation
 
 /// Owns the long-lived objects and starts them once the app has launched.
@@ -55,7 +56,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .localMLX: localPolisher,
                 .appleOnDevice: AppleOnDevicePolisher(),
             ],
-            rewriters: [.claude: claudePolisher, .localMLX: localPolisher])
+            rewriters: [.claude: claudePolisher, .localMLX: localPolisher],
+            corrector: claudePolisher)
         modeResolver = FrontmostAppModeResolver(store: modes)
         history = DictationHistory(recordings: RecordingLibrary(folder: .standard))
         controller = DictationController.live(
@@ -83,7 +85,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             vocabulary: { [vocabulary] in vocabulary.vocabulary.cleanHints }
         )
         review = DictationReviewController(
-            inserter: SystemTextInserter(), target: dictationTarget,
+            inserter: SystemTextInserter(), target: dictationTarget, corrector: polisher, spokenInput: controller,
+            mode: { [modes] in modes.mode(id: $0) },
+            vocabulary: { [vocabulary] in vocabulary.vocabulary.cleanHints },
             showsChangesAtOnce: { [cleanup] in cleanup.showsChanges })
         super.init()
         controller.onInserted = { [history, review, unowned controller] dictation in
@@ -91,7 +95,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // A notice about the dictation is shown where the review's capsule would be.
             review.offer(dictation, quietly: controller.notice != nil)
         }
-        review.onExchanged = { [controller] old, new in controller.replaceLast(old, with: new) }
+        review.onExchanged = { [controller, history] old, new in
+            controller.replaceLast(old, with: new.text)
+            history.replaceLast(old, with: new)
+        }
         controller.onSpokenAction = { [quickActions] transcript, context in
             guard let action = quickActions.action(spoken: transcript) else { return false }
             Task { await quickActions.run(action, captured: context) }
@@ -127,13 +134,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updater.start()
         observeState()
 
-        let overlay = OverlayPresenter(controller: controller, quickActions: quickActions)
+        let overlay = OverlayPresenter(controller: controller, quickActions: quickActions, review: review)
         overlay.start()
         self.overlay = overlay
         let quickActionOverlay = QuickActionPresenter(controller: quickActions, target: selectionTarget)
         quickActionOverlay.start()
         self.quickActionOverlay = quickActionOverlay
-        let reviewOverlay = DictationReviewPresenter(controller: review, target: dictationTarget)
+        let own: [KeyboardShortcuts.Name] = [.quickActions, .dictation, .write, .insertLast]
+        let reviewOverlay = DictationReviewPresenter(
+            controller: review, target: dictationTarget,
+            isTaken: { [quickActionStore] shortcut in
+                own.contains { $0.shortcut == shortcut }
+                    || quickActionStore.actions.contains { $0.shortcut?.shortcut == shortcut }
+            })
         reviewOverlay.start()
         self.reviewOverlay = reviewOverlay
         // A quick action takes the place of the review of the last dictation.

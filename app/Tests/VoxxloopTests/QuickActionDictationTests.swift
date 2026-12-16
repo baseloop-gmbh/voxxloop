@@ -69,6 +69,19 @@ struct QuickActionDictationTests {
         #expect(!controller.isListeningForAction)
     }
 
+    @Test func cancellingTheListeningLeavesAnOrdinaryDictationAlone() async {
+        let controller = await makeController()
+        var received: [SpokenInputResult] = []
+        await controller.listen { received.append($0) }
+        await controller.cancelListening()
+        #expect(received == [.cancelled])
+        #expect(controller.state == .idle)
+
+        await controller.toggle()
+        await controller.cancelListening()
+        #expect(controller.state == .recording)
+    }
+
     @Test func aCorrectionThatWasNotUnderstoodIsReportedToTheAction() async {
         let controller = await makeController(transcriber: FakeTranscriber(result: .success("  ")))
         var received: [SpokenInputResult] = []

@@ -5,20 +5,24 @@ final class PolisherRouter: Polisher, TextRewriter {
     private let settings: CleanupSettings
     private let backends: [CleanupBackend: any Polisher]
     private let rewriters: [CleanupBackend: any TextRewriter]
+    let corrector: (any DictationCorrector)?
     private let isKnownWord: @MainActor (String) -> Bool
 
     /// - Parameter backends: The polisher of each backend. A backend without one cannot
     ///   be used.
     /// - Parameter rewriters: What carries out quick actions for a backend. A backend
     ///   without one does not run them.
+    /// - Parameter corrector: What applies a spoken correction to a dictation, with Claude.
     init(
         settings: CleanupSettings, backends: [CleanupBackend: any Polisher],
         rewriters: [CleanupBackend: any TextRewriter],
+        corrector: (any DictationCorrector)? = nil,
         isKnownWord: @escaping @MainActor (String) -> Bool = KnownWords.contains
     ) {
         self.settings = settings
         self.backends = backends
         self.rewriters = rewriters
+        self.corrector = corrector
         self.isKnownWord = isKnownWord
     }
 

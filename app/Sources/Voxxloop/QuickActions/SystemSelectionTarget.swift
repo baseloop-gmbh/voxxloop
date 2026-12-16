@@ -119,6 +119,19 @@ final class SystemSelectionTarget: SelectionTarget {
         return end.count >= shortestComparedEnd && before.hasSuffix(end)
     }
 
+    func hasMovedOn(from text: String) -> Bool {
+        // A terminal says that the cursor is at the start, so that says nothing.
+        guard case .after(let before) = FocusedTextReader.cursorContext() else { return false }
+        return !Self.stillEnds(before, with: text)
+    }
+
+    /// Whether `before` ends as `text` does, apart from what inserting may have changed:
+    /// white space and a capital letter.
+    static func stillEnds(_ before: String, with text: String) -> Bool {
+        let before = before.filter { !$0.isWhitespace }.lowercased()
+        return before.hasSuffix(text.filter { !$0.isWhitespace }.lowercased().suffix(comparedEnd))
+    }
+
     private static func focusedElement() -> AXUIElement? {
         let systemWide = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(systemWide, timeout)

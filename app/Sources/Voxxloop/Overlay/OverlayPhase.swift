@@ -26,4 +26,9 @@ enum OverlayPhase: Equatable, Sendable {
         case .idle, .choosing, .preview, .listening, .done, .undone, .notice: self = .hidden
         }
     }
+
+    /// A dictation glows again while Claude corrects it. The rest is up to its capsule.
+    init(_ state: DictationReviewState) {
+        self = state == .correcting ? .processing : .hidden
+    }
 }

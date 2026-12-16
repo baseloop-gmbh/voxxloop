@@ -110,6 +110,7 @@ struct QuickActionOverlayView: View {
         case .redo: controller.redo()
         case .again: Task { await controller.again() }
         case .changes: controller.toggleChanges()
+        case .correct: break
         }
     }
 }

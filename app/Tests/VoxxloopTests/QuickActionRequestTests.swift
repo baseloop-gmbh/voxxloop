@@ -3,7 +3,7 @@ import Testing
 
 @testable import Voxxloop
 
-/// What a quick action sends to the Messages API, against a stub, and the pieces that
+/// What a quick action and the correction of a dictation send to the Messages API, against a stub, and the pieces that
 /// feed it: the selection's whitespace and a mode's output language.
 @MainActor
 @Suite(.serialized)
@@ -56,6 +56,25 @@ struct QuickActionRequestTests {
         #expect(ClaudePolisher.model(for: action, writingModel: "writing-model") == "writing-model")
         action.model = "  own-model "
         #expect(ClaudePolisher.model(for: action, writingModel: "writing-model") == "own-model")
+    }
+
+    @Test(arguments: [("", "writing-model"), (" own-model ", "own-model")])
+    func aCorrectionUsesTheModelForRepliesAndRewrites(_ own: String, _ expected: String) async throws {
+        StubURLProtocol.respond = { _ in Self.streaming("See you on Tuesday.") }
+        var mode = Mode.standard
+        mode.writingModel = own
+        let request = CorrectionRequest(
+            text: "See you on Monday.", transcript: "see you on monday", correction: "Tuesday", mode: mode)
+
+        let result = try await makeRewriter().correct(request)
+
+        #expect(result == PolishResult(text: "See you on Tuesday.", model: expected))
+        let body = try #require(StubURLProtocol.lastBody)
+        let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        #expect(json["model"] as? String == expected)
+        #expect(json["system"] as? String == CorrectionPrompt.system(for: request))
+        let messages = try #require(json["messages"] as? [[String: Any]])
+        #expect(messages.first?["content"] as? String == CorrectionPrompt.user(for: request))
     }
 
     @Test func aReplyCutOffAtTheTokenLimitIsNotUsed() async {

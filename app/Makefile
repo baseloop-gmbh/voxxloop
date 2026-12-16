@@ -60,10 +60,12 @@ snapshots: gen
 
 # Sends the made-up dictations in Tests/VoxxloopTests/Fixtures through cleanup with the
 # real model and checks the fixed rules (SPEC.md section 5): no answered question, no
-# carried-out instruction, no lost negation. Uses the API key from the Keychain and
+# carried-out instruction, no lost negation. Then checks that a spoken correction changes
+# only what was asked for. Uses the API key from the Keychain and
 # costs a few cents.
 cleanup-check: gen
-	TEST_RUNNER_CLEANUP_LIVE=1 $(XCODEBUILD) $(SIGNING) test -only-testing:VoxxloopTests/CleanupRulesLiveTests
+	TEST_RUNNER_CLEANUP_LIVE=1 $(XCODEBUILD) $(SIGNING) test -only-testing:VoxxloopTests/CleanupRulesLiveTests \
+		-only-testing:VoxxloopTests/CorrectionLiveTests
 
 # Runs cleanup on this Mac over the history on this Mac and the made-up edge cases in
 # Tools/CleanupEval, and prints better/same/worse than the raw transcript, vocabulary
