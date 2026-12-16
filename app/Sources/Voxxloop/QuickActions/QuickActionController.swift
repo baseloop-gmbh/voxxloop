@@ -38,6 +38,8 @@ final class QuickActionController {
     @ObservationIgnored private let listKeys: any ActionListKeys
     @ObservationIgnored private let vocabulary: @MainActor () -> [String]
     @ObservationIgnored private let detectLanguage: (String, [String]) -> String?
+    /// Whether voxxloop may control the frontmost app.
+    @ObservationIgnored private let hasAccess: @MainActor () -> Bool
     @ObservationIgnored private let timeout: Duration
     @ObservationIgnored private let holdDuration: Duration
     @ObservationIgnored private let undoDelay: Duration
@@ -63,6 +65,7 @@ final class QuickActionController {
         listKeys: any ActionListKeys,
         vocabulary: @escaping @MainActor () -> [String] = { [] },
         detectLanguage: @escaping (String, [String]) -> String? = LanguageDetector.language(of:among:),
+        hasAccess: @escaping @MainActor () -> Bool = { true },
         timeout: Duration = QuickActionController.timeout,
         holdDuration: Duration = QuickActionController.holdDuration,
         undoDelay: Duration = QuickActionController.undoDelay
@@ -77,6 +80,7 @@ final class QuickActionController {
         self.listKeys = listKeys
         self.vocabulary = vocabulary
         self.detectLanguage = detectLanguage
+        self.hasAccess = hasAccess
         self.timeout = timeout
         self.holdDuration = holdDuration
         self.undoDelay = undoDelay
@@ -280,6 +284,11 @@ final class QuickActionController {
         }
         guard current == step else { return nil }
         guard context.selection != nil else {
+            // Not being allowed to look is not the same as nothing selected.
+            guard hasAccess() else {
+                fail(with: .noAccess)
+                return nil
+            }
             state = .notice(String(localized: "Select some text first."))
             Log.quickActions.info("State: nothing selected")
             return nil

@@ -17,6 +17,7 @@ struct SystemTextInserterTests {
         secureInput: Bool = false,
         focusedApp: String? = nil,
         accessibility: Bool = true,
+        deniedTarget: String? = nil,
         revealFocus: @escaping @MainActor () async -> RevealedFocus? = { nil },
         _ body: @MainActor (SystemTextInserter, Recorder, NSPasteboard) async throws -> Void
     ) async rethrows {
@@ -50,6 +51,7 @@ struct SystemTextInserterTests {
             wakeTarget: {},
             isSecureInputEnabled: { secureInput },
             isAccessibilityGranted: { accessibility },
+            deniedTarget: { deniedTarget },
             focusedAppBundleID: { focusedApp },
             revealFocus: revealFocus
         )
@@ -210,6 +212,19 @@ struct SystemTextInserterTests {
                 try await inserter.insert("Hello", method: .paste)
             }
             #expect(recorder.pasted.isEmpty)
+            #expect(pasteboard.string(forType: .string) == "Hello")
+        }
+    }
+
+    /// With access to chosen apps only, macOS drops keystrokes to the others silently.
+    @Test(arguments: [InsertionMethod.paste, .type])
+    func anAppTheUserDidNotChooseLeavesTheTextOnTheClipboard(_ method: InsertionMethod) async throws {
+        await withInserter(focus: .unknown, deniedTarget: "Notes") { inserter, recorder, pasteboard in
+            await #expect(throws: TextInserterError.appNotAllowed("Notes")) {
+                try await inserter.insert("Hello", method: method)
+            }
+            #expect(recorder.pasted.isEmpty)
+            #expect(recorder.typed.isEmpty)
             #expect(pasteboard.string(forType: .string) == "Hello")
         }
     }

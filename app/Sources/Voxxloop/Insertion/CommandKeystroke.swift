@@ -28,8 +28,7 @@ enum CommandKeystroke {
         up.flags = flags
         down.setIntegerValueField(.eventSourceUserData, value: marker)
         up.setIntegerValueField(.eventSourceUserData, value: marker)
-        down.post(tap: .cghidEventTap)
-        up.post(tap: .cghidEventTap)
+        KeyEventPost.post([down, up])
         return true
     }
 

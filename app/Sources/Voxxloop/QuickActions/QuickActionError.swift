@@ -25,6 +25,8 @@ enum QuickActionError: Error, Equatable, LocalizedError {
     /// Refused, cut off at the token limit, empty, or not understood.
     case unusableResponse
     case undoFailed
+    /// voxxloop may not control the app with the selection, so it cannot read it.
+    case noAccess
 
     /// What went wrong in the request, from the error the rewriter threw.
     init(_ error: any Error) {
@@ -86,6 +88,8 @@ enum QuickActionError: Error, Equatable, LocalizedError {
             String(localized: "No usable result came back. Your text is unchanged.")
         case .undoFailed:
             String(localized: "The change could not be taken back. Press ⌘Z in the app.")
+        case .noAccess:
+            String(localized: "voxxloop may not read text in this app. Allow it in Settings > General.")
         }
     }
 }

@@ -31,9 +31,12 @@ struct DictationKeysSection: View {
             if hotkey.isFnKeyEnabled, hotkey.fnKeyStatus == .needsPermission {
                 SettingsHint(
                     "Allow voxxloop in Input Monitoring.",
-                    button: "Open Settings…",
-                    url: InputMonitoringPermission.settingsURL
-                )
+                    button: "Open Settings…"
+                ) {
+                    // Puts voxxloop on the list, where the user only has to switch it on.
+                    InputMonitoringPermission.request()
+                    if let url = InputMonitoringPermission.settingsURL { NSWorkspace.shared.open(url) }
+                }
             }
             if hotkey.isFnKeyEnabled, globeKeyHasSystemAction {
                 SettingsHint(

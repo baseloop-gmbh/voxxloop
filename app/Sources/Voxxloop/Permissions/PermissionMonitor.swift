@@ -1,32 +1,48 @@
 import Foundation
 import Observation
 
-/// Notices when Accessibility access is granted, without an app restart. Polls only
-/// while access is missing, so it costs nothing once granted.
+/// Notices when the user allows voxxloop to control other apps, without an app restart.
+/// Polls only while nothing is allowed, or while a page that shows the state is open, so
+/// it costs nothing once granted.
 @MainActor
 @Observable
 final class PermissionMonitor {
-    private(set) var isAccessibilityGranted: Bool
+    private(set) var access: ControlAccess
     @ObservationIgnored private var pollTask: Task<Void, Never>?
-    @ObservationIgnored private let check: @MainActor () -> Bool
+    @ObservationIgnored private let check: @MainActor () -> ControlAccess
 
-    init(check: @escaping @MainActor () -> Bool = { AccessibilityPermission.isGranted }) {
+    init(check: @escaping @MainActor () -> ControlAccess = { AccessibilityPermission.access }) {
         self.check = check
-        self.isAccessibilityGranted = check()
+        self.access = check()
     }
 
+    func refresh() {
+        let current = check()
+        if current != access { access = current }
+    }
+
+    /// Runs until something is allowed.
     func startMonitoring(interval: Duration = .seconds(2)) {
-        guard !isAccessibilityGranted, pollTask == nil else { return }
+        refresh()
+        guard access == .notAllowed, pollTask == nil else { return }
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: interval)
                 guard let self else { return }
-                if self.check() {
-                    self.isAccessibilityGranted = true
+                self.refresh()
+                if self.access != .notAllowed {
                     self.pollTask = nil
                     return
                 }
             }
+        }
+    }
+
+    /// Keeps the state up to date for a page that shows it, until the task is cancelled.
+    func watch(interval: Duration = .seconds(1)) async {
+        while !Task.isCancelled {
+            refresh()
+            try? await Task.sleep(for: interval)
         }
     }
 }

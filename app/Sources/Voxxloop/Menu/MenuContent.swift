@@ -11,6 +11,8 @@ struct MenuContent: View {
     let review: DictationReviewController
     let updater: AppUpdater
     let showOnboarding: () -> Void
+    /// The setup guide, opened at the page about inserting into other apps.
+    let showAccessGuide: () -> Void
 
     @Environment(\.openSettings) private var openSettings
 
@@ -64,13 +66,11 @@ struct MenuContent: View {
             }
         }
 
-        if !permissions.isAccessibilityGranted {
+        if permissions.access == .notAllowed {
             Divider()
-            Text("Accessibility access is needed to insert text.")
-            Button("Allow Accessibility Access…") {
-                AccessibilityPermission.request()
-                permissions.startMonitoring()
-            }
+            Text("voxxloop may not insert text into other apps yet.")
+            // The guide says what to do in System Settings.
+            Button("Allow in the Setup Guide…", action: showAccessGuide)
         }
 
         Divider()

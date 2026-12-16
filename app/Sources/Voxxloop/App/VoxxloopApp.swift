@@ -14,7 +14,8 @@ struct VoxxloopApp: App {
                 history: appDelegate.history,
                 review: appDelegate.review,
                 updater: appDelegate.updater,
-                showOnboarding: { appDelegate.showOnboarding() }
+                showOnboarding: { appDelegate.showOnboarding() },
+                showAccessGuide: { appDelegate.showOnboarding(at: .accessibility) }
             )
         } label: {
             MenuBarIcon(
@@ -27,6 +28,7 @@ struct VoxxloopApp: App {
 
         Settings {
             SettingsView(
+                permissions: appDelegate.permissions,
                 hotkey: appDelegate.hotkey,
                 controller: appDelegate.controller,
                 general: appDelegate.general,

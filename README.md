@@ -72,10 +72,16 @@ brew install baseloop-gmbh/tap/voxxloop
 Or download the DMG from [Releases](https://github.com/baseloop-gmbh/voxxloop/releases), open it
 and drag voxxloop to Applications. The app is signed and notarized and updates itself.
 
-On first start voxxloop asks for the microphone and for Accessibility (to insert text into
-other apps), downloads the speech model and lets you choose the cleanup: Claude with an API
+On first start voxxloop asks for the microphone and for access to other apps (to insert
+text), downloads the speech model and lets you choose the cleanup: Claude with an API
 key, the model on the Mac, the basic one by Apple where Apple Intelligence is ready, or
 none. Tap Fn to start and stop a dictation.
+
+On macOS 27.3 and later, access to other apps is called System & App Protection Override. Add
+voxxloop there with + and click "Override System Protections"; the setup guide leads you
+through it. With "Choose Apps" instead, voxxloop inserts only into the apps you add, and
+leaves the text on the clipboard everywhere else. macOS shows an icon in the menu bar while
+an app uses this access.
 
 ## Building from source
 

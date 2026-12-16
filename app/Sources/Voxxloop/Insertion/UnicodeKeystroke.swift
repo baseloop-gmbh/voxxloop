@@ -16,8 +16,7 @@ enum UnicodeKeystroke {
             event.flags = []
             event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
         }
-        down.post(tap: .cghidEventTap)
-        up.post(tap: .cghidEventTap)
+        KeyEventPost.post([down, up])
         return true
     }
 }

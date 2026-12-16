@@ -37,7 +37,10 @@ final class SystemContextCapture: ContextCapture {
                 // in a text field, such as a web page. A text field that reports an
                 // empty selection is believed: some apps copy the whole line on Cmd+C
                 // instead.
-                selection = await CopiedSelection.read(from: pasteboard)
+                // An app the user did not allow would never get the Cmd+C.
+                if AccessibilityPermission.deniedTarget == nil {
+                    selection = await CopiedSelection.read(from: pasteboard)
+                }
             }
         }
 

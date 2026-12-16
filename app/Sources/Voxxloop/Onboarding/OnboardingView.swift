@@ -49,7 +49,7 @@ struct OnboardingView: View {
         switch step {
         case .welcome: welcome
         case .microphone: microphone
-        case .accessibility: accessibility
+        case .accessibility: ControlAccessPage(permissions: permissions)
         case .keys: keys
         case .cleanup: cleanupPage
         case .history: historyPage
@@ -102,25 +102,6 @@ struct OnboardingView: View {
                 }
                 .buttonStyle(.borderedProminent)
             }
-        }
-    }
-
-    private var accessibility: some View {
-        StepPage(
-            symbol: "accessibility",
-            title: "Accessibility",
-            text:
-                "To put the text at the cursor, voxxloop sends the keystrokes for pasting and typing to the app you are working in. macOS calls this Accessibility access.",
-            isDone: permissions.isAccessibilityGranted,
-            doneText: "Accessibility access is on."
-        ) {
-            Button("Allow Accessibility Access…") {
-                AccessibilityPermission.request()
-                permissions.startMonitoring()
-            }
-            .buttonStyle(.borderedProminent)
-            Text("In System Settings, turn on voxxloop. This page notices it by itself.")
-                .foregroundStyle(.secondary)
         }
     }
 

@@ -50,4 +50,28 @@ struct OnboardingSnapshotTests {
             try png.write(to: URL(filePath: directory).appending(path: "onboarding-\(step.rawValue)-\(step).png"))
         }
     }
+
+    /// The page about other apps as each macOS version and grant shows it.
+    @Test(.enabled(if: directory != nil))
+    func rendersEveryStateOfTheAccessPage() async throws {
+        let directory = try #require(Self.directory)
+        for pane in ControlSettingsPane.allCases {
+            for access in [ControlAccess.notAllowed, .chosenApps, .allApps] {
+                let view = ControlAccessPage(permissions: PermissionMonitor(check: { access }), pane: pane)
+                    .padding(.horizontal, 40)
+                    .padding(.top, 36)
+                    .frame(width: 600, height: 500, alignment: .topLeading)
+                    .background(Color(white: 0.93))
+                    .environment(\.colorScheme, .light)
+                let hosting = NSHostingView(rootView: view)
+                hosting.frame = NSRect(x: 0, y: 0, width: 600, height: 500)
+                hosting.appearance = NSAppearance(named: .aqua)
+                hosting.layoutSubtreeIfNeeded()
+                let rep = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+                hosting.cacheDisplay(in: hosting.bounds, to: rep)
+                let png = try #require(rep.representation(using: .png, properties: [:]))
+                try png.write(to: URL(filePath: directory).appending(path: "access-\(pane)-\(access).png"))
+            }
+        }
+    }
 }

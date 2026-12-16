@@ -38,8 +38,8 @@ Mode                                     ▸   Automatic (Email) ✓       M4
 Recent                                   ▸   last 5 dictations,       M4, only if
                                              click copies              any are kept
 ────────────────────────────────────────
-⚠ Accessibility access is needed …           only while missing       M1
-Allow Accessibility Access…                                           M1
+voxxloop may not insert text into other …    only while missing       M1
+Allow in the Setup Guide…                    opens that page          #2
 ────────────────────────────────────────
 Settings…                               ⌘,                            M1
 About voxxloop                              standard About panel,    M1

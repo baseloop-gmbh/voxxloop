@@ -6,18 +6,23 @@ import SwiftUI
 @MainActor
 final class OnboardingWindow: NSObject, NSWindowDelegate {
     private var window: NSWindow?
-    private let makeView: (@escaping () -> Void) -> OnboardingView
+    private let makeView: (OnboardingStep, @escaping () -> Void) -> OnboardingView
     private let onFinish: () -> Void
 
-    init(makeView: @escaping (@escaping () -> Void) -> OnboardingView, onFinish: @escaping () -> Void) {
+    init(
+        makeView: @escaping (OnboardingStep, @escaping () -> Void) -> OnboardingView, onFinish: @escaping () -> Void
+    ) {
         self.makeView = makeView
         self.onFinish = onFinish
     }
 
-    func show() {
-        if window == nil {
-            let hosting = NSHostingController(rootView: makeView { [weak self] in self?.finish() })
-            let window = NSWindow(contentViewController: hosting)
+    /// - Parameter step: The page to open at. Without one, a guide that is open stays where
+    ///   it is.
+    func show(at step: OnboardingStep? = nil) {
+        if let window {
+            if let step { window.contentViewController = makeContent(at: step) }
+        } else {
+            let window = NSWindow(contentViewController: makeContent(at: step ?? .welcome))
             window.title = String(localized: "Set Up voxxloop")
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
@@ -28,6 +33,10 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
         }
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeContent(at step: OnboardingStep) -> NSViewController {
+        NSHostingController(rootView: makeView(step) { [weak self] in self?.finish() })
     }
 
     private func finish() {

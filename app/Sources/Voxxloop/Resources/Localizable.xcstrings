@@ -51,26 +51,6 @@
         }
       }
     },
-    "Accessibility access is needed to insert text.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Einfügen von Text ist Zugriff auf die Bedienungshilfen nötig."
-          }
-        }
-      }
-    },
-    "Accessibility access is off, so the text is on the clipboard instead.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Zugriff auf die Bedienungshilfen ist aus, deshalb liegt der Text stattdessen in der Zwischenablage."
-          }
-        }
-      }
-    },
     "After %lld Days": {
       "localizations": {
         "de": {
@@ -107,16 +87,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle Modi"
-          }
-        }
-      }
-    },
-    "Allow Accessibility Access…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugriff auf Bedienungshilfen erlauben …"
           }
         }
       }
@@ -2050,26 +2020,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bedienungshilfen"
-          }
-        }
-      }
-    },
-    "To put the text at the cursor, voxxloop sends the keystrokes for pasting and typing to the app you are working in. macOS calls this Accessibility access.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um den Text am Cursor einzufügen, sendet voxxloop die Tastendrücke zum Einsetzen und Tippen an die App, in der du arbeitest. macOS nennt das Zugriff auf die Bedienungshilfen."
-          }
-        }
-      }
-    },
-    "Accessibility access is on.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugriff auf die Bedienungshilfen ist erlaubt."
           }
         }
       }
@@ -4300,6 +4250,256 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der markierte Text und diese Anweisung bleiben auf diesem Mac. Das Modell dort übersetzt und korrigiert gut und formuliert schwächer um als Claude. Es nimmt Markierungen bis %lld Zeichen."
+          }
+        }
+      }
+    },
+    "Device Control and Data Access": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerätesteuerung und Datenzugriff"
+          }
+        }
+      }
+    },
+    "System & App Protection Override": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umgehen von Schutzfunktionen für System und Apps"
+          }
+        }
+      }
+    },
+    "this app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diese App"
+          }
+        }
+      }
+    },
+    "voxxloop may not insert text yet, so the text is on the clipboard instead. Allow it in Settings > General.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop darf noch keinen Text einfügen, deshalb liegt der Text in der Zwischenablage. Erlaube es unter Einstellungen > Allgemein."
+          }
+        }
+      }
+    },
+    "voxxloop may not control %@, so the text is on the clipboard instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop darf %@ nicht steuern, deshalb liegt der Text in der Zwischenablage."
+          }
+        }
+      }
+    },
+    "voxxloop may not read text in this app. Allow it in Settings > General.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop darf in dieser App keinen Text lesen. Erlaube es unter Einstellungen > Allgemein."
+          }
+        }
+      }
+    },
+    "voxxloop may not insert text into other apps yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop darf noch keinen Text in andere Apps einfügen."
+          }
+        }
+      }
+    },
+    "Allow in the Setup Guide…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Einrichtung erlauben …"
+          }
+        }
+      }
+    },
+    "Insert into other apps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In andere Apps einfügen"
+          }
+        }
+      }
+    },
+    "To put the text at the cursor, voxxloop sends the keystrokes for pasting and typing to the app you are working in. In System Settings this is called “%@”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um den Text am Cursor einzufügen, sendet voxxloop die Tastendrücke zum Einsetzen und Tippen an die App, in der du arbeitest. In den Systemeinstellungen heißt das „%@“."
+          }
+        }
+      }
+    },
+    "voxxloop can insert text in every app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop kann in jeder App Text einfügen."
+          }
+        }
+      }
+    },
+    "Allow Access…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff erlauben …"
+          }
+        }
+      }
+    },
+    "Open System Settings…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systemeinstellungen öffnen …"
+          }
+        }
+      }
+    },
+    "So far voxxloop can insert only into the apps you chose. For every app, select voxxloop in the list, remove it with – and add it again:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisher kann voxxloop nur in die Apps einfügen, die du ausgewählt hast. Für alle Apps wähle voxxloop in der Liste aus, entferne es mit – und füge es neu hinzu:"
+          }
+        }
+      }
+    },
+    "Click + below the list and choose voxxloop in the Applications folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke unter der Liste auf + und wähle voxxloop im Ordner „Programme“."
+          }
+        }
+      }
+    },
+    "Click “Override System Protections” on the left, not the blue button.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke links auf „Schutzfunktionen des Systems umgehen“, nicht auf den blauen Knopf."
+          }
+        }
+      }
+    },
+    "Confirm the warnings. This page notices it by itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätige die Warnungen. Diese Seite merkt es von selbst."
+          }
+        }
+      }
+    },
+    "macOS shows the same warnings for every app that may control others. voxxloop uses the access to insert text, to read the selection and the text at the cursor, to recognise web pages for your modes and to notice the fn key. While it does, macOS shows an icon in the menu bar.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS zeigt dieselben Warnungen bei jeder App, die andere steuern darf. voxxloop nutzt den Zugriff, um Text einzufügen, die Auswahl und den Text am Cursor zu lesen, Webseiten für deine Modi zu erkennen und die fn-Taste zu bemerken. Währenddessen zeigt macOS ein Symbol in der Menüleiste."
+          }
+        }
+      }
+    },
+    "With “Choose Apps” voxxloop inserts only into the apps you add there. Everywhere else the text is left on the clipboard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit „Apps“ fügt voxxloop nur in die Apps ein, die du dort hinzufügst. Überall sonst bleibt der Text in der Zwischenablage."
+          }
+        }
+      }
+    },
+    "In System Settings: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In den Systemeinstellungen: %@"
+          }
+        }
+      }
+    },
+    "In an app you did not choose, the text is left on the clipboard. The fn key then needs Input Monitoring. For every app, remove voxxloop there, add it again and click “Override System Protections”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In einer App, die du nicht ausgewählt hast, bleibt der Text in der Zwischenablage. Die fn-Taste braucht dann die Eingabeüberwachung. Für alle Apps entferne voxxloop dort, füge es neu hinzu und klicke auf „Schutzfunktionen des Systems umgehen“."
+          }
+        }
+      }
+    },
+    "All apps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Apps"
+          }
+        }
+      }
+    },
+    "Chosen apps only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur ausgewählte Apps"
+          }
+        }
+      }
+    },
+    "Not allowed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht erlaubt"
+          }
+        }
+      }
+    },
+    "The Setup Guide in the menu shows what to do there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einrichtung im Menü zeigt, was dort zu tun ist."
           }
         }
       }

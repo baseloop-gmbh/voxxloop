@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 struct GeneralSettingsTab: View {
+    let permissions: PermissionMonitor
     let hotkey: HotkeyMonitor
     let general: GeneralSettings
     let loginItem: LoginItem
@@ -16,6 +17,8 @@ struct GeneralSettingsTab: View {
 
         GlassForm {
             DictationKeysSection(hotkey: hotkey)
+
+            ControlAccessSection(permissions: permissions)
 
             GlassSection {
                 Toggle("Sound at start and stop", isOn: $sounds.isEnabled)

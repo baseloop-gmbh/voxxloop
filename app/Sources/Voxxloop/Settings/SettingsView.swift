@@ -3,6 +3,7 @@ import SwiftUI
 /// The settings window: glass over the desktop, with the sidebar as a floating capsule
 /// on the left and the selected page on the right, as planned in docs/UI.md.
 struct SettingsView: View {
+    let permissions: PermissionMonitor
     let hotkey: HotkeyMonitor
     let controller: DictationController
     let general: GeneralSettings
@@ -66,7 +67,8 @@ struct SettingsView: View {
         switch tab {
         case .general:
             GeneralSettingsTab(
-                hotkey: hotkey, general: general, loginItem: loginItem, microphone: microphone, sounds: sounds,
+                permissions: permissions, hotkey: hotkey, general: general, loginItem: loginItem,
+                microphone: microphone, sounds: sounds,
                 updater: updater)
         case .modes:
             ModesSettingsTab(store: modes, cleanup: cleanup, claudeModels: claudeModels)

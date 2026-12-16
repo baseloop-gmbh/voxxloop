@@ -21,9 +21,12 @@ final class SystemTextInserter: TextInserter {
     private let wakeTarget: @MainActor () -> Void
     private let isSecureInputEnabled: @MainActor () -> Bool
     private let isAccessibilityGranted: @MainActor () -> Bool
+    private let deniedTarget: @MainActor () -> String?
     private let focusedAppBundleID: @MainActor () -> String?
     private let revealFocus: @MainActor () async -> RevealedFocus?
 
+    /// - Parameter deniedTarget: The name of the app with the focus, if the user did not
+    ///   allow voxxloop to control it.
     init(
         paster: PasteboardTextInserter = PasteboardTextInserter(),
         typer: KeystrokeTextInserter = KeystrokeTextInserter(),
@@ -33,6 +36,7 @@ final class SystemTextInserter: TextInserter {
         wakeTarget: @escaping @MainActor () -> Void = { TargetAppAccessibility.wakeFrontmostApp() },
         isSecureInputEnabled: @escaping @MainActor () -> Bool = { SecureInput.isEnabled },
         isAccessibilityGranted: @escaping @MainActor () -> Bool = { AccessibilityPermission.isGranted },
+        deniedTarget: @escaping @MainActor () -> String? = { AccessibilityPermission.deniedTarget },
         focusedAppBundleID: @escaping @MainActor () -> String? = { FocusedTextReader.focusedAppBundleID() },
         revealFocus: @escaping @MainActor () async -> RevealedFocus? = { await EnhancedAccessibility.revealFocus() }
     ) {
@@ -44,6 +48,7 @@ final class SystemTextInserter: TextInserter {
         self.wakeTarget = wakeTarget
         self.isSecureInputEnabled = isSecureInputEnabled
         self.isAccessibilityGranted = isAccessibilityGranted
+        self.deniedTarget = deniedTarget
         self.focusedAppBundleID = focusedAppBundleID
         self.revealFocus = revealFocus
     }
@@ -72,6 +77,13 @@ final class SystemTextInserter: TextInserter {
             ClipboardFallback.leave(text, on: pasteboard)
             Log.insertion.info("Secure input is on, text left on the pasteboard")
             throw TextInserterError.secureInput
+        }
+
+        // macOS would drop the paste or the keystrokes without an error.
+        if let app = deniedTarget() {
+            ClipboardFallback.leave(text, on: pasteboard)
+            Log.insertion.info("The frontmost app is not allowed, text left on the pasteboard")
+            throw TextInserterError.appNotAllowed(app)
         }
 
         // With nothing focused, a paste or keystrokes would go nowhere and the text would

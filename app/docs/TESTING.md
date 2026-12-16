@@ -330,3 +330,19 @@ Claude cleans up, an API key is saved and Local only is off, unless a line says 
 | 14.10 | Wi-Fi off | Dictate in a mode without cleanup, correct | "No connection to Claude. Your text is unchanged."; Correct is still there | |
 | 14.11 | No capsule on screen | Press ⌥C in TextEdit | The character of the keyboard layout is typed, as without voxxloop | |
 | 14.12 | Capsule on screen, a correction being recorded | Press ⌥A | The recording ends, the quick action runs as always | |
+
+## 15. Access to other apps on macOS 27.3 (#2)
+
+Resetting takes away voxxloop's own permissions only: `tccutil reset All de.baseloop.voxxloop`,
+then start voxxloop again. An updated Mac keeps its old grant, so without a reset these
+rows say nothing about a new installation.
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 15.1 | After a reset | Menu > Allow in the Setup Guide…, then Open System Settings… | The guide opens at "Insert into other apps"; System Settings opens at System & App Protection Override | |
+| 15.2 | Choose Apps, only TextEdit, At Any Time | Look at the guide and at Settings > General | The guide shows a warning and no check mark; General says "Chosen apps only" | |
+| 15.3 | As 15.2 | Dictate with ⌥Space into TextEdit, then into Notes and Ghostty | TextEdit: inserted. Notes and Ghostty: macOS may ask at the start of the first dictation; if not allowed, the overlay names the app and ⌘V gives the text | |
+| 15.4 | TextEdit on Ask First | Dictate, and answer the question while speaking; then again with Not Now | Allowed: inserted. Not Now: the text is on the clipboard and the overlay says so | |
+| 15.5 | As 15.2 | Select text in Notes, press the quick action key | "voxxloop may not read text in this app", not "Select some text first" | |
+| 15.6 | Remove voxxloop, add it again, Override System Protections | Watch the guide, then dictate with Fn in Notes and Ghostty without a restart | The check mark appears by itself; both get the text | |
+| 15.7 | macOS before 27.3, after a reset | Go through the guide | The system prompt appears as before, and the page names the permission as System Settings does | |

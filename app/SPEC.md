@@ -484,6 +484,7 @@ their capital. Up to 40 characters before the cursor are read for this.
 If text is selected in the target field at insertion time, the paste replaces it. Before
 inserting, the focused element is checked through the Accessibility API:
 
+- The user did not allow voxxloop to control this app (section 8): insertion is skipped, the text stays on the clipboard and the overlay names the app.
 - Nothing has focus: insertion is skipped, the text stays on the clipboard and the overlay says so.
 - A text field, text view or editable web content: inserted as above, the clipboard is restored.
 - Something else (terminals and some Electron apps report no text role even where typing
@@ -540,10 +541,18 @@ With Keep audio on, the recording of every dictation is kept next to its history
 | Permission | Why | When requested |
 |---|---|---|
 | Microphone | Recording | Onboarding |
-| Accessibility | Posting Cmd+V into other apps, reading the selected text | Onboarding |
+| Accessibility (macOS 27.0 to 27.2: Device Control and Data Access; since 27.3: System & App Protection Override) | Posting Cmd+V into other apps, reading the selected text | Onboarding |
 | Input Monitoring | Global Fn/Globe detection via event tap | Only when the Fn key is switched on and macOS does not accept the tap on the strength of Accessibility access alone |
 
 Each permission screen explains the reason in one sentence and detects when it has been granted without restarting the app.
+
+Since macOS 27.3 the user allows control of other apps either for the whole Mac ("Override System Protections") or for chosen apps, each "Ask First" or "At Any Time". An app without an entitlement from Apple cannot show a prompt: the user adds it by hand. `AXIsProcessTrusted` is true as soon as one app is allowed, so voxxloop uses the check for single apps (`TrustCheck`) and tells three states apart:
+
+- **All apps:** everything works. Only this completes the page of the setup guide.
+- **Chosen apps:** before inserting, the app with the focus is checked. If it is not allowed, the text is left on the clipboard and the overlay names the app, because macOS drops the keystrokes without an error. Keystrokes are posted at the session tap in this state: macOS rejects those posted at the HID tap, also for an allowed app. At the start of a dictation into such an app, macOS is told to ask the user, once per app and launch. The Fn key needs Input Monitoring in this state.
+- **Nothing:** the text is left on the clipboard; the menu leads to the setup guide.
+
+The state is never cached: it can change at any time, and an approval can end after a day.
 
 ## 9. Performance budget
 

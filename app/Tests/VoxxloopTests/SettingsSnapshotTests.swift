@@ -53,7 +53,8 @@ struct SettingsSnapshotTests {
                     }
                 view = AnyView(
                     SettingsView(
-                        hotkey: HotkeyMonitor(), controller: controller, general: GeneralSettings(defaults: defaults),
+                        permissions: PermissionMonitor(check: { .allApps }), hotkey: HotkeyMonitor(),
+                        controller: controller, general: GeneralSettings(defaults: defaults),
                         loginItem: LoginItem(), microphone: MicrophoneSettings(defaults: defaults),
                         speechModels: SpeechModelSettings(defaults: defaults, storageDirectory: URL.temporaryDirectory),
                         sounds: DictationSounds(defaults: defaults), updater: AppUpdater(),
@@ -68,7 +69,8 @@ struct SettingsSnapshotTests {
             case .general:
                 view = AnyView(
                     GeneralSettingsTab(
-                        hotkey: HotkeyMonitor(), general: GeneralSettings(defaults: defaults),
+                        permissions: PermissionMonitor(check: { .allApps }), hotkey: HotkeyMonitor(),
+                        general: GeneralSettings(defaults: defaults),
                         loginItem: LoginItem(), microphone: MicrophoneSettings(defaults: defaults),
                         sounds: DictationSounds(defaults: defaults), updater: AppUpdater()))
             case .modes:

@@ -82,7 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             modeResolver: modeResolver,
             spokenInput: controller,
             listKeys: SystemActionListKeys(),
-            vocabulary: { [vocabulary] in vocabulary.vocabulary.cleanHints }
+            vocabulary: { [vocabulary] in vocabulary.vocabulary.cleanHints },
+            hasAccess: { AccessibilityPermission.isGranted && AccessibilityPermission.deniedTarget == nil }
         )
         review = DictationReviewController(
             inserter: SystemTextInserter(), target: dictationTarget, corrector: polisher, spokenInput: controller,
@@ -211,18 +212,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// The first-launch guide; also opened from the menu.
-    func showOnboarding() {
+    func showOnboarding(at step: OnboardingStep? = nil) {
         if onboarding == nil {
             onboarding = OnboardingWindow(
-                makeView: { [unowned self] finish in
+                makeView: { [unowned self] step, finish in
                     OnboardingView(
                         controller: controller, permissions: permissions, hotkey: hotkey, cleanup: cleanup,
                         apiKeys: apiKeys, polisher: claudePolisher, cleanupModels: cleanupModels,
-                        claudeModels: claudeModels, history: history, loginItem: loginItem, onFinish: finish)
+                        claudeModels: claudeModels, history: history, loginItem: loginItem, onFinish: finish,
+                        step: step)
                 },
                 onFinish: { [general] in general.hasCompletedOnboarding = true }
             )
         }
-        onboarding?.show()
+        onboarding?.show(at: step)
     }
 }

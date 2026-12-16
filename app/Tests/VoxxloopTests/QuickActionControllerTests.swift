@@ -21,6 +21,7 @@ struct QuickActionControllerTests {
         rewriter: FakeTextRewriter = FakeTextRewriter(results: [.success("The text.")]),
         inserter: FakeTextInserter = FakeTextInserter(),
         mode: Mode = .standard,
+        hasAccess: Bool = true,
         timeout: Duration = .seconds(5),
         holdDuration: Duration = .zero
     ) -> Parts {
@@ -38,6 +39,7 @@ struct QuickActionControllerTests {
             listKeys: keys,
             vocabulary: { ["voxxloop"] },
             detectLanguage: { _, _ in "de" },
+            hasAccess: { hasAccess },
             timeout: timeout,
             holdDuration: holdDuration,
             undoDelay: .zero
@@ -50,6 +52,14 @@ struct QuickActionControllerTests {
         var action = action
         action.apply = .preview
         return action
+    }
+
+    @Test func anAppThatMayNotBeReadIsNotCalledEmpty() async {
+        let parts = make(
+            context: CapturedContext(selection: nil, clipboard: nil, wasShortened: false), hasAccess: false)
+        await parts.controller.openList()
+
+        #expect(parts.controller.state == .failed(QuickActionError.noAccess.errorDescription ?? ""))
     }
 
     // MARK: The quick action key

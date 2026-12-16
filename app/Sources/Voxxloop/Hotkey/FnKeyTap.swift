@@ -21,7 +21,8 @@ final class FnKeyTap: @unchecked Sendable {
     }
 
     /// The kinds of tap to try, given the permissions the app has. An active tap needs
-    /// Accessibility, which voxxloop has anyway; a listening tap needs Input Monitoring.
+    /// Accessibility for all apps; a listening tap needs Input Monitoring. With access to
+    /// chosen apps only, macOS creates an active tap that never saw the key in tests.
     /// macOS creates a listening tap even without Input Monitoring but never delivers
     /// key events to it, so it is tried only when the permission is there. Otherwise the
     /// tap would look ready and stay deaf after the user grants Accessibility.
@@ -37,7 +38,8 @@ final class FnKeyTap: @unchecked Sendable {
 
         var created: CFMachPort?
         let options = Self.tapOptions(
-            accessibility: AXIsProcessTrusted(), inputMonitoring: InputMonitoringPermission.isGranted)
+            accessibility: AccessibilityPermission.access == .allApps,
+            inputMonitoring: InputMonitoringPermission.isGranted)
         for options in options {
             created = CGEvent.tapCreate(
                 tap: .cgSessionEventTap,

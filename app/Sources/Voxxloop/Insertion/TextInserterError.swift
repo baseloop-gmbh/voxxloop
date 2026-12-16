@@ -3,6 +3,9 @@ import Foundation
 enum TextInserterError: Error, Equatable, LocalizedError {
     /// The text was left on the clipboard instead.
     case accessibilityNotGranted
+    /// The user chose the apps voxxloop may control, and this one, named here, is not
+    /// among them. The text was left on the clipboard instead.
+    case appNotAllowed(String)
     /// A password field or another app has secure input on. The text was left on the
     /// clipboard instead.
     case secureInput
@@ -14,7 +17,12 @@ enum TextInserterError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .accessibilityNotGranted:
-            String(localized: "Accessibility access is off, so the text is on the clipboard instead.")
+            String(
+                localized:
+                    "voxxloop may not insert text yet, so the text is on the clipboard instead. Allow it in Settings > General."
+            )
+        case .appNotAllowed(let app):
+            String(localized: "voxxloop may not control \(app), so the text is on the clipboard instead.")
         case .secureInput:
             String(localized: "Secure input is on, so the text is on the clipboard instead.")
         case .noFocusedField:
