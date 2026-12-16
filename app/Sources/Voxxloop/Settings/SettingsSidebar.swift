@@ -4,11 +4,12 @@ import SwiftUI
 /// brand header under the window buttons, the pages as pills, and the state of the
 /// speech model at the bottom.
 struct SettingsSidebar: View {
-    static let width: CGFloat = 224
-    /// How far the capsule stands in from the edges of the window.
-    static let inset: CGFloat = 10
+    static let width: CGFloat = 228
+    /// How far the capsule stands in from the edges of the window. The closer, the rounder
+    /// its corners can be while they follow those of the window.
+    static let inset: CGFloat = 6
     /// The room the window buttons take at the top of the capsule.
-    static let buttonsHeight: CGFloat = 46
+    static let buttonsHeight: CGFloat = 50
 
     @Binding var selection: SettingsTab
     let status: TranscriberStatus

@@ -15,6 +15,7 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
   needs Input Monitoring as well, and the guide now says so and offers it.
 - Settings > General shows whether voxxloop may insert into all apps, only into chosen ones
   or into none, with a button to the page in System Settings.
+- The corners of the sidebar in Settings follow those of the window.
 - A quick action in an app voxxloop may not read says so, instead of asking you to select
   some text.
 

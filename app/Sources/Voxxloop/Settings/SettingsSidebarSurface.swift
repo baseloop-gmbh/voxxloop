@@ -2,15 +2,23 @@ import SwiftUI
 
 /// The glass of the settings sidebar: brand blue at the top fading to dark navy in the
 /// dark appearance, a lighter blue fading to a deeper one in the light appearance, with
-/// a light top edge. With "Reduce transparency" switched on it is solid.
+/// a light top edge. Its corners follow those of the window around it. With "Reduce transparency" switched on it is solid.
 struct SettingsSidebarSurface: View {
-    static let cornerRadius: CGFloat = 22
+    /// Used before macOS 26, and the least elsewhere.
+    static let cornerRadius: CGFloat = 10
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+        if #available(macOS 26.0, *) {
+            surface(in: ConcentricRectangle(corners: .concentric(minimum: .fixed(Self.cornerRadius)), isUniform: true))
+        } else {
+            surface(in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
+        }
+    }
+
+    private func surface(in shape: some Shape) -> some View {
         shape
             .fill(
                 LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
@@ -18,10 +26,13 @@ struct SettingsSidebarSurface: View {
                     .shadow(.drop(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.16), radius: 12, y: 4))
             )
             .overlay {
-                shape.strokeBorder(
+                // Inset by half its width, so that the line stays inside the shape.
+                shape.stroke(
                     LinearGradient(
                         colors: [.white.opacity(0.5), .white.opacity(0.12)], startPoint: .top, endPoint: .bottom),
-                    lineWidth: 1)
+                    lineWidth: 1
+                )
+                .padding(0.5)
             }
     }
 
