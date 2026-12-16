@@ -90,11 +90,19 @@ final class SystemSelectionTarget: SelectionTarget {
     }
 
     func undo() -> Bool {
-        CommandKeystroke.post("z")
+        if let own = OwnTextView.focused {
+            own.undoManager?.undo()
+            return true
+        }
+        return CommandKeystroke.post("z")
     }
 
     func redo() -> Bool {
-        CommandKeystroke.post("z", shift: true)
+        if let own = OwnTextView.focused {
+            own.undoManager?.redo()
+            return true
+        }
+        return CommandKeystroke.post("z", shift: true)
     }
 
     func deleteBackward(_ count: Int) async -> Bool {

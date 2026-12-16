@@ -22,11 +22,15 @@ final class SystemTextInserter: TextInserter {
     private let isSecureInputEnabled: @MainActor () -> Bool
     private let isAccessibilityGranted: @MainActor () -> Bool
     private let deniedTarget: @MainActor () -> String?
+    private let insertIntoOwnWindow: @MainActor (String) -> Bool
     private let focusedAppBundleID: @MainActor () -> String?
     private let revealFocus: @MainActor () async -> RevealedFocus?
 
-    /// - Parameter deniedTarget: The name of the app with the focus, if the user did not
-    ///   allow voxxloop to control it.
+    /// - Parameters:
+    ///   - deniedTarget: The name of the app with the focus, if the user did not allow
+    ///     voxxloop to control it.
+    ///   - insertIntoOwnWindow: Puts the text into voxxloop's own window, if it has the
+    ///     focus and keystrokes would not reach it.
     init(
         paster: PasteboardTextInserter = PasteboardTextInserter(),
         typer: KeystrokeTextInserter = KeystrokeTextInserter(),
@@ -37,6 +41,9 @@ final class SystemTextInserter: TextInserter {
         isSecureInputEnabled: @escaping @MainActor () -> Bool = { SecureInput.isEnabled },
         isAccessibilityGranted: @escaping @MainActor () -> Bool = { AccessibilityPermission.isGranted },
         deniedTarget: @escaping @MainActor () -> String? = { AccessibilityPermission.deniedTarget },
+        insertIntoOwnWindow: @escaping @MainActor (String) -> Bool = { text in
+            OwnTextView.focused.map { OwnTextView.insert(text, into: $0) } ?? false
+        },
         focusedAppBundleID: @escaping @MainActor () -> String? = { FocusedTextReader.focusedAppBundleID() },
         revealFocus: @escaping @MainActor () async -> RevealedFocus? = { await EnhancedAccessibility.revealFocus() }
     ) {
@@ -49,6 +56,7 @@ final class SystemTextInserter: TextInserter {
         self.isSecureInputEnabled = isSecureInputEnabled
         self.isAccessibilityGranted = isAccessibilityGranted
         self.deniedTarget = deniedTarget
+        self.insertIntoOwnWindow = insertIntoOwnWindow
         self.focusedAppBundleID = focusedAppBundleID
         self.revealFocus = revealFocus
     }
@@ -120,6 +128,11 @@ final class SystemTextInserter: TextInserter {
             let continued = SentenceStart.adjust(text, after: context)
             let needsSpace = LeadingSpace.isNeeded(before: continued, context: context, whenUnknown: method == .type)
             spaced = needsSpace ? " " + continued : continued
+        }
+
+        if insertIntoOwnWindow(spaced) {
+            Log.insertion.info("Inserted into voxxloop's own window")
+            return .pasted
         }
 
         switch method {

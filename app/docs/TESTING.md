@@ -346,3 +346,4 @@ rows say nothing about a new installation.
 | 15.5 | As 15.2 | Select text in Notes, press the quick action key | "voxxloop may not read text in this app", not "Select some text first" | |
 | 15.6 | Remove voxxloop, add it again, Override System Protections | Watch the guide, then dictate with Fn in Notes and Ghostty without a restart | The check mark appears by itself; both get the text | |
 | 15.7 | macOS before 27.3, after a reset | Go through the guide | The system prompt appears as before, and the page names the permission as System Settings does | |
+| 15.8 | As 15.2 | Last page of the guide, dictate into the practice field; then Undo in the capsule | The text appears in the field; Undo takes it back | |

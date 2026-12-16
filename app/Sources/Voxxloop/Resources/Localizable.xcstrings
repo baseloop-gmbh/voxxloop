@@ -4349,7 +4349,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um den Text am Cursor einzufügen, sendet voxxloop die Tastendrücke zum Einsetzen und Tippen an die App, in der du arbeitest. In den Systemeinstellungen heißt das „%@“."
+            "value": "Um den Text einzufügen, sendet voxxloop Tastendrücke an die App, in der du arbeitest. In den Systemeinstellungen heißt das „%@“."
           }
         }
       }
@@ -4509,7 +4509,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS zeigt dieselben Warnungen bei jeder App, die andere steuern darf. voxxloop nutzt den Zugriff nur, um Text einzufügen, die Auswahl und den Text am Cursor zu lesen, Webseiten für deine Modi zu erkennen und die fn-Taste zu bemerken. Währenddessen zeigt macOS ein Symbol in der Menüleiste."
+            "value": "macOS zeigt diese Warnungen bei jeder App, die andere steuern darf. voxxloop nutzt den Zugriff nur, um Text einzufügen, Auswahl und Text am Cursor zu lesen, Webseiten für Modi zu erkennen und die fn-Taste zu bemerken. Dabei zeigt macOS ein Symbol in der Menüleiste."
           }
         }
       }

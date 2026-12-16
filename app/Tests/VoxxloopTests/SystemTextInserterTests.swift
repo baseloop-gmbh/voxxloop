@@ -18,6 +18,7 @@ struct SystemTextInserterTests {
         focusedApp: String? = nil,
         accessibility: Bool = true,
         deniedTarget: String? = nil,
+        insertIntoOwnWindow: @escaping @MainActor (String) -> Bool = { _ in false },
         revealFocus: @escaping @MainActor () async -> RevealedFocus? = { nil },
         _ body: @MainActor (SystemTextInserter, Recorder, NSPasteboard) async throws -> Void
     ) async rethrows {
@@ -52,6 +53,7 @@ struct SystemTextInserterTests {
             isSecureInputEnabled: { secureInput },
             isAccessibilityGranted: { accessibility },
             deniedTarget: { deniedTarget },
+            insertIntoOwnWindow: insertIntoOwnWindow,
             focusedAppBundleID: { focusedApp },
             revealFocus: revealFocus
         )
@@ -227,6 +229,24 @@ struct SystemTextInserterTests {
             #expect(recorder.typed.isEmpty)
             #expect(pasteboard.string(forType: .string) == "Hello")
         }
+    }
+
+    /// The practice field of the setup guide, with access to chosen apps only.
+    @Test func voxxloopsOwnWindowGetsTheTextWithoutKeystrokes() async throws {
+        var inserted: [String] = []
+        try await withInserter(
+            context: .after("Hi"),
+            insertIntoOwnWindow: {
+                inserted.append($0)
+                return true
+            }
+        ) { inserter, recorder, _ in
+            let insertion = try await inserter.insert("Anna", method: .paste)
+            #expect(insertion == .pasted)
+            #expect(recorder.pasted.isEmpty)
+            #expect(recorder.typed.isEmpty)
+        }
+        #expect(inserted == [" Anna"])
     }
 
     @Test func finderTextFieldsStillGetTheText() async throws {
