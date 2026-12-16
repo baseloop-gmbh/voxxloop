@@ -34,7 +34,6 @@ struct ControlAccessPage: View {
                 chosenApps
             }
         }
-        .task { await permissions.watch() }
     }
 
     @ViewBuilder

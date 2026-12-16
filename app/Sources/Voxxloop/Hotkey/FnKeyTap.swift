@@ -9,15 +9,20 @@ import Foundation
 /// The tap runs on its own thread, so a busy main thread never delays keyboard input
 /// for the whole system.
 final class FnKeyTap: @unchecked Sendable {
-    // @unchecked: `port` and `runLoop` are written before the thread starts and read
+    // @unchecked: `port`, `kind` and `runLoop` are written before the thread starts and read
     // only by `stop()`; `isFnDown` is touched only on the tap thread.
     private let onEvent: @Sendable (FnKeyEvent) -> Void
+    private let onDisabled: @Sendable () -> Void
+    private var kind: CGEventTapOptions?
     private var port: CFMachPort?
     private var runLoop: CFRunLoop?
     private var isFnDown = false
 
-    init(onEvent: @escaping @Sendable (FnKeyEvent) -> Void) {
+    /// - Parameter onDisabled: macOS stopped the tap. It was started again, but the
+    ///   permission it needs may be gone.
+    init(onEvent: @escaping @Sendable (FnKeyEvent) -> Void, onDisabled: @escaping @Sendable () -> Void = {}) {
         self.onEvent = onEvent
+        self.onDisabled = onDisabled
     }
 
     /// The kinds of tap to try, given the permissions the app has. An active tap needs
@@ -30,6 +35,18 @@ final class FnKeyTap: @unchecked Sendable {
         (accessibility ? [.defaultTap] : []) + (inputMonitoring ? [.listenOnly] : [])
     }
 
+    private static func allowedOptions() -> [CGEventTapOptions] {
+        tapOptions(
+            accessibility: AccessibilityPermission.access == .allApps,
+            inputMonitoring: InputMonitoringPermission.isGranted)
+    }
+
+    /// Whether macOS still delivers the key to this tap. A tap whose permission was taken
+    /// away stays in place and looks as if it worked.
+    var isStillAllowed: Bool {
+        kind.map { Self.allowedOptions().contains($0) } ?? false
+    }
+
     /// Returns `false` if a permission is missing or macOS refused the tap.
     func start() -> Bool {
         guard port == nil else { return true }
@@ -37,10 +54,7 @@ final class FnKeyTap: @unchecked Sendable {
         let info = Unmanaged.passUnretained(self).toOpaque()
 
         var created: CFMachPort?
-        let options = Self.tapOptions(
-            accessibility: AccessibilityPermission.access == .allApps,
-            inputMonitoring: InputMonitoringPermission.isGranted)
-        for options in options {
+        for options in Self.allowedOptions() {
             created = CGEvent.tapCreate(
                 tap: .cgSessionEventTap,
                 place: .headInsertEventTap,
@@ -50,6 +64,7 @@ final class FnKeyTap: @unchecked Sendable {
                 userInfo: info
             )
             if created != nil {
+                kind = options
                 let kind = options == .defaultTap ? "active" : "listening"
                 Log.hotkey.info("Fn key tap created (\(kind, privacy: .public))")
                 break
@@ -108,6 +123,7 @@ final class FnKeyTap: @unchecked Sendable {
                 CGEvent.tapEnable(tap: port, enable: true)
             }
             Log.hotkey.info("Fn key tap re-enabled")
+            onDisabled()
         case .flagsChanged:
             let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
             if keyCode == kVK_Function {

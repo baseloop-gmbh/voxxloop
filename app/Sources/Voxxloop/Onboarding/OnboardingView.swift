@@ -36,6 +36,8 @@ struct OnboardingView: View {
             footer
         }
         .frame(width: 600, height: 560)
+        // On every page: the last one names the key that works with the access there is.
+        .task { await permissions.watch() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             isMicrophoneGranted = MicrophonePermission.isGranted
             wasMicrophoneAsked = MicrophonePermission.hasBeenAsked
@@ -243,6 +245,9 @@ struct OnboardingView: View {
                     ProgressView(value: progress)
                 }
             }
+            if hotkey.isFnKeyEnabled, hotkey.fnKeyStatus == .needsPermission {
+                InputMonitoringHint()
+            }
             @Bindable var loginItem = loginItem
             Toggle("Open voxxloop at login", isOn: $loginItem.isEnabled)
                 .padding(.top, 8)
@@ -253,7 +258,7 @@ struct OnboardingView: View {
         guard controller.transcriberStatus == .ready else {
             return "The speech model is still being prepared. This happens once and can take a few minutes."
         }
-        let key = hotkey.isFnKeyEnabled ? "fn" : (hotkey.shortcutDescription ?? "fn")
+        let key = hotkey.keyToPress ?? "fn"
         return "Click into the field below, press \(key), say a sentence and press \(key) again."
     }
 

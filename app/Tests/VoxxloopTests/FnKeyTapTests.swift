@@ -16,6 +16,13 @@ struct FnKeyTapTests {
         #expect(FnKeyTap.tapOptions(accessibility: false, inputMonitoring: true) == [.listenOnly])
     }
 
+    @MainActor
+    @Test func theGuideNamesFnOnlyWhileItWorks() {
+        #expect(HotkeyMonitor.keyToPress(fnKey: .active, shortcut: "⌥Space") == "fn")
+        #expect(HotkeyMonitor.keyToPress(fnKey: .needsPermission, shortcut: "⌥Space") == "⌥Space")
+        #expect(HotkeyMonitor.keyToPress(fnKey: .off, shortcut: "⌥Space") == "⌥Space")
+    }
+
     @Test func theActiveTapIsTriedFirst() {
         #expect(FnKeyTap.tapOptions(accessibility: true, inputMonitoring: true) == [.defaultTap, .listenOnly])
     }

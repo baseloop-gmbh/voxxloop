@@ -70,6 +70,21 @@ final class HotkeyMonitor {
         updateFnKey(requestPermission: false)
     }
 
+    /// The key to name when telling the user how to dictate: Fn only if it works right now.
+    var keyToPress: String? { Self.keyToPress(fnKey: fnKeyStatus, shortcut: shortcutDescription) }
+
+    static func keyToPress(fnKey: FnKeyStatus, shortcut: String?) -> String? {
+        fnKey == .active ? "fn" : shortcut
+    }
+
+    /// Starts over with the Fn key if the permission it relies on is gone. Called when
+    /// the access to other apps has changed.
+    func checkFnKey() {
+        guard let fnTap, !fnTap.isStillAllowed else { return }
+        Log.hotkey.info("Fn key tap lost its permission")
+        updateFnKey(requestPermission: false)
+    }
+
     /// Re-reads the shortcuts after the user changed them.
     func refresh() {
         shortcutDescription = KeyboardShortcuts.getShortcut(for: .dictation)?.description
@@ -145,12 +160,18 @@ final class HotkeyMonitor {
     }
 
     private func startFnTap() -> Bool {
-        let tap = FnKeyTap { [weak self] event in
-            // The main queue keeps presses and releases in order.
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated { self?.handleFnKey(event) }
-            }
-        }
+        let tap = FnKeyTap(
+            onEvent: { [weak self] event in
+                // The main queue keeps presses and releases in order.
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated { self?.handleFnKey(event) }
+                }
+            },
+            onDisabled: { [weak self] in
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated { self?.checkFnKey() }
+                }
+            })
         guard tap.start() else { return false }
         fnTap = tap
         fnKeyStatus = .active

@@ -11,6 +11,8 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 - Inserting now also works with "Choose Apps" in System Settings, for the apps you chose.
 - With "Choose Apps", a dictation into an app you did not choose is no
   longer lost: the text is left on the clipboard and voxxloop says why.
+- The last page of the setup guide names the key that works: with "Choose Apps", the fn key
+  needs Input Monitoring as well, and the guide now says so and offers it.
 - Settings > General shows whether voxxloop may insert into all apps, only into chosen ones
   or into none, with a button to the page in System Settings.
 - A quick action in an app voxxloop may not read says so, instead of asking you to select

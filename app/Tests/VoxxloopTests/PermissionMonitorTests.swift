@@ -24,6 +24,19 @@ struct PermissionMonitorTests {
         #expect(monitor.access == .allApps)
     }
 
+    @Test func reportsOnlyChanges() {
+        let answer = Answer(.allApps)
+        let monitor = PermissionMonitor(check: { answer.access })
+        var changes = 0
+        monitor.onChange = { changes += 1 }
+        monitor.refresh()
+        #expect(changes == 0)
+        answer.access = .chosenApps
+        monitor.refresh()
+        monitor.refresh()
+        #expect(changes == 1)
+    }
+
     /// On macOS 27.3 "Choose Apps" comes first for many, and the guide must not take that
     /// for done nor miss the full grant that follows.
     @Test func aPageThatIsOpenSeesEveryChange() async {

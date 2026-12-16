@@ -8,6 +8,7 @@ import Observation
 @Observable
 final class PermissionMonitor {
     private(set) var access: ControlAccess
+    @ObservationIgnored var onChange: (@MainActor () -> Void)?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private let check: @MainActor () -> ControlAccess
 
@@ -18,7 +19,9 @@ final class PermissionMonitor {
 
     func refresh() {
         let current = check()
-        if current != access { access = current }
+        guard current != access else { return }
+        access = current
+        onChange?()
     }
 
     /// Runs until something is allowed.

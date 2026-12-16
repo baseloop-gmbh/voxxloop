@@ -129,6 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
+        permissions.onChange = { [hotkey] in hotkey.checkFnKey() }
         permissions.startMonitoring()
         modeResolver.startObservingFrontmostApp()
         microphone.startObservingDevices()
