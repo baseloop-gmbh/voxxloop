@@ -4,6 +4,7 @@ import SwiftUI
 struct ModesSettingsTab: View {
     let store: ModeStore
     let cleanup: CleanupSettings
+    let claudeModels: ClaudeModelStore
 
     @State private var selection: Mode.ID? = Mode.defaultID
     @State private var isConfirmingDelete = false
@@ -27,7 +28,7 @@ struct ModesSettingsTab: View {
             Spacer()
         } detail: {
             if let id = selectedMode?.id {
-                ModeDetailView(mode: binding(for: id), cleanup: cleanup)
+                ModeDetailView(mode: binding(for: id), cleanup: cleanup, claudeModels: claudeModels)
                     .id(id)
             } else {
                 Text("Select a mode.")

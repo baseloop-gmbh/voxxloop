@@ -7,13 +7,16 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct ClaudePolisherTests {
-    private func makePolisher(key: String? = "sk-ant-test-1234", model: String = "claude-haiku-5-5") -> ClaudePolisher {
+    private func makePolisher(
+        key: String? = "sk-ant-test-1234", model: String = "claude-haiku-5-5", models: ClaudeModelStore? = nil
+    ) -> ClaudePolisher {
         let defaults = UserDefaults(suiteName: "ClaudePolisherTests") ?? .standard
         defaults.removePersistentDomain(forName: "ClaudePolisherTests")
         let settings = CleanupSettings(defaults: defaults)
         settings.model = model
         return ClaudePolisher(
-            keyStore: FakeAPIKeyStore(key: key), settings: settings, session: StubURLProtocol.session())
+            keyStore: FakeAPIKeyStore(key: key), settings: settings, models: models,
+            session: StubURLProtocol.session())
     }
 
     nonisolated private static func streaming(_ text: String, stopReason: String = "end_turn") -> StubURLProtocol.Reply
@@ -68,6 +71,98 @@ struct ClaudePolisherTests {
         let body = try #require(StubURLProtocol.lastBody)
         let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
         #expect(json["thinking"] == nil)
+    }
+
+    private func sentBody() throws -> [String: Any] {
+        let body = try #require(StubURLProtocol.lastBody)
+        return try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+    }
+
+    private nonisolated static let listed: [(String, String?, String?)] = [
+        ("claude-sonnet-5-5", "between_tools", "low"),
+        ("claude-opus-5-5", nil, "low"),
+        ("claude-haiku-5-5", "disabled", "low"),
+        ("claude-haiku-4-5", "disabled", nil),
+    ]
+
+    /// Each listed model is asked only for what it accepts; anything else fails with 400.
+    @Test(arguments: Self.listed)
+    func listedModelsGetWhatTheyAccept(_ model: String, _ thinking: String?, _ effort: String?) async throws {
+        let models = ClaudeModelStore.sample()
+        await models.load()
+        StubURLProtocol.respond = { _ in Self.streaming("Hello.") }
+        _ = try await makePolisher(model: model, models: models).polish(
+            PolishRequest(transcript: "hello", mode: .standard))
+
+        let json = try sentBody()
+        #expect(json["model"] as? String == model)
+        #expect((json["thinking"] as? [String: Any])?["type"] as? String == thinking)
+        #expect((json["output_config"] as? [String: Any])?["effort"] as? String == effort)
+    }
+
+    @Test func writingKeepsTheThinkingOfALargerModel() async throws {
+        let models = ClaudeModelStore.sample()
+        await models.load()
+        StubURLProtocol.respond = { _ in Self.streaming(#"{"action":"new_text","text":"Hi Anna."}"#) }
+        var mode = Mode.email
+        mode.writingModel = "claude-sonnet-5-5"
+        _ = try await makePolisher(models: models).polish(
+            PolishRequest(transcript: "write Anna", mode: mode, fromInstruction: true))
+
+        let json = try sentBody()
+        #expect(json["thinking"] == nil)
+        #expect((json["output_config"] as? [String: Any])?["effort"] as? String == "medium")
+    }
+
+    @Test func twoModesUseTwoModels() async throws {
+        StubURLProtocol.respond = { _ in Self.streaming("Hello.") }
+        let polisher = makePolisher()
+        var email = Mode.email
+        email.cleanupModel = "claude-sonnet-5-5"
+
+        let first = try await polisher.polish(PolishRequest(transcript: "hello", mode: email))
+        #expect(try sentBody()["model"] as? String == "claude-sonnet-5-5")
+        let second = try await polisher.polish(PolishRequest(transcript: "hello", mode: .message))
+        #expect(try sentBody()["model"] as? String == "claude-haiku-5-5")
+        #expect([first.model, second.model] == ["claude-sonnet-5-5", "claude-haiku-5-5"])
+    }
+
+    @Test func theDefaultModelTakesThePlaceOfOneThatIsNotFound() async throws {
+        // The stub sees the body as a stream, so it answers by the order of the requests.
+        let count = Counter()
+        StubURLProtocol.respond = { _ in
+            count.next() == 1 ? .init(status: 404, body: Data("{}".utf8)) : Self.streaming("Hello.")
+        }
+        let polisher = makePolisher(model: "claude-gone", models: .sample())
+
+        let first = try await polisher.polish(PolishRequest(transcript: "hello", mode: .standard))
+        #expect(first.model == CleanupSettings.defaultModel)
+        #expect(first.missingModel == "claude-gone")
+        #expect(first.missingModelNotice?.contains("claude-gone") == true)
+        #expect(count.value == 2)
+
+        // Not asked for again.
+        let second = try await polisher.polish(PolishRequest(transcript: "hello", mode: .standard))
+        #expect(second.missingModel == "claude-gone")
+        #expect(count.value == 3)
+    }
+
+    @Test func theTestInSettingsDoesNotHideAMissingModel() async {
+        StubURLProtocol.respond = { _ in .init(status: 404, body: Data("{}".utf8)) }
+        #expect(
+            await makePolisher(model: "claude-gone").check() == PolisherError.modelNotFound.errorDescription)
+    }
+
+    private final class Counter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var count = 0
+        var value: Int { lock.withLock { count } }
+        func next() -> Int {
+            lock.withLock {
+                count += 1
+                return count
+            }
+        }
     }
 
     @Test(arguments: [
@@ -181,6 +276,11 @@ struct ClaudePolisherTests {
         let cleanup = PolishRequest(transcript: "hi", mode: mode)
         let reply = PolishRequest(transcript: "say yes", mode: mode, context: context)
         #expect(ClaudePolisher.model(for: cleanup, cleanupModel: "small", writingModel: "large") == "small")
+        #expect(ClaudePolisher.model(for: reply, cleanupModel: "small", writingModel: "large") == "large")
+
+        mode.cleanupModel = " tidy "
+        let ownCleanup = PolishRequest(transcript: "hi", mode: mode)
+        #expect(ClaudePolisher.model(for: ownCleanup, cleanupModel: "small", writingModel: "large") == "tidy")
         #expect(ClaudePolisher.model(for: reply, cleanupModel: "small", writingModel: "large") == "large")
 
         mode.writingModel = " own "

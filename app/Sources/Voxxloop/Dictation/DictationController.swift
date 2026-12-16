@@ -434,7 +434,9 @@ final class DictationController {
         let polisher = polisher
         do {
             // Nobody waits for the text at the cursor, so it may take as long as writing.
-            let polished = try await Deadline.run(within: writeTimeout) { try await polisher.polish(request) }
+            let polished = try await Deadline.run(within: timeout(in: mode, writing: true)) {
+                try await polisher.polish(request)
+            }
             guard PolishGuard.accepts(polished.text, for: transcript, hasStyle: mode.hasStyle) else {
                 result.notice = String(
                     localized: "Cleanup came back much longer than what you said. The text is unedited.")
@@ -442,6 +444,7 @@ final class DictationController {
             }
             result.text = polished.text
             result.cleanupModel = polished.model
+            result.notice = polished.missingModelNotice
         } catch {
             let reason = error is Deadline.Exceeded ? .timedOut : error as? PolisherError ?? .unusableResponse
             result.notice = reason.errorDescription
@@ -581,7 +584,7 @@ final class DictationController {
         Log.dictation.info("State: \(writing ? "writing" : "polishing", privacy: .public)")
         let polisher = polisher
         do {
-            let result = try await Deadline.run(within: writing ? writeTimeout : polishTimeout) {
+            let result = try await Deadline.run(within: timeout(in: mode, writing: writing)) {
                 try await polisher.polish(request)
             }
             // A reply is meant to be longer than what was said.
@@ -593,6 +596,7 @@ final class DictationController {
                 return unchanged
             }
             cleanupApplied = true
+            if let sentence = result.missingModelNotice { mentionOnce(sentence) }
             return result
         } catch {
             // Cancelled with Escape meanwhile: nothing is inserted, so nothing to explain.
@@ -611,6 +615,13 @@ final class DictationController {
             notice = reason.errorDescription
             return unchanged
         }
+    }
+
+    /// How long cleanup or writing may take: the mode's own time, and for writing never
+    /// less than the usual one.
+    private func timeout(in mode: Mode, writing: Bool) -> Duration {
+        let own = mode.cleanupTimeout.map { Duration.seconds($0) }
+        return writing ? max(writeTimeout, own ?? .zero) : own ?? polishTimeout
     }
 
     /// Says why the text is as it was said. A download ends by itself, so it is said

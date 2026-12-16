@@ -7,13 +7,14 @@ struct CleanupSettingsTab: View {
     let apiKeys: any APIKeyStore
     let polisher: ClaudePolisher
     let models: CleanupModelStore
+    let claudeModels: ClaudeModelStore
     let context: ContextSettings
 
     var body: some View {
         GlassForm {
             CleanupBackendSection(cleanup: cleanup)
             LocalCleanupSection(models: models)
-            ClaudeSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher)
+            ClaudeSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher, models: claudeModels)
             ContextSection(context: context)
         }
         .settingsPage()

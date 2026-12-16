@@ -456,6 +456,36 @@ struct DictationControllerTests {
         #expect(controller.notice == PolisherError.timedOut.errorDescription)
     }
 
+    @Test func aModeCanGiveCleanupMoreTime() async {
+        let inserter = FakeTextInserter()
+        var mode = Mode.standard
+        mode.cleanupTimeout = 6
+        let controller = await makeController(
+            inserter: inserter, modeResolver: FakeModeResolver(mode: mode),
+            polisher: FakePolisher(delay: .milliseconds(100)), polishTimeout: .milliseconds(10))
+
+        await controller.start()
+        await controller.stop()
+
+        #expect(inserter.inserted == ["Hello, world."])
+        #expect(controller.notice == nil)
+    }
+
+    @Test func aMissingModelIsMentionedOnce() async {
+        let polisher = FakePolisher()
+        polisher.missingModel = "claude-gone"
+        let controller = await makeController(polisher: polisher)
+
+        await controller.start()
+        await controller.stop()
+        #expect(controller.notice?.contains("claude-gone") == true)
+        #expect(controller.lastText == "Hello, world.")
+
+        await controller.start()
+        await controller.stop()
+        #expect(controller.notice == nil)
+    }
+
     @Test func failedCleanupFallsBackWithTheReason() async {
         let inserter = FakeTextInserter()
         let polisher = FakePolisher(result: .failure(PolisherError.invalidAPIKey))

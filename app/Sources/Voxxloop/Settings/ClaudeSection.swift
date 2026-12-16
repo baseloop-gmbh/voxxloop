@@ -5,13 +5,14 @@ struct ClaudeSection: View {
     let cleanup: CleanupSettings
     let apiKeys: any APIKeyStore
     let polisher: ClaudePolisher
+    let models: ClaudeModelStore
 
     @State private var storedKey: String?
     @State private var draft = ""
     @State private var keyError: String?
     @State private var checkResult: CheckResult?
 
-    /// The width of the fields for the key and the models, which stand in one column.
+    /// The width of the field for the key with its button.
     private static let fieldWidth: CGFloat = 250
 
     private enum CheckResult: Equatable {
@@ -51,22 +52,12 @@ struct ClaudeSection: View {
                 }
             }
 
-            LabeledContent("Model") {
-                TextField("Model", text: $cleanup.model, prompt: Text(verbatim: CleanupSettings.defaultModel))
-                    .labelsHidden()
-                    .monospaced()
-                    .glassField()
-                    .frame(width: Self.fieldWidth)
-            }
-            LabeledContent("Model for writing") {
-                TextField(
-                    "Model for writing", text: $cleanup.writingModel,
-                    prompt: Text(verbatim: CleanupSettings.defaultModel)
-                )
-                .labelsHidden()
-                .monospaced()
-                .glassField()
-                .frame(width: Self.fieldWidth)
+            ClaudeModelPicker("Model", selection: $cleanup.model, models: models)
+            ClaudeModelPicker("Model for writing", selection: $cleanup.writingModel, models: models)
+            if models.hasFailed {
+                Text("The list of models could not be loaded. Choose Other… to enter a model ID.")
+                    .foregroundStyle(GlassColor.secondaryText)
+                    .glassRow()
             }
 
             if storedKey != nil {
@@ -93,7 +84,7 @@ struct ClaudeSection: View {
             Text("Claude")
         } footer: {
             Text(
-                "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Writing can use a larger model; a mode can name its own. The key is stored in your Keychain."
+                "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Writing can use a larger model; a mode can name its own for both. The key is stored in your Keychain."
             )
             .settingsFooter()
         }
@@ -122,6 +113,7 @@ struct ClaudeSection: View {
             draft = ""
             keyError = nil
             checkResult = nil
+            Task { await models.load() }
         } catch {
             keyError = error.localizedDescription
         }
@@ -130,6 +122,7 @@ struct ClaudeSection: View {
     private func removeKey() {
         do {
             try apiKeys.delete()
+            models.clear()
             storedKey = nil
             keyError = nil
             checkResult = nil

@@ -6,7 +6,6 @@ criteria. Order and scope may change.
 ## Now
 
 - [ ] Support the macOS 27.3 permission model (#2)
-- [ ] Model selection for cleanup (#13)
 
 ## Next
 

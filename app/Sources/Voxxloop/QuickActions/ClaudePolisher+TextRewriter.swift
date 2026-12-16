@@ -9,11 +9,13 @@ extension ClaudePolisher: TextRewriter {
         let model = await MainActor.run {
             Self.model(for: rewriteRequest.action, writingModel: settings.effectiveWritingModel)
         }
+        let capabilities = await models?.model(id: model)?.capabilities
         let request = try Self.request(
             key: key,
             model: model,
             system: QuickActionPrompt.system(for: rewriteRequest),
-            user: QuickActionPrompt.user(for: rewriteRequest)
+            user: QuickActionPrompt.user(for: rewriteRequest),
+            capabilities: capabilities
         )
         let text = QuickActionPrompt.clean(
             try await complete(request, timing: ("quick action first token", "quick action complete")))

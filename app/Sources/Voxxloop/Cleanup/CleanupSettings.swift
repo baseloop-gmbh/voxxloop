@@ -8,7 +8,7 @@ import Observation
 final class CleanupSettings {
     /// The default model for cleanup and writing (SPEC section 5). The only place a model
     /// ID is written.
-    static let defaultModel = "claude-haiku-5-5"
+    nonisolated static let defaultModel = "claude-haiku-5-5"
 
     private static let enabledKey = "cleanupEnabled"
     private static let modelKey = "cleanupModel"

@@ -4,6 +4,7 @@ import SwiftUI
 struct ModeDetailView: View {
     @Binding var mode: Mode
     let cleanup: CleanupSettings
+    let claudeModels: ClaudeModelStore
 
     /// The backend that cleans up in this mode, with "local only" applied; `nil` if
     /// that leaves none.
@@ -99,9 +100,34 @@ struct ModeDetailView: View {
                 .settingsFooter()
             }
 
+            if mode.polish, backend != nil {
+                GlassSection {
+                    if !staysOnThisMac {
+                        ClaudeModelPicker(
+                            "Model", selection: $mode.cleanupModel, models: claudeModels,
+                            emptyTitle: "As in Cleanup settings")
+                    }
+                    GlassPicker("Wait at most", selection: $mode.cleanupTimeout) {
+                        Text("4 seconds (default)").tag(Int?.none)
+                        Divider()
+                        ForEach(Mode.timeouts, id: \.self) { seconds in
+                            Text("\(seconds) seconds").tag(Int?.some(seconds))
+                        }
+                    }
+                } footer: {
+                    Text(
+                        "If cleanup takes longer, your text is inserted as recognised. Larger models need more time. Writing always gets at least 15 seconds."
+                    )
+                    .settingsFooter()
+                }
+            }
+
             GlassSection {
-                GlassTextRow("Model for writing", text: $mode.writingModel, prompt: Text("As in Cleanup settings"))
-                    .disabled(staysOnThisMac)
+                ClaudeModelPicker(
+                    "Model for writing", selection: $mode.writingModel, models: claudeModels,
+                    emptyTitle: "As in Cleanup settings"
+                )
+                .disabled(staysOnThisMac)
             } header: {
                 Text("Writing")
             } footer: {
@@ -110,7 +136,7 @@ struct ModeDetailView: View {
                         .settingsFooter()
                 } else {
                     Text(
-                        "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails. Empty uses the model from the Cleanup settings."
+                        "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails."
                     )
                     .settingsFooter()
                 }

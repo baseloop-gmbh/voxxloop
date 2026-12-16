@@ -113,6 +113,8 @@ struct ModeTests {
             #"[{"id":"default","name":"Default","bundleIDs":[],"insertion":"paste","polish":true,"instructions":"Tidy.","contextUse":"instruction"}]"#
         let modes = try JSONDecoder().decode([Mode].self, from: Data(old.utf8))
         #expect(modes.first?.cleanupBackend == nil)
+        #expect(modes.first?.cleanupModel == "")
+        #expect(modes.first?.cleanupTimeout == nil)
         #expect(Mode.builtIn.allSatisfy { $0.cleanupBackend == nil })
     }
 
@@ -141,5 +143,16 @@ struct ModeTests {
         store.update(email)
 
         #expect(ModeStore(file: JSONFile(url: url)).mode(id: Mode.email.id)?.style == "Viele Grüße, Lars")
+    }
+
+    @Test func theModelAndTheTimeForCleanupAreSaved() throws {
+        var mode = Mode.email
+        mode.cleanupModel = "claude-sonnet-5-5"
+        mode.cleanupTimeout = 10
+        #expect(try JSONDecoder().decode(Mode.self, from: JSONEncoder().encode(mode)) == mode)
+
+        // A time that is no choice, from an edited file.
+        mode.cleanupTimeout = 7
+        #expect(try JSONDecoder().decode(Mode.self, from: JSONEncoder().encode(mode)).cleanupTimeout == nil)
     }
 }

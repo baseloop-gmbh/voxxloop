@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ (being retired)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (wird eingestellt)"
+          }
+        }
+      }
+    },
+    "%@ (default)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (Standard)"
+          }
+        }
+      }
+    },
+    "%lld seconds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Sekunden"
+          }
+        }
+      }
+    },
+    "4 seconds (default)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 Sekunden (Standard)"
+          }
+        }
+      }
+    },
     "About voxxloop": {
       "localizations": {
         "de": {
@@ -351,6 +391,16 @@
         }
       }
     },
+    "If cleanup takes longer, your text is inserted as recognised. Larger models need more time. Writing always gets at least 15 seconds.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dauert die Bereinigung länger, wird dein Text wie erkannt eingefügt. Größere Modelle brauchen mehr Zeit. Das Schreiben bekommt immer mindestens 15 Sekunden."
+          }
+        }
+      }
+    },
     "In Keyboard settings, set the 🌐 key to do nothing, or macOS reacts to it as well.": {
       "localizations": {
         "de": {
@@ -491,6 +541,16 @@
         }
       }
     },
+    "Model ID": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell-ID"
+          }
+        }
+      }
+    },
     "More": {
       "localizations": {
         "de": {
@@ -597,6 +657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen öffnen …"
+          }
+        }
+      }
+    },
+    "Other…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderes …"
           }
         }
       }
@@ -921,12 +991,32 @@
         }
       }
     },
+    "The list of models could not be loaded. Choose Other… to enter a model ID.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Liste der Modelle konnte nicht geladen werden. Wähle „Anderes …“, um eine Modell-ID einzugeben."
+          }
+        }
+      }
+    },
     "The microphone could not be started.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das Mikrofon konnte nicht gestartet werden."
+          }
+        }
+      }
+    },
+    "The model “%@” is not available, so the default model was used. Check it in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell „%@“ ist nicht verfügbar, deshalb wurde das Standardmodell verwendet. Prüfe es in den Einstellungen."
           }
         }
       }
@@ -1510,6 +1600,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "voxxloop wurde beendet, bevor das transkribiert war."
+          }
+        }
+      }
+    },
+    "Wait at most": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höchstens warten"
           }
         }
       }
@@ -3594,12 +3694,12 @@
         }
       }
     },
-    "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Writing can use a larger model; a mode can name its own. The key is stored in your Keychain.": {
+    "With Claude, the transcript is sent to the Anthropic API and billed to your API key. Writing can use a larger model; a mode can name its own for both. The key is stored in your Keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Claude wird das Transkript an die Anthropic API gesendet und über deinen API-Schlüssel abgerechnet. Zum Schreiben kann ein größeres Modell dienen; ein Modus kann ein eigenes nennen. Der Schlüssel liegt in deinem Schlüsselbund."
+            "value": "Mit Claude wird das Transkript an die Anthropic API gesendet und über deinen API-Schlüssel abgerechnet. Zum Schreiben kann ein größeres Modell dienen; ein Modus kann für beides ein eigenes nennen. Der Schlüssel liegt in deinem Schlüsselbund."
           }
         }
       }
@@ -3684,12 +3784,12 @@
         }
       }
     },
-    "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails. Empty uses the model from the Cleanup settings.": {
+    "For replies, rewrites and texts written from an instruction in this mode, for example a larger model for emails.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für Antworten, Umformulierungen und Texte aus einer Anweisung in diesem Modus, zum Beispiel ein größeres Modell für E-Mails. Leer verwendet das Modell aus den Bereinigungseinstellungen."
+            "value": "Für Antworten, Umformulierungen und Texte aus einer Anweisung in diesem Modus, zum Beispiel ein größeres Modell für E-Mails."
           }
         }
       }

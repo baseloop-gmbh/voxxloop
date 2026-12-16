@@ -62,6 +62,7 @@ struct SettingsSnapshotTests {
                         cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
                         polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()),
                         cleanupModels: CleanupModelStore(model: nil, directory: URL.temporaryDirectory),
+                        claudeModels: .sample(),
                         context: ContextSettings(defaults: defaults), history: history,
                         reprocessor: reprocessor, player: RecordingPlayer(), tab: shown))
             case .general:
@@ -72,18 +73,25 @@ struct SettingsSnapshotTests {
                         sounds: DictationSounds(defaults: defaults), updater: AppUpdater()))
             case .modes:
                 view = AnyView(
-                    ModesSettingsTab(store: ModeStore(file: nil), cleanup: CleanupSettings(defaults: defaults)))
+                    ModesSettingsTab(
+                        store: ModeStore(file: nil), cleanup: CleanupSettings(defaults: defaults),
+                        claudeModels: .sample()))
             case .quickActions:
                 // The actions that ship with the app, as a new user sees them.
-                view = AnyView(QuickActionsSettingsTab(store: QuickActionStore(file: nil)))
+                view = AnyView(QuickActionsSettingsTab(store: QuickActionStore(file: nil), claudeModels: .sample()))
             case .emailMode:
                 view = AnyView(
-                    ModeDetailView(mode: .constant(.email), cleanup: CleanupSettings(defaults: defaults)).frame(
-                        width: 480, height: 1300))
+                    ModeDetailView(
+                        mode: .constant(.email), cleanup: CleanupSettings(defaults: defaults), claudeModels: .sample()
+                    )
+                    .frame(width: 480, height: 1450))
             case .agentMode:
                 view = AnyView(
-                    ModeDetailView(mode: .constant(.agentPrompt), cleanup: CleanupSettings(defaults: defaults)).frame(
-                        width: 480, height: 700))
+                    ModeDetailView(
+                        mode: .constant(.agentPrompt), cleanup: CleanupSettings(defaults: defaults),
+                        claudeModels: .sample()
+                    )
+                    .frame(width: 480, height: 850))
             case .vocabulary:
                 let store = VocabularyStore(file: nil)
                 store.vocabulary.replacements = [Replacement(spoken: "voks loop", written: "voxxloop")]
@@ -93,7 +101,8 @@ struct SettingsSnapshotTests {
                     CleanupSettingsTab(
                         cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
                         polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()),
-                        models: Self.cleanupModels, context: ContextSettings(defaults: defaults)))
+                        models: Self.cleanupModels, claudeModels: .sample(),
+                        context: ContextSettings(defaults: defaults)))
             case .cleanupSections:
                 // The whole page, which scrolls in the window.
                 view = AnyView(
@@ -102,7 +111,8 @@ struct SettingsSnapshotTests {
                         LocalCleanupSection(models: Self.cleanupModels)
                         ClaudeSection(
                             cleanup: CleanupSettings(defaults: defaults), apiKeys: FakeAPIKeyStore(),
-                            polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()))
+                            polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: CleanupSettings()),
+                            models: .sample())
                         ContextSection(context: ContextSettings(defaults: defaults))
                     }
                     .frame(width: SettingsPage.width, height: 1_000))
@@ -116,8 +126,9 @@ struct SettingsSnapshotTests {
                         controller: controller, permissions: PermissionMonitor(), hotkey: HotkeyMonitor(),
                         cleanup: cleanup, apiKeys: FakeAPIKeyStore(),
                         polisher: ClaudePolisher(keyStore: FakeAPIKeyStore(), settings: cleanup),
-                        cleanupModels: Self.cleanupModels, history: DictationHistory(defaults: defaults, log: nil),
-                        loginItem: LoginItem(), onFinish: {}, step: .cleanup))
+                        cleanupModels: Self.cleanupModels, claudeModels: .sample(),
+                        history: DictationHistory(defaults: defaults, log: nil), loginItem: LoginItem(), onFinish: {},
+                        step: .cleanup))
             case .speechModel:
                 let models = SpeechModelSettings(defaults: defaults, storageDirectory: URL.temporaryDirectory)
                 view = AnyView(SpeechModelSettingsTab(models: models, controller: controller))

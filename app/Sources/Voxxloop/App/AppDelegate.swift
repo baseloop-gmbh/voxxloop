@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let loginItem = LoginItem()
     let apiKeys = KeychainAPIKeyStore()
     let cleanupModels = CleanupModelStore()
+    /// The Claude models to choose from.
+    let claudeModels: ClaudeModelStore
     /// Cleanup with the API; the settings test the key and the model with it.
     let claudePolisher: ClaudePolisher
     /// What the dictation and the quick actions talk to: picks the backend per request.
@@ -42,7 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlay: OverlayPresenter?
 
     override init() {
-        claudePolisher = ClaudePolisher(keyStore: apiKeys, settings: cleanup)
+        claudeModels = ClaudeModelStore(keyStore: apiKeys, settings: cleanup)
+        claudePolisher = ClaudePolisher(keyStore: apiKeys, settings: cleanup, models: claudeModels)
         // Cleans up and runs quick actions with one loaded model.
         let localPolisher = MLXPolisher(store: cleanupModels)
         polisher = PolisherRouter(
@@ -202,7 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     OnboardingView(
                         controller: controller, permissions: permissions, hotkey: hotkey, cleanup: cleanup,
                         apiKeys: apiKeys, polisher: claudePolisher, cleanupModels: cleanupModels,
-                        history: history, loginItem: loginItem, onFinish: finish)
+                        claudeModels: claudeModels, history: history, loginItem: loginItem, onFinish: finish)
                 },
                 onFinish: { [general] in general.hasCompletedOnboarding = true }
             )

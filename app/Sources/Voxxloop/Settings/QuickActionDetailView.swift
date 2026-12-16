@@ -5,6 +5,7 @@ import SwiftUI
 /// default, a shortcut of its own, where the result goes, and the instruction for the model.
 struct QuickActionDetailView: View {
     @Binding var action: QuickAction
+    let claudeModels: ClaudeModelStore
     /// Says where quick actions run; `nil` shows the action as Claude runs it.
     var cleanup: CleanupSettings?
     /// The other actions, whose shortcuts this one cannot take.
@@ -46,9 +47,11 @@ struct QuickActionDetailView: View {
                     Text("Directly").tag(QuickActionApply.directly)
                     Text("Preview first").tag(QuickActionApply.preview)
                 }
-                GlassTextRow("Model", text: $action.model, prompt: Text("As in Cleanup settings"))
-                    // A model ID of Claude's; the model on this Mac is the one there is.
-                    .disabled(backend != .claude)
+                ClaudeModelPicker(
+                    "Model", selection: $action.model, models: claudeModels, emptyTitle: "As in Cleanup settings"
+                )
+                // The model on this Mac is the one there is.
+                .disabled(backend != .claude)
             } footer: {
                 Text(
                     "The default action runs when the quick action key is pressed and let go. With Preview first, nothing in the app changes until you click Apply."

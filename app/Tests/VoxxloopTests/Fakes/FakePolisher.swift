@@ -8,6 +8,8 @@ final class FakePolisher: Polisher {
     var usesContext = true
     /// The model the results name.
     var model: String?
+    /// The chosen model the results say was not found.
+    var missingModel: String?
     private let result: Result<String, any Error>
     private let delay: Duration
     private let kind: PolishResult.Kind
@@ -45,6 +47,6 @@ final class FakePolisher: Polisher {
         if delay > .zero {
             try await Task.sleep(for: delay)
         }
-        return PolishResult(text: try result.get(), kind: kind, model: model)
+        return PolishResult(text: try result.get(), kind: kind, model: model, missingModel: missingModel)
     }
 }

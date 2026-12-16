@@ -11,6 +11,7 @@ struct OnboardingView: View {
     let apiKeys: any APIKeyStore
     let polisher: ClaudePolisher
     let cleanupModels: CleanupModelStore
+    let claudeModels: ClaudeModelStore
     let history: DictationHistory
     let loginItem: LoginItem
     let onFinish: () -> Void
@@ -169,7 +170,7 @@ struct OnboardingView: View {
                 }
                 switch cleanupChoice.wrappedValue {
                 case .claude:
-                    ClaudeSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher)
+                    ClaudeSection(cleanup: cleanup, apiKeys: apiKeys, polisher: polisher, models: claudeModels)
                 case .localMLX:
                     GlassSection {
                         CleanupModelRow(store: cleanupModels)

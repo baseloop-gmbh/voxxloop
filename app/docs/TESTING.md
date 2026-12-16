@@ -297,3 +297,16 @@ Application Support/voxxloop/Audio.
 | 12.11 | Any entry | … > Delete Dictation…, confirm | Entry and file are gone, also after a restart | |
 | 12.12 | Keep audio on, each microphone you use | Dictate, hold the pointer over the length in the entry | The speech model and the right microphone are named | |
 | 12.13 | Menu > Setup Guide, page History | Switch both on and off; compare with Settings > History | Both show the same; on a new installation both are off | |
+
+## 13. Choosing a Claude model (#13)
+
+An API key is saved and Local only is off, unless a line says otherwise.
+
+| # | Situation | Do | Expected | Result |
+|---|---|---|---|---|
+| 13.1 | Settings > Cleanup, Claude | Open the menu next to Model | The models of your key with their names, Claude Haiku 5.5 (default) chosen, Other… at the end | |
+| 13.2 | Settings > Modes > Email: Model set to Claude Sonnet 5.5, Wait at most 10 seconds; Message as in Cleanup settings | Dictate with fillers into Mail, then into Teams; open History | Both texts are cleaned up; the entries name two different models | |
+| 13.3 | Model > Other… | Type `claude-gone`, then dictate twice | The text is cleaned up both times; the overlay says once that the model is not available; History names the default model | |
+| 13.4 | As 13.3 | Press Test next to the key | It says the model was not found. Choose the default again afterwards | |
+| 13.5 | Wi-Fi off, voxxloop restarted | Open Settings > Cleanup | The menu still lists the models; a line says the list could not be loaded | |
+| 13.6 | Local only on, voxxloop restarted, `nettop -p voxxloop` running | Open Settings > Cleanup and a mode | No connection to the API | |

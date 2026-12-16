@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 /// on the left, the selected action on the right.
 struct QuickActionsSettingsTab: View {
     let store: QuickActionStore
+    let claudeModels: ClaudeModelStore
     var cleanup: CleanupSettings?
 
     @State private var selection: QuickAction.ID?
@@ -13,8 +14,9 @@ struct QuickActionsSettingsTab: View {
     /// A sentence about a file that could not be imported or exported.
     @State private var fileError: String?
 
-    init(store: QuickActionStore, cleanup: CleanupSettings? = nil) {
+    init(store: QuickActionStore, claudeModels: ClaudeModelStore, cleanup: CleanupSettings? = nil) {
         self.store = store
+        self.claudeModels = claudeModels
         self.cleanup = cleanup
         _selection = State(initialValue: store.defaultAction?.id)
     }
@@ -126,6 +128,7 @@ struct QuickActionsSettingsTab: View {
         if let action = selectedAction {
             QuickActionDetailView(
                 action: binding(for: action),
+                claudeModels: claudeModels,
                 cleanup: cleanup,
                 others: store.actions.filter { $0.id != action.id },
                 isDefault: action.id == store.defaultAction?.id,

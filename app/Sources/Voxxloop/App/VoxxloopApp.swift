@@ -42,6 +42,7 @@ struct VoxxloopApp: App {
                 apiKeys: appDelegate.apiKeys,
                 polisher: appDelegate.claudePolisher,
                 cleanupModels: appDelegate.cleanupModels,
+                claudeModels: appDelegate.claudeModels,
                 context: appDelegate.contextSettings,
                 history: appDelegate.history,
                 reprocessor: appDelegate.reprocessor,

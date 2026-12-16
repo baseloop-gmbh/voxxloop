@@ -13,11 +13,18 @@ final class ClaudePolisher: Polisher {
 
     let keyStore: any APIKeyStore
     let settings: CleanupSettings
+    /// What the listed models accept; without it a model is asked in the way every current
+    /// one accepts.
+    let models: ClaudeModelStore?
     private let session: URLSession
 
-    init(keyStore: any APIKeyStore, settings: CleanupSettings, session: URLSession = .shared) {
+    init(
+        keyStore: any APIKeyStore, settings: CleanupSettings, models: ClaudeModelStore? = nil,
+        session: URLSession = .shared
+    ) {
         self.keyStore = keyStore
         self.settings = settings
+        self.models = models
         self.session = session
     }
 
@@ -36,20 +43,41 @@ final class ClaudePolisher: Polisher {
     /// Nothing to load: the model is on the other end of the request.
     func prepare(for mode: Mode) async {}
 
-    func polish(_ polishRequest: PolishRequest) async throws -> PolishResult {
-        guard let key = keyStore.read() else { throw PolisherError.noAPIKey }
-        let model = await MainActor.run {
-            Self.model(
-                for: polishRequest, cleanupModel: settings.effectiveModel,
-                writingModel: settings.effectiveWritingModel)
+    /// Uses the model chosen for the mode. If the API does not find it, the default model
+    /// takes its place and the result says so.
+    func polish(_ request: PolishRequest) async throws -> PolishResult {
+        let model = await model(for: request)
+        guard model != CleanupSettings.defaultModel else { return try await polish(request, with: model) }
+        if await models?.isMissing(model) != true {
+            do {
+                return try await polish(request, with: model)
+            } catch PolisherError.modelNotFound {
+                Log.cleanup.error("The chosen model was not found, using the default")
+            }
         }
+        var result = try await polish(request, with: CleanupSettings.defaultModel)
+        await models?.markMissing(model)
+        result.missingModel = model
+        return result
+    }
+
+    @MainActor private func model(for request: PolishRequest) -> String {
+        Self.model(
+            for: request, cleanupModel: settings.effectiveModel, writingModel: settings.effectiveWritingModel)
+    }
+
+    private func polish(_ polishRequest: PolishRequest, with model: String) async throws -> PolishResult {
+        guard let key = keyStore.read() else { throw PolisherError.noAPIKey }
+        let capabilities = await models?.model(id: model)?.capabilities
         let request = try Self.request(
             key: key,
             model: model,
             system: CleanupPrompt.system(for: polishRequest),
             user: CleanupPrompt.user(for: polishRequest),
             effort: polishRequest.isWriting ? "medium" : "low",
-            structured: polishRequest.isWriting
+            structured: polishRequest.isWriting,
+            capabilities: capabilities,
+            avoidsThinking: !polishRequest.isWriting
         )
 
         let text = try await complete(request)
@@ -116,10 +144,12 @@ final class ClaudePolisher: Polisher {
     }
 
     /// Sends a short sample to check the key and the model, for the Settings window.
-    /// Returns `nil` if it worked, otherwise a sentence for the user.
+    /// Returns `nil` if it worked, otherwise a sentence for the user. No other model takes
+    /// the place of one that is not found.
     func check() async -> String? {
         do {
-            _ = try await polish(PolishRequest(transcript: "um so this is a test", mode: .standard))
+            let request = PolishRequest(transcript: "um so this is a test", mode: .standard)
+            _ = try await polish(request, with: model(for: request))
             return nil
         } catch {
             return (error as? PolisherError)?.errorDescription ?? PolisherError.unusableResponse.errorDescription
@@ -128,12 +158,12 @@ final class ClaudePolisher: Polisher {
 
     // MARK: Request
 
-    /// Cleanup uses the cleanup model. Writing uses the mode's writing model, or the
-    /// writing model from the settings.
+    /// The mode's own model for cleanup or for writing, or the one from the settings.
     static func model(for request: PolishRequest, cleanupModel: String, writingModel: String) -> String {
-        guard request.isWriting else { return cleanupModel }
-        let own = request.mode.writingModel.trimmingCharacters(in: .whitespacesAndNewlines)
-        return own.isEmpty ? writingModel : own
+        let own = request.isWriting ? request.mode.writingModel : request.mode.cleanupModel
+        let trimmed = own.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty else { return trimmed }
+        return request.isWriting ? writingModel : cleanupModel
     }
 
     private struct Body: Encodable {
@@ -143,7 +173,7 @@ final class ClaudePolisher: Polisher {
         }
 
         struct OutputConfig: Encodable {
-            let effort: String
+            let effort: String?
             /// Structured output, for writing from context.
             let format: WrittenResult.Format?
         }
@@ -157,7 +187,7 @@ final class ClaudePolisher: Polisher {
         let stream: Bool
         let system: String
         let messages: [Message]
-        let outputConfig: OutputConfig
+        let outputConfig: OutputConfig?
         let thinking: Thinking?
 
         enum CodingKeys: String, CodingKey {
@@ -170,8 +200,12 @@ final class ClaudePolisher: Polisher {
     /// - Parameter effort: `low` for cleanup, where the user is waiting; `medium` for
     ///   writing a reply from context, where the result is worth a little more time.
     /// - Parameter structured: Ask for a `WrittenResult` JSON object instead of plain text.
+    /// - Parameter capabilities: What the model accepts, if it is known; a request with a
+    ///   setting the model does not have fails.
+    /// - Parameter avoidsThinking: Switch thinking off wherever the model allows it.
     static func request(
-        key: String, model: String, system: String, user: String, effort: String = "low", structured: Bool = false
+        key: String, model: String, system: String, user: String, effort: String = "low", structured: Bool = false,
+        capabilities: ClaudeModel.Capabilities? = nil, avoidsThinking: Bool = false
     ) throws -> URLRequest {
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
@@ -180,6 +214,8 @@ final class ClaudePolisher: Polisher {
         request.setValue(key, forHTTPHeaderField: "x-api-key")
         request.setValue(apiVersion, forHTTPHeaderField: "anthropic-version")
 
+        let accepted = capabilities.map { $0.efforts.contains(effort) } ?? true
+        let format = structured ? WrittenResult.format : nil
         let body = Body(
             model: model,
             // A 10-minute dictation is a few thousand tokens; the cleaned text is no longer.
@@ -187,18 +223,20 @@ final class ClaudePolisher: Polisher {
             stream: true,
             system: system,
             messages: [.init(role: "user", content: user)],
-            outputConfig: .init(effort: effort, format: structured ? WrittenResult.format : nil),
-            thinking: thinkingType(for: model).map { .init(type: $0) }
+            outputConfig: accepted || structured ? .init(effort: accepted ? effort : nil, format: format) : nil,
+            thinking: thinkingType(for: model, capabilities: avoidsThinking ? capabilities : nil)
+                .map { .init(type: $0) }
         )
         request.httpBody = try JSONEncoder().encode(body)
         return request
     }
 
-    /// Thinking delays the first token and adds nothing to cleanup. Haiku accepts
-    /// switching it off at low and medium effort; other models may not, so they get the
-    /// default.
-    static func thinkingType(for model: String) -> String? {
-        model.hasPrefix("claude-haiku") ? "disabled" : nil
+    /// Thinking delays the first token and adds nothing to cleanup. The list of models says
+    /// how to switch it off. Without that, only Haiku is known to accept it, at low and
+    /// medium effort, and other models get their default.
+    static func thinkingType(for model: String, capabilities: ClaudeModel.Capabilities? = nil) -> String? {
+        if let capabilities { return capabilities.thinkingOff }
+        return model.hasPrefix("claude-haiku") ? "disabled" : nil
     }
 
     // MARK: Errors

@@ -25,12 +25,21 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
     var style = ""
     /// A text the user wrote in that style, for tone and form only.
     var example = ""
+    /// The Claude model that cleans up in this mode; empty for the one in the Cleanup
+    /// settings.
+    var cleanupModel = ""
+    /// How many seconds cleanup may take in this mode before the transcript is inserted as
+    /// it is; `nil` for the usual time.
+    var cleanupTimeout: Int?
     /// The model for writing in this mode (SPEC section 4, Writing model); empty for the
     /// one in the Cleanup settings.
     var writingModel = ""
     /// The language Claude writes the text in: a language code, or `sameAsInput` for the
     /// language that was spoken.
     var outputLanguage = Mode.sameAsInput
+
+    /// The choices for `cleanupTimeout`.
+    static let timeouts = [6, 8, 10, 15, 20, 30]
 
     static let sameAsInput = "same-as-input"
 
@@ -155,7 +164,7 @@ struct Mode: Codable, Equatable, Hashable, Sendable, Identifiable {
 extension Mode {
     private enum CodingKeys: String, CodingKey {
         case id, name, bundleIDs, websites, insertion, polish, instructions, contextUse, style, example, writingModel
-        case outputLanguage, cleanupBackend
+        case outputLanguage, cleanupBackend, cleanupModel, cleanupTimeout
     }
 
     /// Fields added after the first release are optional, so modes saved by an older
@@ -177,6 +186,9 @@ extension Mode {
         style = try container.decodeIfPresent(String.self, forKey: .style) ?? ""
         example = try container.decodeIfPresent(String.self, forKey: .example) ?? ""
         writingModel = try container.decodeIfPresent(String.self, forKey: .writingModel) ?? ""
+        cleanupModel = try container.decodeIfPresent(String.self, forKey: .cleanupModel) ?? ""
+        cleanupTimeout = try container.decodeIfPresent(Int.self, forKey: .cleanupTimeout)
+            .flatMap { Mode.timeouts.contains($0) ? $0 : nil }
         outputLanguage = try container.decodeIfPresent(String.self, forKey: .outputLanguage) ?? Mode.sameAsInput
         // A backend this version does not know is the backend from the settings.
         cleanupBackend = (try? container.decodeIfPresent(String.self, forKey: .cleanupBackend))

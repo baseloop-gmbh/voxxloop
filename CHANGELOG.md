@@ -15,6 +15,13 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
   Audio…, or automatically after a number of days you choose. The texts stay. With less
   than 5 GB of free disk space no new audio is kept, and voxxloop says so.
 - A single dictation can be deleted from the history.
+- Choose Claude models from a menu instead of typing their ID: it lists the models your API
+  key can use, and "Other…" still takes any ID. A mode can have its own model for cleanup,
+  not only for writing, and can give it more time than 4 seconds (Settings > Modes).
+- If a chosen model no longer exists, the default model cleans up instead and voxxloop says
+  so once.
+- Cleanup with Claude Sonnet 5.5 no longer thinks before it writes, and requests to models
+  without effort levels, such as Claude Haiku 4.5, leave that setting out.
 
 ## 0.11.0 (2026-12-15)
 
