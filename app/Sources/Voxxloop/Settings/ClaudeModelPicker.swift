@@ -32,7 +32,7 @@ struct ClaudeModelPicker: View {
                     Text(emptyTitle).tag("")
                     Divider()
                 }
-                ForEach(options) { model in
+                ForEach(models.choices(chosen: chosen)) { model in
                     Text(verbatim: name(of: model)).tag(model.id)
                 }
                 Divider()
@@ -58,17 +58,6 @@ struct ClaudeModelPicker: View {
                 if !isTyping { selection = new }
             }
         )
-    }
-
-    /// The listed models, and the default and the chosen one if the list lacks them: it may
-    /// not be loaded, and an ID can be typed.
-    private var options: [ClaudeModel] {
-        var options = models.models
-        for id in [CleanupSettings.defaultModel, chosen] where !id.isEmpty && !options.contains(where: { $0.id == id })
-        {
-            options.append(ClaudeModel(id: id, name: id))
-        }
-        return options
     }
 
     private func name(of model: ClaudeModel) -> String {

@@ -51,6 +51,20 @@ final class ClaudeModelStore {
             }
     }
 
+    /// The models to offer: the listed ones without those being retired. The default and the
+    /// chosen one are always there, because the list may not be loaded, an ID can be typed,
+    /// and a chosen model can be retired later.
+    func choices(chosen: String) -> [ClaudeModel] {
+        var choices = models.filter { !$0.isDeprecated }
+        for id in [CleanupSettings.defaultModel, chosen]
+        where !id.isEmpty && !choices.contains(where: { $0.id == id }) {
+            let listed = model(id: id)
+            choices.append(
+                ClaudeModel(id: id, name: listed?.name ?? id, isDeprecated: listed?.isDeprecated ?? false))
+        }
+        return choices
+    }
+
     /// Loads the list, once per launch.
     func loadIfNeeded() async {
         guard !isLoaded else { return }

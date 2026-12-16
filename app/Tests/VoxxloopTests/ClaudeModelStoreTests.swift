@@ -64,6 +64,20 @@ struct ClaudeModelStoreTests {
         #expect(request.value(forHTTPHeaderField: "anthropic-version") == ClaudePolisher.apiVersion)
     }
 
+    @Test func retiringModelsAreNotOffered() async {
+        let store = makeStore()
+        #expect(store.choices(chosen: "").map(\.id) == [CleanupSettings.defaultModel])
+
+        await store.load()
+        let offered = ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"]
+        #expect(store.choices(chosen: "").map(\.id) == offered)
+        // One in use stays visible, with its name.
+        let choices = store.choices(chosen: "claude-haiku-4-5")
+        #expect(choices.map(\.id) == offered + ["claude-haiku-4-5"])
+        #expect(choices.last?.name == "Claude Haiku 4.5")
+        #expect(choices.last?.isDeprecated == true)
+    }
+
     @Test func isLoadedOncePerLaunchAndKept() async {
         let store = makeStore()
         await store.loadIfNeeded()

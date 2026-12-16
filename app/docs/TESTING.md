@@ -304,7 +304,7 @@ An API key is saved and Local only is off, unless a line says otherwise.
 
 | # | Situation | Do | Expected | Result |
 |---|---|---|---|---|
-| 13.1 | Settings > Cleanup, Claude | Open the menu next to Model | The models of your key with their names, Claude Haiku 5.5 (default) chosen, Other… at the end | |
+| 13.1 | Settings > Cleanup, Claude | Open the menu next to Model | The models of your key with their names, Claude Haiku 5.5 (default) chosen, Other… at the end; none that is being retired | |
 | 13.2 | Settings > Modes > Email: Model set to Claude Sonnet 5.5, Wait at most 10 seconds; Message as in Cleanup settings | Dictate with fillers into Mail, then into Teams; open History | Both texts are cleaned up; the entries name two different models | |
 | 13.3 | Model > Other… | Type `claude-gone`, then dictate twice | The text is cleaned up both times; the overlay says once that the model is not available; History names the default model | |
 | 13.4 | As 13.3 | Press Test next to the key | It says the model was not found. Choose the default again afterwards | |
