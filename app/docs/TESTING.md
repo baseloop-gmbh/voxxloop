@@ -340,7 +340,7 @@ rows say nothing about a new installation.
 | # | Situation | Do | Expected | Result |
 |---|---|---|---|---|
 | 15.1 | After a reset | Menu > Allow in the Setup Guide…, then Open System Settings… | The guide opens at "Insert into other apps"; System Settings opens at System & App Protection Override | |
-| 15.2 | Choose Apps, only TextEdit, At Any Time | Look at the guide and at Settings > General | The guide shows a warning and no check mark; General says "Chosen apps only" | |
+| 15.2 | Choose Apps, only TextEdit, Always | Look at the guide and at Settings > General | The guide has a check mark and says that voxxloop inserts into the chosen apps; General says "Chosen apps only" | |
 | 15.3 | As 15.2 | Dictate with ⌥Space into TextEdit, then into Notes and Ghostty | TextEdit: inserted. Notes and Ghostty: macOS may ask at the start of the first dictation; if not allowed, the overlay names the app and ⌘V gives the text | |
 | 15.4 | TextEdit on Ask First | Dictate, and answer the question while speaking; then again with Not Now | Allowed: inserted. Not Now: the text is on the clipboard and the overlay says so | |
 | 15.5 | As 15.2 | Select text in Notes, press the quick action key | "voxxloop may not read text in this app", not "Select some text first" | |

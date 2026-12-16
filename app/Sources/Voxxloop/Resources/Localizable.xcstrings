@@ -4384,66 +4384,6 @@
         }
       }
     },
-    "So far voxxloop can insert only into the apps you chose. For every app, select voxxloop in the list, remove it with – and add it again:": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bisher kann voxxloop nur in die Apps einfügen, die du ausgewählt hast. Für alle Apps wähle voxxloop in der Liste aus, entferne es mit – und füge es neu hinzu:"
-          }
-        }
-      }
-    },
-    "Click + below the list and choose voxxloop in the Applications folder.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klicke unter der Liste auf + und wähle voxxloop im Ordner „Programme“."
-          }
-        }
-      }
-    },
-    "Click “Override System Protections” on the left, not the blue button.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klicke links auf „Schutzfunktionen des Systems umgehen“, nicht auf den blauen Knopf."
-          }
-        }
-      }
-    },
-    "Confirm the warnings. This page notices it by itself.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bestätige die Warnungen. Diese Seite merkt es von selbst."
-          }
-        }
-      }
-    },
-    "macOS shows the same warnings for every app that may control others. voxxloop uses the access to insert text, to read the selection and the text at the cursor, to recognise web pages for your modes and to notice the fn key. While it does, macOS shows an icon in the menu bar.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS zeigt dieselben Warnungen bei jeder App, die andere steuern darf. voxxloop nutzt den Zugriff, um Text einzufügen, die Auswahl und den Text am Cursor zu lesen, Webseiten für deine Modi zu erkennen und die fn-Taste zu bemerken. Währenddessen zeigt macOS ein Symbol in der Menüleiste."
-          }
-        }
-      }
-    },
-    "With “Choose Apps” voxxloop inserts only into the apps you add there. Everywhere else the text is left on the clipboard.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit „Apps“ fügt voxxloop nur in die Apps ein, die du dort hinzufügst. Überall sonst bleibt der Text in der Zwischenablage."
-          }
-        }
-      }
-    },
     "In System Settings: %@": {
       "localizations": {
         "de": {
@@ -4500,6 +4440,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Einrichtung im Menü zeigt, was dort zu tun ist."
+          }
+        }
+      }
+    },
+    "voxxloop can insert text into the apps you chose.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voxxloop kann in die Apps einfügen, die du ausgewählt hast."
+          }
+        }
+      }
+    },
+    "Click + below the list there and choose voxxloop in the Applications folder. macOS then offers two ways:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke dort unter der Liste auf + und wähle voxxloop im Ordner „Programme“. macOS bietet dann zwei Wege an:"
+          }
+        }
+      }
+    },
+    "In every app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In jeder App"
+          }
+        }
+      }
+    },
+    "Click “Override System Protections”, confirm the five warnings with OK and click “Allow System & App Protection Override”. The fn key works right away.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke auf „Schutzfunktionen des Systems umgehen“, bestätige die fünf Warnungen mit OK und klicke auf „Umgehen der Schutzfunktionen für System und Apps erlauben“. Die fn-Taste geht dann sofort."
+          }
+        }
+      }
+    },
+    "Only in apps you choose": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur in ausgewählten Apps"
+          }
+        }
+      }
+    },
+    "Click “Choose Apps”, then + again, add your apps and set them to “Always”. Everywhere else the text is left on the clipboard, and the fn key needs Input Monitoring as well.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke auf „Apps“, dann noch einmal auf +, füge deine Apps hinzu und stelle sie auf „Immer“. Überall sonst bleibt der Text in der Zwischenablage, und die fn-Taste braucht zusätzlich die Eingabeüberwachung."
+          }
+        }
+      }
+    },
+    "macOS shows the same warnings for every app that may control others. voxxloop uses the access only to insert text, to read the selection and the text at the cursor, to recognise web pages for your modes and to notice the fn key. While it does, macOS shows an icon in the menu bar.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS zeigt dieselben Warnungen bei jeder App, die andere steuern darf. voxxloop nutzt den Zugriff nur, um Text einzufügen, die Auswahl und den Text am Cursor zu lesen, Webseiten für deine Modi zu erkennen und die fn-Taste zu bemerken. Währenddessen zeigt macOS ein Symbol in der Menüleiste."
+          }
+        }
+      }
+    },
+    "Everywhere else the text is left on the clipboard. You can add more apps in System Settings: click ⓘ next to voxxloop, then +.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überall sonst bleibt der Text in der Zwischenablage. Weitere Apps fügst du in den Systemeinstellungen hinzu: Klicke neben voxxloop auf ⓘ und dann auf +."
+          }
+        }
+      }
+    },
+    "For every app, remove voxxloop from the list with –, add it again and click “Override System Protections”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für alle Apps entferne voxxloop mit – aus der Liste, füge es neu hinzu und klicke auf „Schutzfunktionen des Systems umgehen“."
           }
         }
       }

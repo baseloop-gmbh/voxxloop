@@ -546,9 +546,9 @@ With Keep audio on, the recording of every dictation is kept next to its history
 
 Each permission screen explains the reason in one sentence and detects when it has been granted without restarting the app.
 
-Since macOS 27.3 the user allows control of other apps either for the whole Mac ("Override System Protections") or for chosen apps, each "Ask First" or "At Any Time". An app without an entitlement from Apple cannot show a prompt: the user adds it by hand. `AXIsProcessTrusted` is true as soon as one app is allowed, so voxxloop uses the check for single apps (`TrustCheck`) and tells three states apart:
+Since macOS 27.3 the user allows control of other apps either for the whole Mac ("Override System Protections") or for chosen apps, each "Ask First" or "Always". An app without an entitlement from Apple cannot show a prompt: the user adds it by hand. `AXIsProcessTrusted` is true as soon as one app is allowed, so voxxloop uses the check for single apps (`TrustCheck`) and tells three states apart. The setup guide shows both ways side by side, with what each costs, and counts either as done:
 
-- **All apps:** everything works. Only this completes the page of the setup guide.
+- **All apps:** everything works.
 - **Chosen apps:** before inserting, the app with the focus is checked. If it is not allowed, the text is left on the clipboard and the overlay names the app, because macOS drops the keystrokes without an error. Keystrokes are posted at the session tap in this state: macOS rejects those posted at the HID tap, also for an allowed app. At the start of a dictation into such an app, macOS is told to ask the user, once per app and launch. The Fn key needs Input Monitoring in this state.
 - **Nothing:** the text is left on the clipboard; the menu leads to the setup guide.
 

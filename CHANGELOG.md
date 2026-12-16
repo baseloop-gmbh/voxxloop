@@ -6,11 +6,11 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 - Setup on macOS 27.3: macOS no longer shows a prompt for controlling other apps, so the
   button in the setup guide did nothing. It now opens the right page in System Settings,
-  and the guide says step by step what to do there.
+  and the guide shows both ways macOS offers, for every app or only for chosen ones, and
+  which warnings to expect.
 - Inserting now also works with "Choose Apps" in System Settings, for the apps you chose.
 - With "Choose Apps", a dictation into an app you did not choose is no
-  longer lost: the text is left on the clipboard and voxxloop says why. The guide no longer
-  calls the setup complete in that case.
+  longer lost: the text is left on the clipboard and voxxloop says why.
 - Settings > General shows whether voxxloop may insert into all apps, only into chosen ones
   or into none, with a button to the page in System Settings.
 - A quick action in an app voxxloop may not read says so, instead of asking you to select
