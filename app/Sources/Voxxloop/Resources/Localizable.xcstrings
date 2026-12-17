@@ -4554,16 +4554,6 @@
         }
       }
     },
-    "AI Agents": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "KI-Agenten"
-          }
-        }
-      }
-    },
     "Let AI agents read the history": {
       "localizations": {
         "de": {
@@ -4604,26 +4594,6 @@
         }
       }
     },
-    "Run it in a terminal once": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einmal in einem Terminal ausführen"
-          }
-        }
-      }
-    },
-    "For the app's MCP configuration file": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für die MCP-Konfigurationsdatei der App"
-          }
-        }
-      }
-    },
     "Claude Desktop and others": {
       "localizations": {
         "de": {
@@ -4640,16 +4610,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude Code"
-          }
-        }
-      }
-    },
-    "Apps on this Mac that support MCP can then list and search your dictations, for example to write a log of your day. They cannot change them and get no audio.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apps auf diesem Mac, die MCP unterstützen, können deine Diktate dann auflisten und durchsuchen, zum Beispiel für ein Protokoll deines Tages. Ändern können sie nichts, und Audio bekommen sie nicht."
           }
         }
       }
@@ -4680,6 +4640,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld von %2$lld"
+          }
+        }
+      }
+    },
+    "MCP": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden"
+          }
+        }
+      }
+    },
+    "Open History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf öffnen"
+          }
+        }
+      }
+    },
+    "The history is off, so no new dictations are added.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Verlauf ist aus, daher kommen keine neuen Diktate dazu."
+          }
+        }
+      }
+    },
+    "Agents can then list and search your dictations, for example to write a log of your day. They cannot change them and get no audio.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenten können deine Diktate dann auflisten und durchsuchen, zum Beispiel für ein Protokoll deines Tages. Ändern können sie nichts, und Audio bekommen sie nicht."
+          }
+        }
+      }
+    },
+    "Needed once per app. Run the command in a terminal, or add the configuration to the app's MCP configuration file and restart it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal pro App nötig. Führe den Befehl in einem Terminal aus, oder füge die Konfiguration in die MCP-Konfigurationsdatei der App ein und starte sie neu."
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswählen …"
+          }
+        }
+      }
+    },
+    "Step-by-step guide": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anleitung Schritt für Schritt"
+          }
+        }
+      }
+    },
+    "Open Website": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webseite öffnen"
           }
         }
       }

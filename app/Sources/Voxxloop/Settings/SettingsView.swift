@@ -85,7 +85,9 @@ struct SettingsView: View {
             SpeechModelSettingsTab(models: speechModels, controller: controller)
         case .history:
             HistorySettingsTab(
-                history: history, modes: modes, reprocessor: reprocessor, player: player, agentAccess: agentAccess)
+                history: history, modes: modes, reprocessor: reprocessor, player: player)
+        case .mcp:
+            MCPSettingsTab(access: agentAccess, history: history, modes: modes) { tab = .history }
         }
     }
 }

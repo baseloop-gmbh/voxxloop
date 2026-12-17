@@ -350,14 +350,17 @@ rows say nothing about a new installation.
 | 15.8 | As 15.2 | Last page of the guide, dictate into the practice field; then Undo in the capsule | The text appears in the field; Undo takes it back | |
 | 15.9 | Fn switched on, full access, voxxloop running | Change to Choose Apps without a restart, open the last page of the guide | The page names ⌥Space instead of fn and offers Input Monitoring; once that is on, it names fn and Fn works | |
 
-## 15. The history for AI agents
+## 16. The history for AI agents
 
-Settings > History, Keep recent dictations on, with a few dictations of today in two modes.
+Settings > History, Keep recent dictations on, with a few dictations of today in two modes. The
+switches are in Settings > MCP.
 
 | # | Situation | Do | Expected | Result |
 |---|---|---|---|---|
-| 15.1 | Let AI agents read the history on | Copy Command, run it in a terminal, start `claude` and run `/mcp__voxxloop__daily-log` | A log of today by project, with the times of your dictations | |
-| 15.2 | After 15.1, the same session | Switch access off and ask for today's dictations again | The agent says that access is switched off and where to allow it | |
-| 15.3 | Access on, one mode unchecked under Modes they can read | Ask for today's dictations | Those of that mode are missing; the agent can say how many are kept back | |
-| 15.4 | Claude Desktop | Copy Configuration, add it to claude_desktop_config.json, restart Claude Desktop, ask "What did I dictate today?" | It lists today's dictations | |
-| 15.5 | voxxloop quit | Ask again in Claude Code | The answer comes as before | |
+| 16.1 | Let AI agents read the history on | Copy Command, run it in a terminal, start `claude` and run `/mcp__voxxloop__daily-log` | A log of today by project, with the times of your dictations | |
+| 16.2 | After 16.1, the same session | Switch access off and ask for today's dictations again | The agent says that access is switched off and where to allow it | |
+| 16.3 | Access on; Modes they can read > Choose…, uncheck two modes | Ask for today's dictations | The popover lists every mode once and stays open for both; their dictations are missing; the agent can say how many are kept back | |
+| 16.4 | Claude Desktop | Copy Configuration, add it to claude_desktop_config.json, restart Claude Desktop, ask "What did I dictate today?" | It lists today's dictations | |
+| 16.5 | voxxloop quit | Ask again in Claude Code | The answer comes as before | |
+| 16.6 | Access on | Switch Keep recent dictations off and open Settings > MCP | A hint says that no new dictations are added; Open History goes to that page | |
+| 16.7 | voxxloop in English, then in German | Settings > MCP, Open Website | The guide opens in the browser in the language of the app | |

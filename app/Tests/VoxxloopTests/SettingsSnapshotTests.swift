@@ -23,7 +23,7 @@ struct SettingsSnapshotTests {
     private enum Tab: String, CaseIterable {
         case window, windowModes, windowQuickActions, general, modes, emailMode, agentMode, quickActions, vocabulary,
             cleanup, cleanupSections, onboardingLocal, speechModel, history, historyEntries, deleteAudio,
-            agentAccess
+            mcp, mcpHistoryOff, mcpModes, windowMCP
     }
 
     @Test(.enabled(if: directory != nil), arguments: [NSAppearance.Name.aqua, .darkAqua])
@@ -43,13 +43,14 @@ struct SettingsSnapshotTests {
         for tab in Tab.allCases {
             let view: AnyView
             switch tab {
-            case .window, .windowModes, .windowQuickActions:
+            case .window, .windowModes, .windowQuickActions, .windowMCP:
                 let history = DictationHistory(defaults: defaults, log: nil)
                 let reprocessor = HistoryReprocessor(history: history) { try await controller.reprocess($0, in: $1) }
                 let shown: SettingsTab =
                     switch tab {
                     case .windowModes: .modes
                     case .windowQuickActions: .quickActions
+                    case .windowMCP: .mcp
                     default: .general
                     }
                 view = AnyView(
@@ -136,7 +137,7 @@ struct SettingsSnapshotTests {
             case .speechModel:
                 let models = SpeechModelSettings(defaults: defaults, storageDirectory: URL.temporaryDirectory)
                 view = AnyView(SpeechModelSettingsTab(models: models, controller: controller))
-            case .history, .historyEntries, .deleteAudio, .agentAccess:
+            case .history, .historyEntries, .deleteAudio, .mcp, .mcpHistoryOff, .mcpModes:
                 let (history, reprocessor) = try await Self.historyWithAudio()
                 let modes = ModeStore(file: nil)
                 let player = RecordingPlayer()
@@ -144,6 +145,7 @@ struct SettingsSnapshotTests {
                     defaults: UserDefaults(suiteName: "SettingsSnapshotTests.agents") ?? .standard)
                 agentAccess.isEnabled = true
                 agentAccess.setReadable(false, Mode.message.id)
+                if tab == .mcpHistoryOff { history.isEnabled = false }
                 view =
                     switch tab {
                     case .historyEntries:
@@ -159,17 +161,16 @@ struct SettingsSnapshotTests {
                                 }
                             }
                             .frame(width: SettingsPage.width, height: 620))
-                    case .agentAccess:
-                        AnyView(
-                            GlassForm { AgentAccessSection(access: agentAccess, modes: modes) }
-                                .frame(width: SettingsPage.width, height: 340))
+                    case .mcp, .mcpHistoryOff:
+                        AnyView(MCPSettingsTab(access: agentAccess, history: history, modes: modes) {})
+                    case .mcpModes:
+                        AnyView(ReadableModesForm(access: agentAccess, modes: modes))
                     case .deleteAudio:
                         AnyView(DeleteAudioForm(history: history) { _ in })
                     default:
                         AnyView(
                             HistorySettingsTab(
-                                history: history, modes: modes, reprocessor: reprocessor, player: player,
-                                agentAccess: agentAccess))
+                                history: history, modes: modes, reprocessor: reprocessor, player: player))
                     }
             }
             // A page alone stands on the window's glass, as it does in the window. The guide

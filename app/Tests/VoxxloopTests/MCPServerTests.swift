@@ -96,7 +96,7 @@ struct MCPServerTests {
         var server = makeServer(isEnabled: false)
         let answer = try send(current("tools/call", ["name": "list_dictations"]), to: &server)
         #expect(answer["result"]?["isError"] == true)
-        #expect(answer["result"]?.text.contains("Settings > History") == true)
+        #expect(answer["result"]?.text.contains("Settings > MCP") == true)
     }
 
     @Test func whatDoesNotExistIsRefused() throws {

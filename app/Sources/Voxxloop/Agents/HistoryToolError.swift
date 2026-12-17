@@ -9,7 +9,7 @@ enum HistoryToolError: Error, Equatable {
     var message: String {
         switch self {
         case .accessOff:
-            "Access is switched off. The user can allow it in voxxloop under Settings > History > AI Agents."
+            "Access is switched off. The user can allow it in voxxloop under Settings > MCP."
         case .invalidDate(let argument):
             "\"\(argument)\" must be a date such as 2026-01-31 or a time such as 2026-01-31T14:00:00+01:00."
         case .invalidNumber(let argument): "\"\(argument)\" must be a whole number that is not negative."

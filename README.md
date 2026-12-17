@@ -86,7 +86,7 @@ an app uses this access.
 ## Your dictations in Claude Code and other agents
 
 With the history on, voxxloop can be an MCP server for agents on your Mac. Switch on "Let AI
-agents read the history" in Settings > History and copy the command for Claude Code or the
+agents read the history" in Settings > MCP and copy the command for Claude Code or the
 configuration for another app. Then ask what you worked on last Tuesday, or use a ready-made
 prompt such as `/mcp__voxxloop__daily-log`, `weekly-report`, `open-points` or
 `vocabulary-suggestions`.
@@ -124,7 +124,7 @@ text there too. With "Local only" on, voxxloop never calls the API at all, whate
 asks for, and writing is off. The history keeps which model cleaned up each dictation.
 There is no telemetry.
 
-AI agents on your Mac can read the history only if you allow it in Settings > History, where
+AI agents on your Mac can read the history only if you allow it in Settings > MCP, where
 you can also keep modes from them. voxxloop sends them nothing over the network, but an agent
 in the cloud, such as Claude, sends what it reads to its provider.
 

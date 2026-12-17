@@ -24,6 +24,11 @@ struct AgentAccessTests {
         #expect(FileManager.default.isExecutableFile(atPath: AgentSetup().server.path))
     }
 
+    @Test func theGuideOpensInTheLanguageOfTheApp() {
+        #expect(AgentSetup.guide(language: "de")?.absoluteString == "https://voxxloop.de/mcp")
+        #expect(AgentSetup.guide(language: "en")?.absoluteString == "https://voxxloop.com/mcp")
+    }
+
     @Test func theCommandQuotesAPathWithASpace() {
         var setup = AgentSetup(server: URL(filePath: "/Applications/voxxloop.app/Contents/Helpers/voxxloop-mcp"))
         #expect(

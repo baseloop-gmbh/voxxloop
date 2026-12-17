@@ -820,7 +820,7 @@ Apps on this Mac that speak the Model Context Protocol (MCP), such as Claude Cod
 Desktop, can read the dictation history: to reconstruct a day for time tracking, to collect
 what was promised, or to find what was said weeks ago. voxxloop itself evaluates nothing.
 
-- **Off by default** (Settings > History > AI Agents). The settings say that an agent in the cloud sends what it reads to its provider. "Local only" does not stop that, since voxxloop sends nothing here.
+- **Off by default** (Settings > MCP, a page of its own with a section for each kind of data agents may get; the history is the first). The settings say that an agent in the cloud sends what it reads to its provider. "Local only" does not stop that, since voxxloop sends nothing here.
 - **Modes can be kept from agents**, all are shared at first. A result says how many dictations it leaves out, not what they are.
 - **Read-only, text only.** No tool changes or deletes anything, and audio is not offered. The settings are read again for every call, so switching access off holds at once.
 - **The server** is `voxxloop-mcp` in `Contents/Helpers` of the app. The agent's app starts it and talks to it over stdin and stdout; nothing listens on the network. It reads `history.jsonl` itself, so it works while voxxloop is not running. It never writes, and leaves moving the file of an old version to the app.

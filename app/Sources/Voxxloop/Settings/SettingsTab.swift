@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The pages of the settings window, in sidebar order.
 enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
-    case general, modes, quickActions, vocabulary, cleanup, speechModel, history
+    case general, modes, quickActions, vocabulary, cleanup, speechModel, history, mcp
 
     var id: Self { self }
 
@@ -15,6 +15,7 @@ enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
         case .cleanup: "Cleanup"
         case .speechModel: "Speech Model"
         case .history: "History"
+        case .mcp: "MCP"
         }
     }
 
@@ -27,6 +28,7 @@ enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
         case .cleanup: "text.badge.checkmark"
         case .speechModel: "waveform"
         case .history: "clock.arrow.circlepath"
+        case .mcp: "point.3.connected.trianglepath.dotted"
         }
     }
 }
