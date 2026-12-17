@@ -4,20 +4,25 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+## 0.12.1 (2026-12-17)
+
+Support for macOS 27.3, which changed how an app is allowed to control other apps. A copy
+that was allowed before the update of macOS keeps its access.
+
 - Setup on macOS 27.3: macOS no longer shows a prompt for controlling other apps, so the
   button in the setup guide did nothing. It now opens the right page in System Settings,
   and the guide shows both ways macOS offers, for every app or only for chosen ones, and
   which warnings to expect.
 - Inserting now also works with "Choose Apps" in System Settings, for the apps you chose.
-- With "Choose Apps", a dictation into an app you did not choose is no
-  longer lost: the text is left on the clipboard and voxxloop says why.
-- The last page of the setup guide names the key that works: with "Choose Apps", the fn key
-  needs Input Monitoring as well, and the guide now says so and offers it.
+- With "Choose Apps", a dictation into an app you did not choose is no longer lost: the
+  text is left on the clipboard and voxxloop says why.
+- With "Choose Apps", the fn key needs Input Monitoring as well. Settings and the last page
+  of the setup guide say so and offer it, and the guide names the key that works.
 - Settings > General shows whether voxxloop may insert into all apps, only into chosen ones
   or into none, with a button to the page in System Settings.
-- The corners of the sidebar in Settings follow those of the window.
 - A quick action in an app voxxloop may not read says so, instead of asking you to select
   some text.
+- The corners of the sidebar in Settings follow those of the window.
 
 ## 0.12.0 (2026-12-16)
 
