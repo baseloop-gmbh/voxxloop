@@ -4,6 +4,11 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+## 0.13.0 (2026-12-17)
+
+Claude and other AI agents on your Mac can read your dictations, if you let them, and the
+history says where each one went.
+
 - Cleanup no longer puts a line such as "Here is the cleaned text:" above a dictation, which
   happened mostly in the Terminal and Agents & IDEs modes. A dictated request to write an
   email stays a request more reliably.
