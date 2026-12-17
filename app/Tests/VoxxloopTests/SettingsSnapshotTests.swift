@@ -213,7 +213,10 @@ struct SettingsSnapshotTests {
         history.record(
             InsertedDictation(
                 text: "The build fails because the signing identity is missing on the CI runner.",
-                modeID: "terminal", modeName: "Terminal"))
+                modeID: "terminal", modeName: "Terminal",
+                target: DictationTarget(
+                    bundleID: "com.mitchellh.ghostty", appName: "Ghostty", windowTitle: "shop - Fix the release build"))
+        )
         let reprocessor = HistoryReprocessor(history: history) { _, mode in
             ReprocessedDictation(
                 text: "We meet at three.", transcript: "We meet at three.", modeID: mode.id, modeName: mode.name,

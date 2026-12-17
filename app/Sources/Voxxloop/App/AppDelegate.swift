@@ -64,10 +64,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             polisher: polisher,
             modeResolver: modeResolver,
             recordings: history,
-            settings: { [general, vocabulary, contextSettings, microphone, speechModels] in
+            settings: { [general, vocabulary, contextSettings, microphone, speechModels, history] in
                 DictationSettings(
                     language: general.language, vocabulary: vocabulary.vocabulary, context: contextSettings.options,
-                    microphone: microphone.preferredUID, speechModel: speechModels.selectedID)
+                    microphone: microphone.preferredUID, speechModel: speechModels.selectedID,
+                    readsTarget: history.wantsTarget)
             }
         )
         reprocessor = HistoryReprocessor(history: history) { [controller] audio, mode in

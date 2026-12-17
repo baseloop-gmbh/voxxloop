@@ -64,6 +64,9 @@ final class DictationController {
     @ObservationIgnored private let polisher: any Polisher
     @ObservationIgnored private let polishTimeout: Duration
     @ObservationIgnored private let contextCapture: any ContextCapture
+    /// Reads the app and window for the history, if the user wants that.
+    @ObservationIgnored private let targetReader: (any DictationTargetReader)?
+    @ObservationIgnored private var targetTask: Task<DictationTarget?, Never>?
     /// Keeps the audio of dictations, if the user wants that.
     @ObservationIgnored private let recordings: (any RecordingKeeper)?
     /// The current dictation, once its audio is saved and until it is known what became
@@ -98,6 +101,7 @@ final class DictationController {
         modeResolver: any ModeResolver,
         polisher: any Polisher,
         contextCapture: any ContextCapture,
+        targetReader: (any DictationTargetReader)? = nil,
         recordings: (any RecordingKeeper)? = nil,
         settings: @escaping @MainActor () -> DictationSettings = { DictationSettings() },
         maxRecordingDuration: Duration = DictationController.maxRecordingDuration,
@@ -111,6 +115,7 @@ final class DictationController {
         self.polisher = polisher
         self.polishTimeout = polishTimeout
         self.contextCapture = contextCapture
+        self.targetReader = targetReader
         self.recordings = recordings
         self.writeTimeout = writeTimeout
         self.settings = settings
@@ -219,6 +224,7 @@ final class DictationController {
         isLowOnDiskSpace = false
         // A correction is about the result shown, not about the app: no mode, no context.
         mode = resolved
+        targetTask = resolved == nil ? nil : startReadingTarget()
         contextTask = resolved == nil ? nil : startContextCapture(for: current)
         prepareCleanup()
         state = .recording
@@ -272,6 +278,11 @@ final class DictationController {
         // Before anything can go wrong with it.
         await saveRecording(audio, for: current)
         guard current == session else { return }
+        // Read long ago, while the microphone started.
+        let target = await targetTask?.value
+        targetTask = nil
+        guard current == session else { return }
+        unfinished?.target = target
 
         let transcription: Transcription
         do {
@@ -335,7 +346,7 @@ final class DictationController {
         var dictation = InsertedDictation(
             text: text, transcript: transcript, modeID: mode?.id, modeName: mode?.name, method: method,
             isCleanup: result.kind == .cleaned, cleanupApplied: cleanupApplied,
-            cleanupModel: cleanupApplied ? result.model : nil, recording: unfinished?.recording)
+            cleanupModel: cleanupApplied ? result.model : nil, target: target, recording: unfinished?.recording)
         unfinished?.text = text
         unfinished?.transcript = text == transcript ? nil : transcript
         unfinished?.cleanupModel = dictation.cleanupModel
@@ -542,6 +553,12 @@ final class DictationController {
         guard let mode, mode.polish, polisher.availability(in: mode, writing: false) == .ready else { return }
         let polisher = polisher
         Task { await polisher.prepare(for: mode) }
+    }
+
+    /// Reads the app and window while the microphone starts. Recording does not wait for it.
+    private func startReadingTarget() -> Task<DictationTarget?, Never>? {
+        guard active.readsTarget, let targetReader else { return nil }
+        return Task { await targetReader.target() }
     }
 
     /// Reads selection and clipboard while the microphone starts, only in modes whose

@@ -8,4 +8,6 @@ struct DictationSettings: Equatable, Sendable {
     var microphone: String?
     /// The `SpeechModel` ID to transcribe with.
     var speechModel = SpeechModel.default.id
+    /// Whether to read which app and window the dictation goes into, for the history.
+    var readsTarget = false
 }

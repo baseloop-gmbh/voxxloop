@@ -13,13 +13,14 @@ struct DictationRecordingTests {
         inserter: FakeTextInserter = FakeTextInserter(),
         polisher: FakePolisher = FakePolisher(availability: .disabled),
         contextCapture: FakeContextCapture = FakeContextCapture(),
+        targetReader: FakeDictationTargetReader? = nil,
         keeper: FakeRecordingKeeper? = nil,
         settings: DictationSettings = DictationSettings()
     ) async -> DictationController {
         let controller = DictationController(
             recorder: FakeAudioRecorder(), transcriber: transcriber, inserter: inserter,
             modeResolver: FakeModeResolver(), polisher: polisher, contextCapture: contextCapture,
-            recordings: keeper ?? self.keeper, settings: { settings })
+            targetReader: targetReader, recordings: keeper ?? self.keeper, settings: { settings })
         await controller.prepare()
         return controller
     }
@@ -45,6 +46,30 @@ struct DictationRecordingTests {
                     duration: 1, speechModel: SpeechModel.default.id, language: "de", microphone: "Studio Mic"))
         #expect(keeper.kept.isEmpty)
         #expect(keeper.discarded.isEmpty)
+    }
+
+    @Test func theTargetGoesWithAnInsertedAndWithAFailedDictation() async {
+        let target = DictationTarget(appName: "Terminal", windowTitle: "shop")
+        let reader = FakeDictationTargetReader(target)
+        let settings = DictationSettings(readsTarget: true)
+        let controller = await makeController(targetReader: reader, settings: settings)
+        var inserted: [InsertedDictation] = []
+        controller.onInserted = { inserted.append($0) }
+        await dictate(controller)
+        #expect(inserted.first?.target == target)
+
+        let failing = await makeController(
+            transcriber: FakeTranscriber(result: .success("")), targetReader: reader, settings: settings)
+        await dictate(failing)
+        #expect(keeper.kept.first?.target == target)
+        #expect(reader.count == 2)
+    }
+
+    @Test func theTargetIsNotReadUnlessItIsKept() async {
+        let reader = FakeDictationTargetReader(DictationTarget(appName: "Terminal"))
+        let controller = await makeController(targetReader: reader)
+        await dictate(controller)
+        #expect(reader.count == 0)
     }
 
     @Test func theAudioIsSavedBeforeItIsTranscribed() async {

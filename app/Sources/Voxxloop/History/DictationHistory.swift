@@ -13,10 +13,19 @@ import Observation
 @Observable
 final class DictationHistory {
     private static let enabledKey = "historyEnabled"
+    private static let targetKey = "historyKeepsTarget"
 
     var isEnabled: Bool {
         didSet { defaults.set(isEnabled, forKey: Self.enabledKey) }
     }
+
+    /// Whether an entry names the app and the window title. On unless switched off.
+    var keepsTarget: Bool {
+        didSet { defaults.set(keepsTarget, forKey: Self.targetKey) }
+    }
+
+    /// Whether the next dictation needs its target read: without texts none is kept.
+    var wantsTarget: Bool { isEnabled && keepsTarget }
 
     /// Newest first.
     private(set) var entries: [HistoryEntry]
@@ -35,6 +44,7 @@ final class DictationHistory {
         self.log = log
         self.recordings = recordings ?? RecordingLibrary(defaults: defaults, folder: nil)
         self.isEnabled = defaults.bool(forKey: Self.enabledKey)
+        self.keepsTarget = defaults.object(forKey: Self.targetKey) as? Bool ?? true
         self.entries = (log?.read() ?? []).reversed()
     }
 
@@ -46,7 +56,8 @@ final class DictationHistory {
                 modeID: dictation.modeID,
                 modeName: dictation.modeName,
                 cleanupModel: dictation.cleanupModel,
-                date: date),
+                date: date,
+                target: dictation.target),
             recording: dictation.recording)
         last = isEnabled ? entries.first?.id : nil
     }
@@ -82,7 +93,8 @@ final class DictationHistory {
     }
 
     /// The kept entries from the interval that pass the filter and contain the query in
-    /// what was said or in what was inserted, ignoring case and accents. Newest first.
+    /// what was said, in what was inserted or in the app and window title, ignoring case
+    /// and accents. Newest first.
     func entries(matching query: String, filter: HistoryFilter, in interval: DateInterval? = nil) -> [HistoryEntry] {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return entries.filter { entry in
@@ -91,6 +103,7 @@ final class DictationHistory {
             guard !query.isEmpty else { return true }
             return entry.text.localizedStandardContains(query)
                 || entry.transcript?.localizedStandardContains(query) == true
+                || entry.target?.summary?.localizedStandardContains(query) == true
         }
     }
 
@@ -215,7 +228,7 @@ extension DictationHistory: RecordingKeeper {
             HistoryEntry(
                 text: dictation.text, transcript: dictation.transcript, modeID: dictation.modeID,
                 modeName: dictation.modeName, cleanupModel: dictation.cleanupModel, date: .now,
-                failure: dictation.failure),
+                target: dictation.target, failure: dictation.failure),
             recording: dictation.recording)
     }
 }

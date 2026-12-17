@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One kept dictation in the History tab: when, in which mode and by which model, what was said if
+/// One kept dictation in the History tab: when, in which mode and by which model, into
+/// which app and window, what was said if
 /// cleanup changed it, the inserted text, and buttons to copy that text and to see what
 /// cleanup changed. With audio also how long it is, a button to play it and a menu to
 /// transcribe it again.
@@ -21,7 +22,17 @@ struct HistoryEntryRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                summary
+                VStack(alignment: .leading, spacing: 2) {
+                    summary
+                    if let target = entry.target?.summary {
+                        Text(verbatim: target)
+                            .font(.system(size: 12))
+                            .foregroundStyle(GlassColor.secondaryText)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .help(Text(verbatim: target))
+                    }
+                }
                 Spacer(minLength: 8)
                 buttons
             }

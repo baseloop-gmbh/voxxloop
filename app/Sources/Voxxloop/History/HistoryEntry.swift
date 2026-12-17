@@ -18,6 +18,9 @@ struct HistoryEntry: Codable, Equatable, Sendable, Identifiable {
     /// were inserted as said, have none.
     var cleanupModel: String?
     var date: Date
+    /// Where the dictation went. Entries kept before this was recorded, and those kept while
+    /// it is switched off, have none.
+    var target: DictationTarget?
     /// How the audio was made, if it was kept. Stays when the audio is deleted; whether it
     /// is there is up to `RecordingLibrary`.
     var recording: RecordingDetails?
@@ -32,6 +35,8 @@ struct HistoryEntry: Codable, Equatable, Sendable, Identifiable {
         entry.text = ""
         entry.transcript = nil
         entry.cleanupModel = nil
+        // A window title can say as much as the text, such as the subject of an email.
+        entry.target = nil
         return entry
     }
 }

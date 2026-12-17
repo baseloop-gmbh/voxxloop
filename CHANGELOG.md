@@ -7,6 +7,9 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 - Cleanup no longer puts a line such as "Here is the cleaned text:" above a dictation, which
   happened mostly in the Terminal and Agents & IDEs modes. A dictated request to write an
   email stays a request more reliably.
+- The history names the app and the window title of every new dictation, so you can tell later
+  which project or document it was for. Search finds both. "Keep app and window title" in
+  Settings > History switches it off. Like the rest of the history, it stays on this Mac.
 
 ## 0.12.1 (2026-12-17)
 

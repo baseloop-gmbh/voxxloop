@@ -15,6 +15,7 @@ extension DictationController {
             modeResolver: modeResolver,
             polisher: polisher,
             contextCapture: SystemContextCapture(),
+            targetReader: SystemDictationTargetReader(),
             recordings: recordings,
             settings: settings
         )

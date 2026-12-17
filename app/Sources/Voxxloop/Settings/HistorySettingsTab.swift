@@ -24,10 +24,20 @@ struct HistorySettingsTab: View {
         GlassForm {
             GlassSection {
                 Toggle("Keep recent dictations", isOn: $history.isEnabled)
+                if history.isEnabled {
+                    Toggle("Keep app and window title", isOn: $history.keepsTarget)
+                }
             } footer: {
-                Text(
-                    "Every dictation is kept, on this Mac only. Turning this off stops keeping new ones; the kept ones stay until you clear them."
-                )
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(
+                        "Every dictation is kept, on this Mac only. Turning this off stops keeping new ones; the kept ones stay until you clear them."
+                    )
+                    if history.isEnabled {
+                        Text(
+                            "The window title often names the project, the document or the subject of an email you dictated into."
+                        )
+                    }
+                }
                 .settingsFooter()
             }
 

@@ -9,6 +9,8 @@ struct UnfinishedDictation: Equatable, Sendable {
     /// What was said, when `text` is something else.
     var transcript: String?
     var cleanupModel: String?
+    /// The app and window it was meant for, if that is kept.
+    var target: DictationTarget?
     /// `nil` when there is a text and only inserting it failed.
     var failure: HistoryFailure?
 }

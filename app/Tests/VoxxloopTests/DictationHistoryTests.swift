@@ -232,4 +232,40 @@ struct DictationHistoryTests {
 
         #expect(setup.history().entries.map(\.text) == ["Hello"])
     }
+
+    @Test func anEntryNamesTheAppAndTheWindowAndIsFoundByThem() {
+        let setup = Setup()
+        defer { setup.remove() }
+        let history = setup.history()
+        history.isEnabled = true
+        let target = DictationTarget(
+            bundleID: "com.example.terminal", appName: "Terminal", windowTitle: "shop - Checkout")
+        history.record(InsertedDictation(text: "Run the tests.", target: target))
+        history.record(InsertedDictation(text: "Something else."))
+
+        #expect(setup.history().entries.last?.target == target)
+        #expect(history.entries(matching: "checkout", filter: .all).map(\.text) == ["Run the tests."])
+    }
+
+    @Test func theTargetIsWantedOnlyWhileTextsAreKept() {
+        let history = makeHistoryInMemory()
+        #expect(history.keepsTarget)
+        #expect(!history.wantsTarget)
+        history.isEnabled = true
+        #expect(history.wantsTarget)
+        history.keepsTarget = false
+        #expect(!history.wantsTarget)
+    }
+
+    @Test func anEntryWithoutItsTextHasNoTarget() {
+        let entry = HistoryEntry(
+            text: "Hello", date: .now, target: DictationTarget(appName: "Mail", windowTitle: "Offer"))
+        #expect(entry.withoutText.target == nil)
+    }
+
+    @Test func aWindowTitleIsOneShortLine() {
+        #expect(DictationTarget(windowTitle: " a\n b ").windowTitle == "a b")
+        #expect(DictationTarget(windowTitle: " \n").windowTitle == nil)
+        #expect(DictationTarget(windowTitle: String(repeating: "x", count: 500)).windowTitle?.count == 200)
+    }
 }

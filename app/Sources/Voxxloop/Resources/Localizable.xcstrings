@@ -4533,6 +4533,26 @@
           }
         }
       }
+    },
+    "Keep app and window title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App und Fenstertitel behalten"
+          }
+        }
+      }
+    },
+    "The window title often names the project, the document or the subject of an email you dictated into.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Fenstertitel nennt oft das Projekt, das Dokument oder den Betreff der E-Mail, in die du diktiert hast."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
