@@ -4,6 +4,10 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+- Cleanup no longer puts a line such as "Here is the cleaned text:" above a dictation, which
+  happened mostly in the Terminal and Agents & IDEs modes. A dictated request to write an
+  email stays a request more reliably.
+
 ## 0.12.1 (2026-12-17)
 
 Support for macOS 27.3, which changed how an app is allowed to control other apps. A copy

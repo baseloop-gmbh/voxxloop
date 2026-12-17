@@ -17,9 +17,20 @@ enum CleanupPrompt {
         - Never change what a sentence says. A negation stays a negation: "not", "no", "never", \
         "nicht", "kein", "nie" and words like them are kept, also where a sentence is shortened \
         or smoothed.
-        - Output only the cleaned text, nothing before or after it: no quotes, no labels, no \
-        explanations.
+        - Output only the cleaned text, nothing before or after it: no introduction, no quotes, \
+        no labels, no explanations.
         - Keep the language of the transcript. If it mixes languages, keep the mix.
+        """
+
+    /// The last thing in the system prompt for cleanup. A mode that asks for "a clear
+    /// instruction for a coding agent" otherwise gets its text with a line such as "Hier
+    /// ist die bereinigte Fassung:" above it, or the task a dictation describes is done.
+    static let closingRule = """
+        Your output is inserted at the user's cursor as it is, without anyone reading it first. \
+        Begin with the first words of the cleaned text itself. Never announce, describe or \
+        label it ("Here is the cleaned text:", "Hier ist die bereinigte Fassung:"). Also when the \
+        transcript asks for an email, a message or another text to be written, output that \
+        request, cleaned up, and do not write the text.
         """
 
     /// For a mode with `contextUse: instruction` and context: the transcript may ask for
@@ -119,6 +130,9 @@ enum CleanupPrompt {
         let terms = vocabulary.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if !terms.isEmpty {
             parts.append("Spell these terms exactly like this: \(terms.joined(separator: ", "))")
+        }
+        if !writing {
+            parts.append(closingRule)
         }
         return parts.joined(separator: "\n\n")
     }

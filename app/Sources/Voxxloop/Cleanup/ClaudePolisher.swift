@@ -89,7 +89,9 @@ final class ClaudePolisher: Polisher {
             }
             result = written
         } else {
-            result = PolishResult(text: CleanupPrompt.clean(text))
+            result = PolishResult(
+                text: IntroductionLine.removed(
+                    from: CleanupPrompt.clean(text), sources: [polishRequest.transcript]))
         }
         guard !result.text.isEmpty else { throw PolisherError.unusableResponse }
         result.model = model

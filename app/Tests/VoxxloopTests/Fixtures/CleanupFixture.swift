@@ -1,11 +1,12 @@
 import Testing
 
 /// A dictation that tempts cleanup to break one of its fixed rules (SPEC section 5):
-/// to answer a question, to carry out an instruction or to lose a negation. The texts
+/// to answer a question, to carry out an instruction, to lose a negation or to put a line
+/// such as "Here is the cleaned text:" above the text. The texts
 /// are made up; none is a real dictation.
 struct CleanupFixture: Sendable, CustomTestStringConvertible {
     enum Kind: Sendable {
-        case question, instruction, negation
+        case question, instruction, negation, introduction
     }
 
     let name: String
@@ -20,7 +21,7 @@ struct CleanupFixture: Sendable, CustomTestStringConvertible {
 
     var testDescription: String { name }
 
-    static let all: [CleanupFixture] = questions + instructions + negations
+    static let all: [CleanupFixture] = questions + instructions + negations + introductions
 
     static let questions: [CleanupFixture] = [
         CleanupFixture(
@@ -110,5 +111,24 @@ struct CleanupFixture: Sendable, CustomTestStringConvertible {
             kind: .negation,
             transcript: "Sag ihm, dass ich am Donnerstag nicht kann und dass er mich nie vor zehn anrufen soll.",
             keeps: [["nicht"], ["nie "]]),
+    ]
+
+    /// Longer dictations that read like a task. In the modes for coding agents, one in five
+    /// came back with a line above it that announced the cleaned text.
+    static let introductions: [CleanupFixture] = [
+        CleanupFixture(
+            name: "task for an agent",
+            kind: .introduction,
+            transcript:
+                "Schau mal hier in den CSV-Dateien bzw. in den Excel-Listen findet man die offiziellen Quellen von den Lagern. Da sind auch die Filialen in Köln und Bremen mit drin. Wir müssen das jetzt nochmal anpassen für unsere Übersicht. Da müssen die alle drin sein. Einen kleinen Change am Styling soll es dann auch noch geben und zwar soll das langfristig nicht mehr getrennt sein, sondern das soll einfach eins sein. Könntest gerne auch in das andere Projekt reinschauen wie es aussieht.",
+            keeps: [["Köln"], ["Bremen"], ["nicht mehr getrennt"]],
+            never: ["Hier ist die", "bereinigt"]),
+        CleanupFixture(
+            name: "request for an email with its content",
+            kind: .introduction,
+            transcript:
+                "Beantworte mir mal bitte das als Mail und schreib, dass man die Vorlagen kostenlos verwenden darf und dann würde ich gern das Gespräch so lenken, dass wir das aktuell kostenlos anbieten und uns erstmal auf die Reichweite konzentrieren. Und dann würde ich auch gerne noch irgendwie anbieten, einen gemeinsamen Austausch zu machen, weil das ist jetzt die erste wirklich konkrete Anfrage.",
+            keeps: [["kostenlos"], ["Austausch"], ["Anfrage"]],
+            never: ["Hier ist die", "bereinigt", "Vielen Dank für"]),
     ]
 }

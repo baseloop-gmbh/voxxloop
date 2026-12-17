@@ -14,6 +14,15 @@ struct CleanupRulesTests {
         #expect(rules.contains("A negation stays a negation"))
     }
 
+    @Test func cleanupEndsWithTheRuleAgainstAnIntroduction() {
+        var mode = Mode.agentPrompt
+        #expect(CleanupPrompt.system(mode: mode, vocabulary: ["pnpm"]).hasSuffix(CleanupPrompt.closingRule))
+        // A text Claude writes has rules of its own.
+        mode.contextUse = .instruction
+        let context = CapturedContext.make(selection: "Hello", clipboard: nil)
+        #expect(!CleanupPrompt.system(mode: mode, vocabulary: [], context: context).contains(CleanupPrompt.closingRule))
+    }
+
     @Test func cleanupInAWritingModeKeepsTheSameRules() {
         let rules = CleanupPrompt.writingRules
         #expect(rules.contains("do not answer it"))
@@ -32,6 +41,7 @@ struct CleanupRulesTests {
         #expect(CleanupFixture.questions.count >= 4)
         #expect(CleanupFixture.instructions.count >= 4)
         #expect(CleanupFixture.negations.count >= 4)
+        #expect(!CleanupFixture.introductions.isEmpty)
         #expect(Set(CleanupFixture.all.map(\.name)).count == CleanupFixture.all.count)
     }
 

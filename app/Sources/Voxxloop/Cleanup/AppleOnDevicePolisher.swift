@@ -58,7 +58,8 @@ actor AppleOnDevicePolisher: Polisher {
             }
             Log.timing("apple cleanup complete", since: start, logger: Log.cleanup)
 
-            let text = SmallModelCleanupPrompt.clean(output)
+            let text = IntroductionLine.removed(
+                from: SmallModelCleanupPrompt.clean(output), sources: [request.transcript])
             guard !text.isEmpty else { throw PolisherError.unusableResponse }
             return PolishResult(text: text, model: AppleIntelligence.modelName)
         #else

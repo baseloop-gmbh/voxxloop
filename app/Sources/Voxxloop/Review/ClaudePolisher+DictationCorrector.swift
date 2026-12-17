@@ -21,8 +21,10 @@ extension ClaudePolisher: DictationCorrector {
             // The user is waiting, as for cleanup.
             avoidsThinking: true
         )
-        let text = CorrectionPrompt.clean(
-            try await complete(request, timing: ("correction first token", "correction complete")))
+        let output = try await complete(request, timing: ("correction first token", "correction complete"))
+        let text = IntroductionLine.removed(
+            from: CorrectionPrompt.clean(output),
+            sources: [correction.transcript, correction.text, correction.correction])
         guard !text.isEmpty else { throw PolisherError.unusableResponse }
         return PolishResult(text: text, model: model)
     }

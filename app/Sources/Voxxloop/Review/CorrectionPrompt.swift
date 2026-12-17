@@ -9,8 +9,9 @@ enum CorrectionPrompt {
         different. You get the inserted text, what was said first and the spoken correction. \
         Apply the correction to the inserted text.
         Rules:
-        - Output the whole corrected text and nothing else: no introduction, no label, no \
-        quotes around it and no explanation.
+        - Output the whole corrected text and nothing else: no introduction such as \
+        "Here is the corrected text:" or "Hier ist die korrigierte Fassung:", no label, no quotes \
+        around it and no explanation.
         - Change only what the correction asks for. Every other word, the punctuation, the line \
         breaks, the language and the form of address stay exactly as they are in the inserted \
         text.

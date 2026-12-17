@@ -57,7 +57,8 @@ actor MLXPolisher: Polisher {
         // Cut off at the limit: a dictation without its end must not pass as cleaned up.
         guard !output.reachedLimit else { throw PolisherError.unusableResponse }
 
-        let text = SmallModelCleanupPrompt.clean(output.text)
+        let text = IntroductionLine.removed(
+            from: SmallModelCleanupPrompt.clean(output.text), sources: [request.transcript])
         guard !text.isEmpty else { throw PolisherError.unusableResponse }
         return PolishResult(text: text, model: await modelName())
     }
