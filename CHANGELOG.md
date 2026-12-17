@@ -10,10 +10,11 @@ User-facing changes per version. Planned work is in [ROADMAP.md](ROADMAP.md).
 - The history names the app and the window title of every new dictation, so you can tell later
   which project or document it was for. Search finds both. "Keep app and window title" in
   Settings > History switches it off. Like the rest of the history, it stays on this Mac.
-- AI agents on this Mac can read the history, if you let them: switch it on in
-  Settings > MCP and connect Claude Code, Claude Desktop or another app that supports MCP. They can list and search your dictations, for example for a log of your day, your open
-  points or a weekly report, but not change them, and they get no audio. Modes can be kept
-  from them. It is off by default: an agent in the cloud sends what it reads to its provider.
+- AI agents on this Mac can read the history, if you let them: switch it on in Settings > MCP
+  and connect Claude Code, Claude Desktop or another app that supports MCP. They can list and
+  search your dictations, for example for a log of your day or your open points, but not
+  change them, and they get no audio. Modes can be kept from them. It is off by default: an
+  agent in the cloud sends what it reads to its provider.
 
 ## 0.12.1 (2026-12-17)
 

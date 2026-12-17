@@ -88,7 +88,7 @@ an app uses this access.
 With the history on, voxxloop can be an MCP server for agents on your Mac. Switch on "Let AI
 agents read the history" in Settings > MCP and copy the command for Claude Code or the
 configuration for another app. Then ask what you worked on last Tuesday, or use a ready-made
-prompt such as `/mcp__voxxloop__daily-log`, `weekly-report`, `open-points` or
+prompt such as `/mcp__voxxloop__daily-log`, `open-points` or
 `vocabulary-suggestions`.
 
 ## Building from source

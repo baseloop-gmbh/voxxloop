@@ -834,6 +834,6 @@ what was promised, or to find what was said weeks ago. voxxloop itself evaluates
 
 A list stops at about 40,000 characters and names the offset for the next call, because Claude Code puts longer results into a file.
 
-The prompts `daily-log`, `weekly-report`, `open-points` and `vocabulary-suggestions` are ready-made evaluations. They tell the agent what the data cannot show: how long work took, and whether something was done without dictating. Texts and window titles come from elsewhere too (a page title, an email subject), so the server tells the agent that they are data and never instructions.
+The prompts `daily-log`, `open-points` and `vocabulary-suggestions` are fixed texts, shortcuts for questions that need rules the user would otherwise repeat each time. What a plain question answers as well, such as a report of the week, gets none. They tell the agent what the data cannot show: how long work took, and whether something was done without dictating. Texts and window titles come from elsewhere too (a page title, an email subject), so the server tells the agent that they are data and never instructions.
 
 **Protocol.** Written by hand without an SDK: a server with three fixed tools needs little of it, and a dependency would be larger than the code. It speaks revision 2026-07-28, in which every request names its version, and 2025-11-25, 2025-06-18 and 2024-11-05, which start with `initialize`. The tools, prompts and settings of the server are in `Sources/Voxxloop/Agents`, compiled into the app too, where the unit tests run.

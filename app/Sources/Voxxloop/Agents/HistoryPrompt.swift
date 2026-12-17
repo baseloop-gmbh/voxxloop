@@ -2,14 +2,12 @@
 /// they are commands such as `/mcp__voxxloop__daily-log`.
 enum HistoryPrompt: String, CaseIterable {
     case dailyLog = "daily-log"
-    case weeklyReport = "weekly-report"
     case openPoints = "open-points"
     case vocabulary = "vocabulary-suggestions"
 
     var title: String {
         switch self {
         case .dailyLog: "Daily log"
-        case .weeklyReport: "Weekly report"
         case .openPoints: "Open points"
         case .vocabulary: "Vocabulary suggestions"
         }
@@ -18,7 +16,6 @@ enum HistoryPrompt: String, CaseIterable {
     var summary: String {
         switch self {
         case .dailyLog: "What you worked on in a day, by project, as a draft for time tracking"
-        case .weeklyReport: "What happened in the last days, by project"
         case .openPoints: "What you promised or asked for, and what may still be open"
         case .vocabulary: "Names and terms that were misheard, to add to the vocabulary"
         }
@@ -66,12 +63,6 @@ enum HistoryPrompt: String, CaseIterable {
             project from the window title, the app and the text; if it is a guess, mark it with a question mark. \
             The times show when I spoke, not how long I worked: do not add up hours, and name gaps of more than \
             an hour below the table. Leave out private messages and tests of the dictation itself.
-            """
-        case .weeklyReport:
-            """
-            Write a report by project or customer: for each one what was done, what was decided and what comes \
-            next, in a few lines, with the dates. State only what the dictations say. Leave out private messages \
-            and tests of the dictation itself.
             """
         case .openPoints:
             """
