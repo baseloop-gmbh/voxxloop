@@ -16,7 +16,7 @@ with per-app cleanup, on the Mac or with Claude.
 ### Goals
 
 - Under 1 second from key release to inserted text without cleanup, under 2 seconds with cleanup.
-- Audio never leaves the Mac. Only transcribed text is sent to the Anthropic API, and only if cleanup with Claude is enabled. With cleanup on the Mac, or with "Local only" on, no text leaves it either.
+- Audio never leaves the Mac. Only transcribed text is sent to the Anthropic API, and only if cleanup with Claude is enabled. With cleanup on the Mac, or with "Local only" on, voxxloop sends no text anywhere either.
 - German and English, including German speech with English technical terms.
 - Per-app modes: a different cleanup prompt in the terminal than in Outlook or Teams.
 - Selected text (and optionally the clipboard) as context, so a spoken instruction like "answer this email with a polite no and say why" works on what is selected.
@@ -132,6 +132,8 @@ else is a small unit behind a protocol so it can be replaced and tested alone.
 | `ModeStore`, `VocabularyStore`, `DictationHistory`, `GeneralSettings`, `CleanupSettings` | Modes, vocabulary, history, language, cleanup (on or off, backend, local only, Claude's models) | Modes and vocabulary as JSON files, history as JSON Lines (appended; written anew only when an entry is changed or deleted), in Application Support/voxxloop; small switches in UserDefaults; API key in the Keychain |
 | `RecordingLibrary`, `RecordingFolder` | The recordings of the history: settings, what is there, files on disk | Behind `RecordingKeeper` for the controller, which `DictationHistory` implements. Section 7, Audio in the history |
 | `HistoryReprocessor` | Transcribes a kept recording again and holds the new text until the user takes it | Runs `DictationController.reprocess`, one recording at a time |
+| `DictationTargetReader` | Names the app and the window title a dictation goes into, for the history | Read through Accessibility while the microphone starts. Section 7 |
+| `voxxloop-mcp` | The server through which AI agents read the history | A second program in the app bundle, started by the agent's app. Section 14 |
 | `OverlayWindow` | Non-activating, click-through panel along the bottom edge of the screen with a glow that follows the voice level, and status | Must never take focus from the target app |
 | `QuickActionController` and its units | Quick actions on selected text | Section 13; its capsule and cards are in a second non-activating panel that takes clicks |
 | `DictationReviewController` | After a dictation: puts what was said in place of the cleaned-up text and back, shows the changes, and has Claude correct the text as the user says | Section 5, Taking cleanup back and Correcting by voice; fed by `DictationController` with every inserted dictation, shown in a panel like the quick actions' (`ClickOverlay`) |
@@ -511,7 +513,7 @@ Known problem cases, all in the test matrix in `docs/TESTING.md`:
 - Audio is processed on this Mac and never sent anywhere. It is written to disk only if the user switches on Keep audio in the History settings, which is off by default (Audio in the history, below).
 - With Claude as the backend, the transcript text goes to the Anthropic API. The settings screen states this in one plain sentence. The mode editor and the list of modes say for every mode where its text is processed.
 - With a backend on this Mac, the transcript is processed in the app's own process (MLX) or by macOS (Apple's model) and goes nowhere. Such a backend gets no selection and no clipboard.
-- "Local only" (section 5) rules the API out for everything: no transcript, no selection and no quick action leaves the Mac while it is on. What remains are downloads the user starts (speech model, cleanup model) and the update feed; neither carries dictated text.
+- "Local only" (section 5) rules the API out for everything: no transcript, no selection and no quick action leaves the Mac while it is on. It does not cover what another app does with the history once the user lets AI agents read it (section 14); the settings say so there. What remains are downloads the user starts (speech model, cleanup model) and the update feed; neither carries dictated text.
 - The cleanup model is downloaded once from Hugging Face, at a pinned commit, and every file is checked against a SHA-256 that ships with the app.
 - With context enabled, the selected text and, if switched on, the clipboard text go to the Anthropic API together with the transcript. Context is never logged and never stored, also not in the dictation history.
 - Correct sends the dictation to the Anthropic API when the user asks for it, also in a mode without cleanup, whose text otherwise stays on this Mac. The capsule names the API while it works.
@@ -811,3 +813,27 @@ with Claude as described above, or with the Qwen model on this Mac.
 | `SpokenInput` | Protocol for a spoken correction; `DictationController` implements it |
 | `QuickActionHotkeys`, `QuickActionKeyMonitor` | The quick action key and the actions' own shortcuts, and the overlay's keys while it is open |
 | `QuickActionPresenter`, `ClickOverlay` | The clickable panel: placement, closing after a while or on a click elsewhere. `ClickOverlay` is the panel itself, shared with the review of a dictation |
+
+## 14. The history for AI agents
+
+Apps on this Mac that speak the Model Context Protocol (MCP), such as Claude Code and Claude
+Desktop, can read the dictation history: to reconstruct a day for time tracking, to collect
+what was promised, or to find what was said weeks ago. voxxloop itself evaluates nothing.
+
+- **Off by default** (Settings > History > AI Agents). The settings say that an agent in the cloud sends what it reads to its provider. "Local only" does not stop that, since voxxloop sends nothing here.
+- **Modes can be kept from agents**, all are shared at first. A result says how many dictations it leaves out, not what they are.
+- **Read-only, text only.** No tool changes or deletes anything, and audio is not offered. The settings are read again for every call, so switching access off holds at once.
+- **The server** is `voxxloop-mcp` in `Contents/Helpers` of the app. The agent's app starts it and talks to it over stdin and stdout; nothing listens on the network. It reads `history.jsonl` itself, so it works while voxxloop is not running. It never writes, and leaves moving the file of an old version to the app.
+- **Connecting:** the settings copy the command for Claude Code (`claude mcp add --scope user …`) or the entry for an app's configuration file. voxxloop does not change another app's configuration.
+
+| Tool | Gives |
+|---|---|
+| `list_dictations` | The dictations of a period, oldest first; today if none is named. Filters for mode, app and window title |
+| `search_dictations` | Those that contain a text, newest first, in what was said, what was inserted, the app and the window title |
+| `get_dictation` | One with what was literally said, how long the user spoke, the language and the model that cleaned it up |
+
+A list stops at about 40,000 characters and names the offset for the next call, because Claude Code puts longer results into a file.
+
+The prompts `daily-log`, `weekly-report`, `open-points` and `vocabulary-suggestions` are ready-made evaluations. They tell the agent what the data cannot show: how long work took, and whether something was done without dictating. Texts and window titles come from elsewhere too (a page title, an email subject), so the server tells the agent that they are data and never instructions.
+
+**Protocol.** Written by hand without an SDK: a server with three fixed tools needs little of it, and a dependency would be larger than the code. It speaks revision 2026-07-28, in which every request names its version, and 2025-11-25, 2025-06-18 and 2024-11-05, which start with `initialize`. The tools, prompts and settings of the server are in `Sources/Voxxloop/Agents`, compiled into the app too, where the unit tests run.

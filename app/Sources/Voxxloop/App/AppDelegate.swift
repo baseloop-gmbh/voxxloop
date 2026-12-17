@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let history: DictationHistory
     let reprocessor: HistoryReprocessor
     let player = RecordingPlayer()
+    let agentAccess = AgentAccessSettings()
     let loginItem = LoginItem()
     let apiKeys = KeychainAPIKeyStore()
     let cleanupModels = CleanupModelStore()

@@ -22,7 +22,8 @@ struct SettingsSnapshotTests {
 
     private enum Tab: String, CaseIterable {
         case window, windowModes, windowQuickActions, general, modes, emailMode, agentMode, quickActions, vocabulary,
-            cleanup, cleanupSections, onboardingLocal, speechModel, history, historyEntries, deleteAudio
+            cleanup, cleanupSections, onboardingLocal, speechModel, history, historyEntries, deleteAudio,
+            agentAccess
     }
 
     @Test(.enabled(if: directory != nil), arguments: [NSAppearance.Name.aqua, .darkAqua])
@@ -65,7 +66,8 @@ struct SettingsSnapshotTests {
                         cleanupModels: CleanupModelStore(model: nil, directory: URL.temporaryDirectory),
                         claudeModels: .sample(),
                         context: ContextSettings(defaults: defaults), history: history,
-                        reprocessor: reprocessor, player: RecordingPlayer(), tab: shown))
+                        reprocessor: reprocessor, player: RecordingPlayer(),
+                        agentAccess: AgentAccessSettings(defaults: defaults), tab: shown))
             case .general:
                 view = AnyView(
                     GeneralSettingsTab(
@@ -134,10 +136,14 @@ struct SettingsSnapshotTests {
             case .speechModel:
                 let models = SpeechModelSettings(defaults: defaults, storageDirectory: URL.temporaryDirectory)
                 view = AnyView(SpeechModelSettingsTab(models: models, controller: controller))
-            case .history, .historyEntries, .deleteAudio:
+            case .history, .historyEntries, .deleteAudio, .agentAccess:
                 let (history, reprocessor) = try await Self.historyWithAudio()
                 let modes = ModeStore(file: nil)
                 let player = RecordingPlayer()
+                let agentAccess = AgentAccessSettings(
+                    defaults: UserDefaults(suiteName: "SettingsSnapshotTests.agents") ?? .standard)
+                agentAccess.isEnabled = true
+                agentAccess.setReadable(false, Mode.message.id)
                 view =
                     switch tab {
                     case .historyEntries:
@@ -153,12 +159,17 @@ struct SettingsSnapshotTests {
                                 }
                             }
                             .frame(width: SettingsPage.width, height: 620))
+                    case .agentAccess:
+                        AnyView(
+                            GlassForm { AgentAccessSection(access: agentAccess, modes: modes) }
+                                .frame(width: SettingsPage.width, height: 340))
                     case .deleteAudio:
                         AnyView(DeleteAudioForm(history: history) { _ in })
                     default:
                         AnyView(
                             HistorySettingsTab(
-                                history: history, modes: modes, reprocessor: reprocessor, player: player))
+                                history: history, modes: modes, reprocessor: reprocessor, player: player,
+                                agentAccess: agentAccess))
                     }
             }
             // A page alone stands on the window's glass, as it does in the window. The guide

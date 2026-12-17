@@ -32,6 +32,9 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
+    # For the app and the server in it, which names its version to the agent.
+    MARKETING_VERSION: 0.12.1
+    CURRENT_PROJECT_VERSION: 1
     # Debug builds are signed ad hoc; `scripts/release.sh` signs releases with the
     # Developer ID. A local identity can be set in Local.mk, see the Makefile.
     CODE_SIGN_STYLE: Manual
@@ -57,6 +60,13 @@ targets:
         product: MLXLLM
       - package: MLXSwiftLM
         product: MLXLMCommon
+      # The server for AI agents (SPEC section 14), started by their apps.
+      - target: VoxxloopMCP
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
     entitlements:
       path: Sources/Voxxloop/Voxxloop.entitlements
       properties:
@@ -68,8 +78,6 @@ targets:
         PRODUCT_NAME: voxxloop
         PRODUCT_MODULE_NAME: Voxxloop
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: 0.12.1
-        CURRENT_PROJECT_VERSION: 1
         GENERATE_INFOPLIST_FILE: YES
         # Merged with the generated keys: the Sparkle keys Xcode does not know.
         INFOPLIST_FILE: Info.plist
@@ -88,7 +96,43 @@ targets:
     scheme:
       testTargets:
         - VoxxloopTests
-      gatherCoverageData: true
+      # Coverage would be built into the server too, which then leaves a default.profraw in
+      # every folder an agent starts it in.
+      gatherCoverageData: false
+
+  VoxxloopMCP:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/VoxxloopMCP
+      # What it shares with the app: the history on disk and the protocol.
+      - path: Sources/Voxxloop/Agents
+        excludes:
+          - AgentAccessSettings.swift
+          - AgentSetup.swift
+      - path: Sources/Voxxloop/History/DictationTarget.swift
+      - path: Sources/Voxxloop/History/HistoryEntry.swift
+      - path: Sources/Voxxloop/History/HistoryFailure.swift
+      - path: Sources/Voxxloop/History/HistoryLog.swift
+      - path: Sources/Voxxloop/History/RecordingDetails.swift
+      - path: Sources/Voxxloop/Support/Log.swift
+      - path: Sources/Voxxloop/Support/TestEnvironment.swift
+    # None, spelled out: Xcode would otherwise add an application identifier, which macOS
+    # accepts only with a provisioning profile, and a tool cannot carry one.
+    entitlements:
+      path: Sources/VoxxloopMCP/VoxxloopMCP.entitlements
+      properties: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.baseloop.voxxloop.mcp
+        PRODUCT_NAME: voxxloop-mcp
+        PRODUCT_MODULE_NAME: VoxxloopMCP
+        GENERATE_INFOPLIST_FILE: YES
+        # A tool has no bundle: its Info.plist, with the version, goes into the binary.
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        # Only as part of the app; installed by itself, it would break the export of an archive.
+        SKIP_INSTALL: YES
 
   VoxxloopTests:
     type: bundle.unit-test

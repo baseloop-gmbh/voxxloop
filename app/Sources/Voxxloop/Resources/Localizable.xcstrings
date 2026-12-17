@@ -4553,6 +4553,136 @@
           }
         }
       }
+    },
+    "AI Agents": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Agenten"
+          }
+        }
+      }
+    },
+    "Let AI agents read the history": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Agenten den Verlauf lesen lassen"
+          }
+        }
+      }
+    },
+    "Modes they can read": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesbare Modi"
+          }
+        }
+      }
+    },
+    "Copy Command": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehl kopieren"
+          }
+        }
+      }
+    },
+    "Copy Configuration": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfiguration kopieren"
+          }
+        }
+      }
+    },
+    "Run it in a terminal once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal in einem Terminal ausführen"
+          }
+        }
+      }
+    },
+    "For the app's MCP configuration file": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die MCP-Konfigurationsdatei der App"
+          }
+        }
+      }
+    },
+    "Claude Desktop and others": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Desktop und andere"
+          }
+        }
+      }
+    },
+    "Claude Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code"
+          }
+        }
+      }
+    },
+    "Apps on this Mac that support MCP can then list and search your dictations, for example to write a log of your day. They cannot change them and get no audio.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps auf diesem Mac, die MCP unterstützen, können deine Diktate dann auflisten und durchsuchen, zum Beispiel für ein Protokoll deines Tages. Ändern können sie nichts, und Audio bekommen sie nicht."
+          }
+        }
+      }
+    },
+    "An agent in the cloud, such as Claude, sends what it reads to its provider, also with Local only on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Agent in der Cloud wie Claude sendet, was er liest, an seinen Anbieter, auch wenn „Nur lokal“ an ist."
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
+          }
+        }
+      }
+    },
+    "%lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

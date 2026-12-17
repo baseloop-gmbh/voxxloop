@@ -83,6 +83,14 @@ through it. With "Choose Apps" instead, voxxloop inserts only into the apps you 
 leaves the text on the clipboard everywhere else. macOS shows an icon in the menu bar while
 an app uses this access.
 
+## Your dictations in Claude Code and other agents
+
+With the history on, voxxloop can be an MCP server for agents on your Mac. Switch on "Let AI
+agents read the history" in Settings > History and copy the command for Claude Code or the
+configuration for another app. Then ask what you worked on last Tuesday, or use a ready-made
+prompt such as `/mcp__voxxloop__daily-log`, `weekly-report`, `open-points` or
+`vocabulary-suggestions`.
+
 ## Building from source
 
 ```
@@ -115,6 +123,10 @@ and the clipboard are not used for it. A quick action on the Mac processes the s
 text there too. With "Local only" on, voxxloop never calls the API at all, whatever a mode
 asks for, and writing is off. The history keeps which model cleaned up each dictation.
 There is no telemetry.
+
+AI agents on your Mac can read the history only if you allow it in Settings > History, where
+you can also keep modes from them. voxxloop sends them nothing over the network, but an agent
+in the cloud, such as Claude, sends what it reads to its provider.
 
 ## Contributing
 

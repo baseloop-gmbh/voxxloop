@@ -24,6 +24,7 @@ struct SettingsView: View {
     let history: DictationHistory
     let reprocessor: HistoryReprocessor
     let player: RecordingPlayer
+    let agentAccess: AgentAccessSettings
 
     /// The page shown first. Set by the snapshot tests to render another one.
     @State var tab: SettingsTab = .general
@@ -83,7 +84,8 @@ struct SettingsView: View {
         case .speechModel:
             SpeechModelSettingsTab(models: speechModels, controller: controller)
         case .history:
-            HistorySettingsTab(history: history, modes: modes, reprocessor: reprocessor, player: player)
+            HistorySettingsTab(
+                history: history, modes: modes, reprocessor: reprocessor, player: player, agentAccess: agentAccess)
         }
     }
 }

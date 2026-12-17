@@ -8,6 +8,7 @@ struct HistorySettingsTab: View {
     let modes: ModeStore
     let reprocessor: HistoryReprocessor
     let player: RecordingPlayer
+    let agentAccess: AgentAccessSettings
 
     @State private var isConfirmingClear = false
     @State private var query = ""
@@ -42,6 +43,10 @@ struct HistorySettingsTab: View {
             }
 
             HistoryAudioSection(history: history, player: player)
+
+            if history.isEnabled || !history.entries.isEmpty {
+                AgentAccessSection(access: agentAccess, modes: modes)
+            }
 
             if !history.entries.isEmpty {
                 searchBar

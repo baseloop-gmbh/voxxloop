@@ -64,7 +64,7 @@ xcodebuild -project Voxxloop.xcodeproj -scheme Voxxloop -configuration Release \
     MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build_number" \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$identity" DEVELOPMENT_TEAM="$team" \
     OTHER_CODE_SIGN_FLAGS=--timestamp SPARKLE_PUBLIC_KEY="$public_key" \
-    CLANG_ENABLE_CODE_COVERAGE=NO  # the scheme gathers coverage for tests only
+    CLANG_ENABLE_CODE_COVERAGE=NO  # also if the scheme gathers coverage
 
 step "Exporting with Developer ID"
 cat >"$out/ExportOptions.plist" <<PLIST
@@ -83,9 +83,12 @@ xcodebuild -exportArchive -archivePath "$out/voxxloop.xcarchive" -exportPath "$o
     -exportOptionsPlist "$out/ExportOptions.plist" -quiet
 app="$out/export/voxxloop.app"
 codesign --verify --deep --strict "$app"
-if nm "$app/Contents/MacOS/voxxloop" | grep -q llvm_profile; then
-    fail "the app was built with coverage instrumentation"
-fi
+for binary in MacOS/voxxloop Helpers/voxxloop-mcp; do
+    [ -x "$app/Contents/$binary" ] || fail "$binary is missing from the app"
+    if nm "$app/Contents/$binary" | grep -q llvm_profile; then
+        fail "$binary was built with coverage instrumentation"
+    fi
+done
 
 notarize() {
     result=$(xcrun notarytool submit "$1" --keychain-profile "$profile" --wait --output-format json)
