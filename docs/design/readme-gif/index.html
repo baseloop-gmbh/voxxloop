@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The README's animation</title>
+<!-- Drawn for any moment by draw(t), so that render.mjs can take it frame by frame.
+     Opened in a browser over HTTP it plays by itself. The settings pages and everything
+     voxxloop shows at the bottom of the screen are pictures of the app; the mail and the
+     terminal are drawn here. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #03050f; }
+  #stage {
+    position: relative; width: 1600px; height: 900px; overflow: hidden; color: #f5f7ff;
+    font: 21px/1.5 -apple-system, "SF Pro Text", Inter, sans-serif;
+    background: linear-gradient(#03050f 0 35%, #0b1a45 80%, #10275f);
+  }
+  #stage > * { position: absolute; }
+  .page { left: 36px; top: 34px; width: 900px; height: 640px; border-radius: 15px; box-shadow: 0 24px 60px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .12); }
+  .window { left: 968px; top: 74px; width: 596px; height: 560px; border-radius: 15px; background: #0a1026; box-shadow: 0 24px 60px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .14); overflow: hidden; }
+  .bar { height: 54px; display: grid; place-items: center; font-size: 18px; font-weight: 600; color: #cdd5ee; border-bottom: 1px solid rgb(169 208 255 / .14); }
+  .bar::before { content: ""; position: absolute; left: 22px; top: 20px; width: 14px; height: 14px; border-radius: 50%; background: #ff5f57; box-shadow: 23px 0 #febc2e, 46px 0 #28c840; }
+  .field { padding: 10px 26px; border-bottom: 1px solid rgb(169 208 255 / .14); }
+  .field b { display: inline-block; width: 92px; font-weight: 400; color: #7c85a3; }
+  #mail p { padding: 20px 26px 0; }
+  #mail p + p { padding-top: 12px; }
+  .selected { background: #2a56b8; box-shadow: 0 0 0 3px #2a56b8; border-radius: 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .cursor { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.18em; background: #6cb0ff; }
+  #terminal { font: 17px/1.6 "SF Mono", ui-monospace, Menlo, monospace; }
+  #terminal .bar { font-family: -apple-system, sans-serif; }
+  #terminal .body { padding: 20px 24px; }
+  #terminal .body > * { margin-bottom: 14px; }
+  #terminal .dim { color: #8d97b5; }
+  #terminal i { color: #6cb0ff; font-style: normal; }
+  #terminal table { border-collapse: collapse; width: 100%; }
+  #terminal td, #terminal th { border: 1px solid rgb(169 208 255 / .24); padding: 6px 10px; text-align: left; vertical-align: top; font-weight: 400; }
+  #terminal th { color: #8d97b5; }
+  #terminal td:first-child { white-space: nowrap; }
+  #glow { left: 0; right: 0; bottom: 0; height: 260px; }
+  #glow div { position: absolute; bottom: 0; width: 62%; height: 250px; transform-origin: 50% 100%; }
+  #said { left: 0; right: 0; bottom: 104px; text-align: center; font-size: 25px; text-shadow: 0 2px 14px #03050f, 0 0 4px #03050f; }
+  #keys { left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; gap: 10px; }
+  #keys span { min-width: 50px; padding: 0 18px; height: 50px; display: grid; place-items: center; border-radius: 11px; background: #f5f7ff; color: #0b1129; font-size: 21px; font-weight: 600; box-shadow: 0 3px 0 #8ea3d6, 0 8px 22px rgb(0 0 0 / .45); }
+  /* A picture has 24 points of background around what it shows, which is cut off here. */
+  .part { background-repeat: no-repeat; left: 50%; }
+</style>
+<div id="stage"></div>
+<script type="module">
+  const DURATION = 21;
+  const stage = document.querySelector("#stage");
+  const add = (html) => { stage.insertAdjacentHTML("beforeend", html); return stage.lastElementChild; };
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => { const c = clamp(x); return c * c * (3 - 2 * c); };
+  /** 0 outside `from` to `to`, 1 inside, with a short fade at both ends. */
+  const shown = (t, from, to, fade = 0.25) => ease((t - from) / fade) * (1 - ease((t - to) / fade));
+
+  const page = (name) => add(`<img class="page" src="images/settings-${name}.webp" alt="">`);
+  const pages = { general: page("general"), actions: page("quick-actions"), mcp: page("mcp") };
+
+  const mail = add(`<div class="window" id="mail"><div class="bar">New Message</div>
+    <div class="field"><b>To:</b>Jonas Weber</div><div class="field"><b>Subject:</b>Documents for the review</div>
+    <p>Hi Jonas,</p><p id="text"></p></div>`);
+  const text = mail.querySelector("#text");
+  const terminal = add(`<div class="window" id="terminal"><div class="bar">Claude Code</div><div class="body">
+    <div>&gt; <span id="typed"></span><span class="cursor"></span></div>
+    <div class="dim" data-at="16.1"><i>⏺</i> Reading today's dictations from voxxloop</div>
+    <table data-at="17"><tr><th>Time</th><th>Project</th><th>What it was about</th></tr>
+      <tr data-at="17.2"><td>09:10–09:45</td><td>website</td><td>Text for the new guide</td></tr>
+      <tr data-at="17.5"><td>10:05–11:20</td><td>api</td><td>Login timeout fixed</td></tr>
+      <tr data-at="17.8"><td>14:30–14:50</td><td>Review</td><td>Documents go to Jonas on Tuesday</td></tr></table>
+    </div></div>`);
+  const typed = terminal.querySelector("#typed");
+
+  // The app's glow, see OverlayGlow.swift: soft shapes that grow with the voice.
+  const BLOBS = [["26 92 255", 0.3, 0.06, 0.31], ["56 158 255", 0.55, 0.08, 0.23], ["41 117 250", 0.75, 0.05, 0.37]];
+  const falloff = [[0, 1], [14, .94], [28, .77], [42, .56], [56, .35], [70, .18], [84, .07], [100, 0]];
+  const glow = add(`<div id="glow">${BLOBS.map(([color]) => `<div style="background:radial-gradient(50% 100% at 50% 100%, ${falloff.map(([p, a]) => `rgb(${color} / ${a}) ${p}%`).join(",")})"></div>`).join("")}</div>`);
+
+  /** What voxxloop shows at the bottom: a piece of a picture `w`×`h` points large that
+      starts at `x`, `y` in it, `bottom` pixels above the edge of the screen. */
+  const SCALE = 1.2;
+  const part = (name, size, [x, y, w, h], radius, bottom = 34) => {
+    const s = SCALE;
+    return add(`<div class="part" style="background-image:url(images/${name}.webp);background-size:${size[0] * s}px ${size[1] * s}px;background-position:${-x * s}px ${-y * s}px;width:${w * s}px;height:${h * s}px;margin-left:${(-w * s) / 2}px;bottom:${bottom}px;border-radius:${radius * s}px;box-shadow:0 12px 34px rgb(0 0 0 / .5)"></div>`);
+  };
+  const capsule = (name, width, height = 86) => part(name, [width, height], [24, 24, width - 48, height - 48], 19);
+  const cleaned = capsule("review-cleaned", 393);
+  const listening = capsule("review-listening", 357);
+  const correcting = capsule("review-correcting", 268);
+  const translated = capsule("quickaction-done", 405);
+  const above = 34 + 48 * SCALE;
+  const correction = [part("dictation-corrected", [568, 194], [24, 24, 520, 98], 26, above), part("dictation-corrected", [568, 194], [128, 132, 312, 38], 19)];
+  const list = [part("quick-action-list", [348, 316], [24, 24, 300, 220], 26, above), part("quick-action-list", [348, 316], [28, 254, 292, 38], 19)];
+
+  const said = add(`<div id="said"></div>`);
+  const keys = add(`<div id="keys"></div>`);
+
+  const MONDAY = "The documents are ready. I'll send them to you on Monday, then we can go through them together.";
+  const TUESDAY = MONDAY.replace("Monday", "Tuesday");
+  const GERMAN = "Die Unterlagen sind fertig. Ich schicke sie dir am Dienstag, dann können wir sie zusammen durchgehen.";
+  const COMMAND = "/mcp__voxxloop__daily-log";
+  const SPEECH = [
+    [1.1, 4.0, "“um the documents are ready, I'll send them to you on Monday and uh then we can go through them together”"],
+    [6.7, 8.2, "“Tuesday, not Monday”"],
+  ];
+  const KEYS = [[0.8, 4.0, ["⌥", "Space"]], [10.9, 11.5, ["⌥", "A"]]];
+
+  const set = (element, opacity, rise = 0) => {
+    element.style.opacity = opacity;
+    element.style.visibility = opacity > 0 ? "visible" : "hidden";
+    element.style.transform = rise ? `translateY(${(1 - opacity) * rise}px)` : "";
+  };
+
+  function draw(time) {
+    const t = ((time % DURATION) + DURATION) % DURATION;
+    const end = ease((t - (DURATION - 0.5)) / 0.5);
+
+    const toActions = ease((t - 10.5) / 0.35);
+    const toMCP = ease((t - 14.6) / 0.35);
+    set(pages.general, 1);
+    set(pages.actions, toActions * (1 - end));
+    set(pages.mcp, toMCP * (1 - end));
+    set(mail, 1);
+    set(terminal, toMCP * (1 - end));
+
+    const content = t < 4.6 || t > DURATION - 0.5 ? "" : t < 8.9 ? MONDAY : t < 12.9 ? TUESDAY : GERMAN;
+    const isSelected = t > 10.7 && t < 12.9;
+    const blink = Math.floor(t * 2) % 2 === 0 ? 1 : 0;
+    text.innerHTML = `<span${isSelected ? ' class="selected"' : ""}>${content}</span>${isSelected ? "" : `<span class="cursor" style="opacity:${blink}"></span>`}`;
+
+    typed.textContent = COMMAND.slice(0, Math.round(clamp((t - 15.0) / 0.8) * COMMAND.length));
+    for (const element of terminal.querySelectorAll("[data-at]")) element.style.opacity = ease((t - element.dataset.at) / 0.2);
+
+    const speaking = Math.max(shown(t, 1, 4), shown(t, 6.5, 8.1));
+    const level = 0.45 + 0.28 * Math.sin(t * 7.3) * Math.sin(t * 2.9 + 1);
+    glow.style.opacity = speaking;
+    glow.style.visibility = speaking > 0 ? "visible" : "hidden";
+    [...glow.children].forEach((blob, i) => {
+      const [, x, drift, speed] = BLOBS[i];
+      const shift = drift * Math.sin(t * speed * 2 * Math.PI + i);
+      blob.style.left = `${(x - 0.31 + shift) * 100}%`;
+      blob.style.opacity = 0.55 + 0.45 * level;
+      blob.style.transform = `scaleY(${0.5 + 0.6 * level})`;
+    });
+
+    const speech = SPEECH.find(([from, to]) => t >= from && t < to + 0.25);
+    said.style.opacity = speech ? shown(t, speech[0], speech[1]) : 0;
+    if (speech) {
+      const words = speech[2].split(" ");
+      const spoken = Math.ceil(clamp((t - speech[0]) / (speech[1] - speech[0] - 0.4)) * words.length);
+      // The words to come keep their place, so that the line does not move.
+      said.innerHTML = words.map((word, i) => `<span style="opacity:${i < spoken ? 1 : 0}">${word}</span>`).join(" ");
+      said.style.padding = "0 130px";
+    }
+    const pressed = KEYS.find(([from, to]) => t >= from && t < to + 0.25);
+    keys.style.opacity = pressed ? shown(t, pressed[0], pressed[1], 0.15) : 0;
+    if (pressed) keys.innerHTML = pressed[2].map((key) => `<span>${key}</span>`).join("");
+
+    set(cleaned, shown(t, 4.6, 6.4, 0.15), 14);
+    set(listening, shown(t, 6.5, 8.2, 0.1));
+    set(correcting, shown(t, 8.3, 8.8, 0.1));
+    for (const piece of correction) set(piece, shown(t, 8.9, 10.4, 0.2), 14);
+    for (const piece of list) set(piece, shown(t, 11.7, 12.7, 0.15), 14);
+    set(translated, shown(t, 12.9, 14.5, 0.15), 14);
+  }
+
+  await Promise.all([...document.images].map((image) => image.decode()));
+  window.animation = { duration: DURATION, draw };
+  const start = performance.now();
+  const still = new URLSearchParams(location.search).has("still");
+  draw(0);
+  if (!still) (function play(now) { draw((now - start) / 1000); requestAnimationFrame(play); })(start);
+</script>
+</html>

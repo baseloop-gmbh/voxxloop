@@ -71,6 +71,9 @@ install with `brew install baseloop-gmbh/tap/voxxloop`.
 1. In `CHANGELOG.md`, turn "Unreleased" into `## x.y.z (YYYY-MM-DD)` and start a new,
    empty "Unreleased" section above it. Commit everything; the build number is the commit
    count, so it always grows.
+   The animation in the README names the version and shows the settings: after the release,
+   render it again with `docs/design/readme-gif/render.mjs`, which says where its pictures
+   come from.
 2. If the release changes the cleanup prompt, a built-in mode or the default model:
    `make cleanup-check`. It sends the fixture dictations through the real model with the
    API key from the Keychain (60 requests) and fails if cleanup answers a question, follows

@@ -21,7 +21,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-![voxxloop: the Settings window with the speech model and the cleanup on this Mac, and a dictation into a mail that is cleaned up and inserted](docs/design/glass-ui/readme-overview.gif)
+![voxxloop: a mail is dictated, corrected by voice and translated with a quick action; then Claude Code writes a log of the day from the dictations. Next to it the matching pages of the Settings window](docs/design/readme-gif/readme.gif)
 
 Hold a key, speak, release. The text appears where your cursor is. Speech is
 transcribed on your Mac. If you add an Anthropic API key, Claude tidies up the
